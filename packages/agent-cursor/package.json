@@ -1,0 +1,14 @@
+{
+  "name": "@agent-box/agent-cursor",
+  "version": "0.1.0",
+  "description": "Adapter for the Cursor CLI.",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@agent-box/agent-api": "workspace:*"
+  }
+}
