@@ -89,7 +89,10 @@ export const agy: AgentAdapter = {
       provider: 'google',
       mode: 'account',
       detail:
-        'Sign in with agy inside the box. The guest stores and refreshes the Google credential. ' +
+        'Warning: a consumer Google login inside a box can suspend Antigravity and Gemini CLI ' +
+        'access. Google treats another agent wrapping agy as a Terms of Service violation, and a ' +
+        'repeat after the one-time appeal is described as permanent. Prefer google/api-key. ' +
+        'If you continue, sign in with agy inside the box; the guest stores the credential. ' +
         'Use a named profile to move the login between boxes.',
       guestProfile: {
         directory: '.gemini/antigravity-cli',

@@ -5,6 +5,14 @@ import { agy } from './index.ts';
 
 const apiKey = agy.authModes.filter(bindsCredential).find((entry) => entry.mode === 'api-key');
 
+describe('Antigravity account login', () => {
+  it('warns that a consumer login inside a box can suspend Antigravity access', () => {
+    const account = agy.authModes.find((entry) => entry.mode === 'account');
+    expect(account?.detail).toContain('Warning:');
+    expect(account?.detail).toContain('google/api-key');
+  });
+});
+
 describe('Antigravity API-key authentication', () => {
   it('configures the Gemini provider before running the model', () => {
     expect(apiKey?.credential).toEqual({
