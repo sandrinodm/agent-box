@@ -1,0 +1,15 @@
+{
+  "name": "@agent-box/agent-opencode",
+  "version": "0.1.0",
+  "description": "Adapter for OpenCode.",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@agent-box/agent-api": "workspace:*",
+    "@agent-box/guest": "workspace:*"
+  }
+}
