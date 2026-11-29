@@ -1,0 +1,68 @@
+{
+  "name": "m-uid",
+  "created_at": 1795733497,
+  "state": "running",
+  "pid": 11622,
+  "pid_start_time": 151162,
+  "engine_build": "1.37.0+9b476839f529",
+  "cpus": 4,
+  "mem": 3978,
+  "block_io": "sync",
+  "disk_durability": "full",
+  "mounts": [
+    [
+      "/home/fixture/transcripts",
+      "/abx/transcripts",
+      false
+    ]
+  ],
+  "staged_mounts": [],
+  "mount_owners": [
+    [
+      0,
+      1000,
+      1000
+    ]
+  ],
+  "staged_mounts_detached_from": null,
+  "ports": [],
+  "published_sockets": [],
+  "network": false,
+  "gpu": null,
+  "nested_virt": null,
+  "gpu_vram_mib": null,
+  "rosetta": null,
+  "restart": {
+    "policy": "never",
+    "max_retries": 0,
+    "max_backoff_secs": 0,
+    "restart_count": 0,
+    "user_stopped": false
+  },
+  "last_exit_code": null,
+  "init": [],
+  "init_completed": false,
+  "remote_volumes": [],
+  "env": [],
+  "workdir": null,
+  "storage_gb": null,
+  "overlay_gb": null,
+  "allowed_cidrs": null,
+  "image": "local:dcbb778285282fe6f2f8986b3e06f83c32d7ebf07da4a1603ebfb6d22eeb1613",
+  "entrypoint": [],
+  "cmd": [],
+  "health_cmd": null,
+  "health_interval_secs": null,
+  "health_timeout_secs": null,
+  "health_retries": null,
+  "health_startup_grace_secs": null,
+  "ssh_agent": false,
+  "cuda": false,
+  "docker_socket": false,
+  "ephemeral": false,
+  "image_origin": "node:24-bookworm",
+  "image_origin_digest": "sha256:ac64809a8efb131e69ba488389d48cabac18d0256faf8348d39636db85cda903",
+  "agent_rootfs_digest": "sha256:2867acaba1d70aba4bb673e43f7fa477532acf8fd8c7d63ccdccc97265e83eee",
+  "agent_rootfs_path": "/home/fixture/.smolvm/agent-rootfs",
+  "runtime_managed": false
+}

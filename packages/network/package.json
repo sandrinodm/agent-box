@@ -1,0 +1,15 @@
+{
+  "name": "@agent-box/network",
+  "version": "0.1.0",
+  "description": "Network policy for a box, and the check that a machine still matches it.",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./testing": "./src/evidence.fixture.ts"
+  },
+  "dependencies": {
+    "@agent-box/smolvm": "workspace:*"
+  }
+}

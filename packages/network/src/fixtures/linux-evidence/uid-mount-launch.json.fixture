@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "mounts": [
+    {
+      "source": "/home/fixture/transcripts",
+      "target": "/abx/transcripts",
+      "read_only": false,
+      "staged": false,
+      "recorded_ownership": true,
+      "owner": [
+        1000,
+        1000
+      ]
+    }
+  ],
+  "ports": [],
+  "resources": {
+    "cpus": 2,
+    "memory_mib": 1536,
+    "network": false,
+    "gpu": false,
+    "gpu_vram_mib": null,
+    "cuda": false,
+    "nested_virt": false,
+    "rosetta": false,
+    "storage_gib": null,
+    "overlay_gib": null,
+    "block_io": "sync",
+    "disk_durability": "full",
+    "allowed_cidrs": null,
+    "dns": null,
+    "dns_options": [],
+    "shm_size": null
+  },
+  "forkable": false
+}
