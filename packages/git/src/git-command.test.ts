@@ -45,7 +45,7 @@ it('reports a missing system timeout binary distinctly without surfacing Git out
   const exists = vi.spyOn(fs, 'existsSync').mockReturnValue(false);
   try {
     expect(() => git({ cwd: '/fixture/repo' }, ['rev-parse'])).toThrow(
-      'Git rev-parse failed: GNU timeout at /usr/bin/timeout is required but was not found.',
+      'Git rev-parse failed: the system timeout utility at /usr/bin/timeout was not found. On macOS, abx requires macOS 26 or later.',
     );
     expect(exists).toHaveBeenCalledWith('/usr/bin/timeout');
     exists.mockReturnValue(true);

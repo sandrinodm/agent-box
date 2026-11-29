@@ -309,11 +309,12 @@ export const runGitScript = (
 /**
  * Give the exit status without exposing Git diagnostics from a repository to the terminal. A
  * process that never started because the system `timeout` utility is absent gets its own message.
+ * The check is a plain existence test so that building the error can never throw.
  */
 export const gitFailure = (command: string, code: number | null): Error =>
   new Error(
-    code === null && !existsSync(systemToolPath(TIMEOUT_BINARY))
-      ? `Git ${command} failed: GNU timeout at ${TIMEOUT_BINARY} is required but was not found. Install it (macOS 26 or later ships it).`
+    code === null && !existsSync(TIMEOUT_BINARY)
+      ? `Git ${command} failed: the system timeout utility at ${TIMEOUT_BINARY} was not found. On macOS, abx requires macOS 26 or later.`
       : `Git ${command} failed (${gitFailureReason(code)}).`,
   );
 

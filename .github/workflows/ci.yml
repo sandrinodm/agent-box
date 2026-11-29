@@ -61,18 +61,21 @@ jobs:
         run: pnpm run check
 
       - name: Run unit tests
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: pnpm run test
 
       - name: Run native test drivers
-        if: matrix.node == '26'
+        if: ${{ !cancelled() && steps.install.outcome == 'success' && matrix.node == '26' }}
         run: |
           make test-native test-native-pty
           python3 apps/cli/e2e/native/installed-host.py
 
       - name: Build native CLI and run non-VM e2e tests
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: pnpm run test:e2e:novm
 
       - name: Verify checks leave the checkout clean
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: |
           git diff --exit-code
           test -z "$(git ls-files --others --exclude-standard)"
@@ -190,6 +193,12 @@ jobs:
           fi
           sudo chgrp kvm /dev/kvm
           sudo chmod 0660 /dev/kvm
+          # The group grant must not extend /dev/kvm to any account other than the runner user.
+          members=$(getent group kvm | cut -d: -f4)
+          if [ -n "$members" ] && [ "$members" != "$user" ]; then
+            echo "::error::The kvm group already has other members ($members)."
+            exit 1
+          fi
           sudo usermod -aG kvm "$user"
           ls -l /dev/kvm
           getent group kvm
