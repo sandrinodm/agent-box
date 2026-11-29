@@ -1,0 +1,14 @@
+{
+  "name": "@agent-box/git",
+  "version": "0.1.0",
+  "description": "Host-side Git review and landing.",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@agent-box/host-platform": "workspace:*"
+  }
+}
