@@ -1,0 +1,15 @@
+{
+  "name": "@agent-box/agent-codex",
+  "version": "0.1.0",
+  "description": "Adapter for Codex.",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@agent-box/agent-api": "workspace:*",
+    "@agent-box/guest": "workspace:*"
+  }
+}
