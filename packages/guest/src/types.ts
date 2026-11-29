@@ -233,7 +233,7 @@ export type NpmNativeTarball = {
 /**
  * Reviewed npm projects whose lockfiles and manifests are embedded in the guest CLI.
  */
-export const NPM_LOCK_PROFILES = ['pi-1.6.1'] as const;
+export const NPM_LOCK_PROFILES = ['pi-1.7.0'] as const;
 
 /**
  * Selects an embedded npm project at its exact release.

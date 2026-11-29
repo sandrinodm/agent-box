@@ -5,8 +5,8 @@ import { dirname, join } from 'node:path';
 import type { InstallAgentPayload } from '../types.ts';
 
 import { isOwnedFile, ownedDirectory, replaceFile } from '../files.ts';
-import piLock from '../npm-lock/pi-1.6.1/package-lock.json' with { type: 'json' };
-import piManifest from '../npm-lock/pi-1.6.1/package.json' with { type: 'json' };
+import piLock from '../npm-lock/pi-1.7.0/package-lock.json' with { type: 'json' };
+import piManifest from '../npm-lock/pi-1.7.0/package.json' with { type: 'json' };
 import {
   DEFAULT_UMASK,
   EXECUTABLE_MODE_MASK,
@@ -22,7 +22,7 @@ const NPM_LOCKS = {
   /**
    * Pi's reviewed launcher in the Node distribution shared by both Linux architectures.
    */
-  'pi-1.6.1': {
+  'pi-1.7.0': {
     manifest: piManifest,
     lock: piLock,
     launcher: 'node_modules/@earendil-works/pi-coding-agent/dist/bundle/cli.js',

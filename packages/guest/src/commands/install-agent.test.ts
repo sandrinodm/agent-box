@@ -17,8 +17,8 @@ import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vite-plus/test';
 
 import { GUEST_CLI_PATH, guestCommand } from '../command.ts';
-import piLock from '../npm-lock/pi-1.6.1/package-lock.json' with { type: 'json' };
-import piManifest from '../npm-lock/pi-1.6.1/package.json' with { type: 'json' };
+import piLock from '../npm-lock/pi-1.7.0/package-lock.json' with { type: 'json' };
+import piManifest from '../npm-lock/pi-1.7.0/package.json' with { type: 'json' };
 import { runGuestCommand } from '../testing.ts';
 import { installAgentInGuest } from './install-agent.ts';
 
@@ -286,7 +286,7 @@ describe('locked npm guest installs', () => {
 
   it('pins every Pi dependency to an npm registry tarball with SHA-512 integrity', () => {
     expect(piLock.lockfileVersion).toBe(3);
-    expect(piManifest.dependencies['@earendil-works/pi-coding-agent']).toBe('1.6.1');
+    expect(piManifest.dependencies['@earendil-works/pi-coding-agent']).toBe('1.7.0');
     for (const [name, entry] of Object.entries(piLock.packages)) {
       if (name === '') {
         continue;
@@ -356,7 +356,7 @@ function lockedGuestInstall() {
   const executable = join(directory, 'pi');
   const command = guestCommand(
     'install-agent',
-    { kind: 'npm-lock', profile: 'pi-1.6.1', target, executable },
+    { kind: 'npm-lock', profile: 'pi-1.7.0', target, executable },
     { timeout: '5s' },
   );
   const env = {

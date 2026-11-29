@@ -6,7 +6,7 @@ The `abx` release binaries statically link the [scriptc v0.4.17 runtime](https:/
 
 ## Pi install lock
 
-The guest installer embeds the [Pi v1.6.1 install manifest and lockfile](https://github.com/earendil-works/pi/tree/v1.6.1/packages/coding-agent/install-lock). Agent Box adds the eight SHA-512 integrity values missing from the published lockfile. The [upstream MIT license](licenses/pi-install-lock.txt) accompanies the source and each release archive.
+The guest installer embeds the [Pi v1.7.0 install manifest and lockfile](https://github.com/earendil-works/pi/tree/v1.7.0/packages/coding-agent/install-lock). Agent Box adds the eight SHA-512 integrity values missing from the published lockfile. The [upstream MIT license](licenses/pi-install-lock.txt) accompanies the source and each release archive.
 
 ## smolvm test fixture
 
