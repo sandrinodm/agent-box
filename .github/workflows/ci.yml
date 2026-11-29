@@ -27,9 +27,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - os: macos-15
+          - os: macos-26
             node: '24'
-          - os: macos-15
+          - os: macos-26
             node: '26'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -45,14 +45,20 @@ jobs:
           node-version: ${{ matrix.node }}
           cache: pnpm
 
-      - run: pnpm install --frozen-lockfile
+      - id: install
+        run: pnpm install --frozen-lockfile
 
-      - name: Format, lint and type checks
-        if: matrix.node == '26'
-        run: |
-          pnpm run format:check
-          pnpm run lint
-          pnpm run check
+      - name: Check formatting
+        if: ${{ !cancelled() && steps.install.outcome == 'success' && matrix.node == '26' }}
+        run: pnpm run format:check
+
+      - name: Lint
+        if: ${{ !cancelled() && steps.install.outcome == 'success' && matrix.node == '26' }}
+        run: pnpm run lint
+
+      - name: Type check
+        if: ${{ !cancelled() && steps.install.outcome == 'success' && matrix.node == '26' }}
+        run: pnpm run check
 
       - name: Run unit tests
         run: pnpm run test
