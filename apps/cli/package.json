@@ -1,0 +1,33 @@
+{
+  "name": "@agent-box/cli",
+  "version": "0.1.0",
+  "description": "The abx CLI for running coding agents and shells in isolated smolvm microVMs.",
+  "private": true,
+  "homepage": "https://github.com/sandrinodm/agent-box#readme",
+  "bugs": {
+    "url": "https://github.com/sandrinodm/agent-box/issues"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sandrinodm/agent-box.git",
+    "directory": "apps/cli"
+  },
+  "type": "module",
+  "dependencies": {
+    "@agent-box/agent-agy": "workspace:*",
+    "@agent-box/agent-api": "workspace:*",
+    "@agent-box/agent-claude": "workspace:*",
+    "@agent-box/agent-codex": "workspace:*",
+    "@agent-box/agent-cursor": "workspace:*",
+    "@agent-box/agent-opencode": "workspace:*",
+    "@agent-box/agent-pi": "workspace:*",
+    "@agent-box/auth": "workspace:*",
+    "@agent-box/git": "workspace:*",
+    "@agent-box/guest": "workspace:*",
+    "@agent-box/host-platform": "workspace:*",
+    "@agent-box/images": "workspace:*",
+    "@agent-box/network": "workspace:*",
+    "@agent-box/smolvm": "workspace:*"
+  }
+}

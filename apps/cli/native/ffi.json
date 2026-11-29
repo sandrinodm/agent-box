@@ -1,0 +1,114 @@
+{
+  "ffi_format": 1,
+  "functions": [
+    {
+      "name": "lookupNativeAccount",
+      "symbol": "abx_account",
+      "params": ["u32"],
+      "returns": "i32"
+    },
+    {
+      "name": "spawnRenewalWorker",
+      "symbol": "abx_spawn_worker",
+      "params": ["string", "string"],
+      "returns": "i32"
+    },
+    {
+      "name": "replaceProcess",
+      "symbol": "abx_exec",
+      "params": ["string", "string"],
+      "returns": "i32"
+    },
+    {
+      "name": "spawnAndWait",
+      "symbol": "abx_spawn_wait",
+      "params": ["string", "string"],
+      "returns": "i32"
+    },
+    {
+      "name": "acquireFileLock",
+      "symbol": "abx_lock",
+      "params": ["string"],
+      "returns": "i32"
+    },
+    {
+      "name": "releaseFileLock",
+      "symbol": "abx_unlock",
+      "params": ["i32"],
+      "returns": "i32"
+    },
+    {
+      "name": "beginWizardTerminal",
+      "symbol": "abx_wizard_begin",
+      "params": [],
+      "returns": "i32"
+    },
+    {
+      "name": "endWizardTerminal",
+      "symbol": "abx_wizard_end",
+      "params": [],
+      "returns": "i32"
+    },
+    {
+      "name": "readWizardKey",
+      "symbol": "abx_wizard_read_key",
+      "params": ["i32"],
+      "returns": "i32"
+    },
+    {
+      "name": "wizardTerminalColumns",
+      "symbol": "abx_wizard_columns",
+      "params": [],
+      "returns": "i32"
+    },
+    {
+      "name": "wizardTerminalRows",
+      "symbol": "abx_wizard_rows",
+      "params": [],
+      "returns": "i32"
+    },
+    {
+      "name": "wizardClickColumn",
+      "symbol": "abx_wizard_click_column",
+      "params": [],
+      "returns": "i32"
+    },
+    {
+      "name": "wizardClickRow",
+      "symbol": "abx_wizard_click_row",
+      "params": [],
+      "returns": "i32"
+    },
+    {
+      "name": "writeWizardTerminal",
+      "symbol": "abx_wizard_write",
+      "params": ["string"],
+      "returns": "i32"
+    },
+    {
+      "name": "waitWizardEnter",
+      "symbol": "abx_wizard_wait_enter",
+      "params": [],
+      "returns": "i32"
+    },
+    {
+      "name": "startProgress",
+      "symbol": "abx_progress_start",
+      "params": ["string", "string", "i32"],
+      "returns": "i32"
+    },
+    {
+      "name": "printProgress",
+      "symbol": "abx_progress_print",
+      "params": ["string"],
+      "returns": "i32"
+    },
+    {
+      "name": "stopProgress",
+      "symbol": "abx_progress_stop",
+      "params": [],
+      "returns": "i32"
+    }
+  ],
+  "libraries": ["./host.o", "./wizard.o", "./progress.o"]
+}

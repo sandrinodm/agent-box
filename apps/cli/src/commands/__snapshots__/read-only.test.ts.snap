@@ -1,0 +1,82 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`read-only commands on a fresh home > prints text status for Linux root 1`] = `
+"host	linux arm64 (refused): abx refuses to operate as root on Linux. Run it as an unprivileged user.
+home	/fixture/abx-home (not created yet)
+image	none
+requirement	smolvm: missing: not probed as root
+requirement	KVM: ok: /dev/kvm owner=0 group=108 mode=0660 (readable and writable)
+requirement	sqlite3: missing: Missing or not executable: /usr/bin/sqlite3 — Install the SQLite CLI at /usr/bin/sqlite3: sudo apt install sqlite3
+requirement	git: ok: /usr/bin/git (git version 2.39.5)
+requirement	timeout: ok: /usr/bin/timeout
+requirement	mkfifo: ok: /usr/bin/mkfifo
+requirement	sleep: ok: /bin/sleep
+requirement	rm: ok: /bin/rm
+requirement	sha256sum: ok: /usr/bin/sha256sum
+requirement	mkfs.ext4: ok: /usr/sbin/mkfs.ext4
+requirement	pass: ok: /usr/bin/pass
+requirement	secret-tool: ok: /usr/bin/secret-tool
+requirement	infocmp: ok: /usr/bin/infocmp
+workspace	scratch /fixture/project, 0 live boxes"
+`;
+
+exports[`read-only commands on a fresh home > prints text status for Linux with sqlite3 missing 1`] = `
+"host	linux arm64 (supported)
+home	/fixture/abx-home (not created yet)
+image	none
+requirement	smolvm: ok: /fixture/smolvm (smolvm 1.37.0)
+requirement	KVM: ok: /dev/kvm owner=0 group=108 mode=0660 (readable and writable)
+requirement	sqlite3: missing: Missing or not executable: /usr/bin/sqlite3 — Install the SQLite CLI at /usr/bin/sqlite3: sudo apt install sqlite3
+requirement	git: ok: /usr/bin/git (git version 2.39.5)
+requirement	timeout: ok: /usr/bin/timeout
+requirement	mkfifo: ok: /usr/bin/mkfifo
+requirement	sleep: ok: /bin/sleep
+requirement	rm: ok: /bin/rm
+requirement	sha256sum: ok: /usr/bin/sha256sum
+requirement	mkfs.ext4: ok: /usr/sbin/mkfs.ext4
+requirement	pass: ok: /usr/bin/pass
+requirement	secret-tool: ok: /usr/bin/secret-tool
+requirement	infocmp: ok: /usr/bin/infocmp
+workspace	scratch /fixture/project, 0 live boxes
+next	sudo apt install sqlite3  (Install the SQLite CLI at /usr/bin/sqlite3: sudo apt install sqlite3)"
+`;
+
+exports[`read-only commands on a fresh home > prints text status for Linux x64 1`] = `
+"host	linux x64 (supported)
+home	/fixture/abx-home (not created yet)
+image	none
+requirement	smolvm: ok: /fixture/smolvm (smolvm 1.37.0)
+requirement	KVM: ok: /dev/kvm owner=0 group=108 mode=0660 (readable and writable)
+requirement	sqlite3: ok: /usr/bin/sqlite3
+requirement	git: ok: /usr/bin/git (git version 2.39.5)
+requirement	timeout: ok: /usr/bin/timeout
+requirement	mkfifo: ok: /usr/bin/mkfifo
+requirement	sleep: ok: /bin/sleep
+requirement	rm: ok: /bin/rm
+requirement	sha256sum: ok: /usr/bin/sha256sum
+requirement	mkfs.ext4: ok: /usr/sbin/mkfs.ext4
+requirement	pass: ok: /usr/bin/pass
+requirement	secret-tool: ok: /usr/bin/secret-tool
+requirement	infocmp: ok: /usr/bin/infocmp
+workspace	scratch /fixture/project, 0 live boxes
+next	abx image build  (No base image is installed. Build one with every built-in agent.)"
+`;
+
+exports[`read-only commands on a fresh home > prints text status for ready Mac 1`] = `
+"host	darwin arm64 (supported)
+home	/fixture/abx-home (not created yet)
+image	none
+requirement	smolvm: ok: /fixture/smolvm (smolvm 1.37.0)
+requirement	sqlite3: ok: /usr/bin/sqlite3
+requirement	git: ok: /usr/bin/git (git version 2.39.5)
+requirement	timeout: ok: /usr/bin/timeout
+requirement	mkfifo: ok: /usr/bin/mkfifo
+requirement	sleep: ok: /bin/sleep
+requirement	rm: ok: /bin/rm
+requirement	shasum: ok: /usr/bin/shasum
+requirement	mkfs.ext4: ok: /usr/sbin/mkfs.ext4
+requirement	pass: ok: /usr/bin/pass
+requirement	infocmp: ok: /usr/bin/infocmp
+workspace	scratch /fixture/project, 0 live boxes
+next	abx image build  (No base image is installed. Build one with every built-in agent.)"
+`;
