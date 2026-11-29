@@ -1,0 +1,15 @@
+{
+  "name": "@agent-box/smolvm",
+  "version": "0.1.0",
+  "description": "The only code that runs the smolvm executable.",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./testing": "./src/smolvm.fixture.ts"
+  },
+  "dependencies": {
+    "@agent-box/host-platform": "workspace:*"
+  }
+}
