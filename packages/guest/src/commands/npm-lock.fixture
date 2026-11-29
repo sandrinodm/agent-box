@@ -1,0 +1,17 @@
+#!/bin/sh
+set -eu
+
+fixture_dir=$(dirname "$0")
+printf '%s\n' "$@" > "$fixture_dir/npm-args"
+test -z "${NPM_CONFIG_REGISTRY:-}"
+test "$HOME" != "$PWD"
+
+if test -f "$fixture_dir/fail-npm"; then
+  printf 'private npm output\n' >&2
+  exit 17
+fi
+
+launcher=node_modules/@earendil-works/pi-coding-agent/dist/bundle/cli.js
+mkdir -p "$(dirname "$launcher")"
+printf '#!/usr/bin/env node\n' > "$launcher"
+chmod 0755 "$launcher"

@@ -1,0 +1,12 @@
+{
+  "name": "@agent-box/guest",
+  "version": "0.1.0",
+  "description": "Guest CLI and command builders that run inside a box.",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./testing": "./src/testing.ts"
+  }
+}
