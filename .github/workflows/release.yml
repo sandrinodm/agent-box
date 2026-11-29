@@ -1,0 +1,669 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: read
+
+# Serialize attempts for the same tag without canceling a running release.
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  NODE_VERSION: '26'
+  PNPM_VERSION: '12.1.0'
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  # Gate: only release a valid SemVer tag on main whose commit passed CI on main.
+  verify:
+    name: Verify release
+    if: ${{ !github.event.deleted }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      commit: ${{ steps.source.outputs.commit }}
+      version: ${{ steps.manifest.outputs.version }}
+      prerelease: ${{ steps.manifest.outputs.prerelease }}
+      archive: ${{ steps.manifest.outputs.archive }}
+      linux_x86_64_archive: ${{ steps.manifest.outputs.linux_x86_64_archive }}
+      linux_arm64_archive: ${{ steps.manifest.outputs.linux_arm64_archive }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Check the tag matches apps/cli/package.json version
+        id: manifest
+        run: |
+          version=$(jq -er '.version | strings' apps/cli/package.json)
+          number='(0|[1-9][0-9]*)'
+          identifier='(0|[1-9][0-9]*|[0-9]*[A-Za-z-][0-9A-Za-z-]*)'
+          prerelease_pattern="$identifier(\.$identifier)*"
+          build_pattern='[0-9A-Za-z-]+(\.[0-9A-Za-z-]+)*'
+          version_pattern="^$number\.$number\.$number(-$prerelease_pattern)?(\+$build_pattern)?$"
+          [[ "$version" =~ $version_pattern ]] || {
+            echo '::error::apps/cli/package.json must contain a valid SemVer version.'; exit 1; }
+          [[ "$GITHUB_REF" == "refs/tags/v$version" ]] || {
+            echo "::error::Tag $GITHUB_REF does not match apps/cli/package.json version $version."; exit 1; }
+          prerelease="false"
+          if [[ "${version%%+*}" == *-* ]]; then
+            prerelease="true"
+          fi
+          archive_version=${version/+/_}
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "prerelease=$prerelease" >> "$GITHUB_OUTPUT"
+          echo "archive=abx-${archive_version}-darwin-arm64.tar.gz" >> "$GITHUB_OUTPUT"
+          echo "linux_x86_64_archive=abx-${archive_version}-linux-x86_64-gnu.tar.gz" >> "$GITHUB_OUTPUT"
+          echo "linux_arm64_archive=abx-${archive_version}-linux-arm64-gnu.tar.gz" >> "$GITHUB_OUTPUT"
+
+      - name: Record the verified source commit on main
+        id: source
+        run: |
+          commit=$(git rev-parse HEAD)
+          git merge-base --is-ancestor "$commit" refs/remotes/origin/main || {
+            echo '::error::The release commit is not on main.'; exit 1; }
+          echo "commit=$commit" >> "$GITHUB_OUTPUT"
+
+      - name: Check CI passed for this commit on main
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_COMMIT: ${{ steps.source.outputs.commit }}
+        run: |
+          count=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow ci.yml --branch main \
+            --commit "$RELEASE_COMMIT" --event push --status success --limit 100 \
+            --json databaseId --jq 'length')
+          [[ "$count" -gt 0 ]] || {
+            echo '::error::This commit needs a successful CI push run on main.'; exit 1; }
+
+  # Build without Apple credentials. The signing job runs on a fresh runner.
+  build:
+    name: Build darwin-arm64 binary
+    needs: verify
+    runs-on: macos-15
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    outputs:
+      artifact_id: ${{ steps.upload.outputs.artifact-id }}
+      sha256: ${{ steps.stage.outputs.sha256 }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.verify.outputs.commit }}
+          persist-credentials: false
+
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          version: ${{ env.PNPM_VERSION }}
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          package-manager-cache: false
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Format, lint, type-check, unit, native and non-VM e2e tests
+        run: |
+          test "$(uname -m)" = arm64
+          pnpm run format:check
+          pnpm run lint
+          pnpm run check
+          pnpm run test
+          make test-native test-native-pty
+          pnpm run test:e2e:novm
+
+      - name: Stage the checked binary, documentation and licenses
+        id: stage
+        env:
+          ABX_RELEASE_STAGE: ${{ runner.temp }}/stage
+        run: |
+          sh .github/scripts/stage-release.sh
+          sha256=$(shasum -a 256 "$RUNNER_TEMP/stage/abx" | awk '{print $1}')
+          echo "sha256=$sha256" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        id: upload
+        with:
+          name: macos-signing-input-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/stage/
+          if-no-files-found: error
+          retention-days: 35
+
+  sign-macos:
+    name: Sign and package macOS binary
+    needs: [verify, build]
+    runs-on: macos-15
+    timeout-minutes: 55
+    environment: release
+    permissions:
+      contents: read
+    outputs:
+      artifact_id: ${{ steps.upload.outputs.artifact-id }}
+      sha256: ${{ steps.pack.outputs.sha256 }}
+      signed: ${{ steps.sign.outputs.signed }}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          artifact-ids: ${{ needs.build.outputs.artifact_id || '0' }}
+          path: ${{ runner.temp }}/stage
+
+      - name: Verify the binary from the build job
+        env:
+          SHA256: ${{ needs.build.outputs.sha256 }}
+        run: |
+          cd "$RUNNER_TEMP/stage"
+          printf '%s  abx\n' "$SHA256" | shasum -a 256 --check --strict
+          chmod 0755 abx
+
+      - name: Sign with Developer ID and require Apple notarization
+        id: sign
+        env:
+          PRERELEASE: ${{ needs.verify.outputs.prerelease }}
+          CERT_B64: ${{ secrets.APPLE_DEVELOPER_ID_CERTIFICATE }}
+          CERT_PASSWORD: ${{ secrets.APPLE_DEVELOPER_ID_PASSWORD }}
+          SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          APPLE_APP_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
+        run: |
+          if [[ "$PRERELEASE" == true && -z "$CERT_B64$CERT_PASSWORD$SIGNING_IDENTITY$APPLE_ID$APPLE_TEAM_ID$APPLE_APP_PASSWORD" ]]; then
+            echo 'signed=false' >> "$GITHUB_OUTPUT"
+            echo '::notice::Publishing an unsigned macOS prerelease.'
+            exit 0
+          fi
+          if [[ -z "$CERT_B64" || -z "$CERT_PASSWORD" || -z "$SIGNING_IDENTITY" || -z "$APPLE_ID" || -z "$APPLE_TEAM_ID" || -z "$APPLE_APP_PASSWORD" ]]; then
+            echo '::error::Configure all Apple secrets in the release environment.'
+            exit 1
+          fi
+
+          umask 077
+          secret_dir=$(mktemp -d "$RUNNER_TEMP/abx-signing.XXXXXX")
+          KEYCHAIN_PATH="$secret_dir/signing.keychain-db"
+          KEYCHAIN_PASSWORD="$(uuidgen)"
+          CERT_PATH="$secret_dir/developer-id.p12"
+          binary="$RUNNER_TEMP/stage/abx"
+          cleanup() {
+            security delete-keychain "$KEYCHAIN_PATH" >/dev/null 2>&1 || true
+            rm -rf "$secret_dir"
+          }
+          trap cleanup EXIT
+
+          search_list=$(security list-keychains -d user)
+          keychains=()
+          while IFS= read -r line; do
+            if [[ "$line" =~ ^[[:space:]]*\"(.*)\"[[:space:]]*$ ]]; then
+              keychains+=("${BASH_REMATCH[1]}")
+            fi
+          done <<< "$search_list"
+
+          printf '%s' "$CERT_B64" | base64 --decode > "$CERT_PATH"
+          security create-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN_PATH"
+          security set-keychain-settings -lut 21600 "$KEYCHAIN_PATH"
+          security unlock-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN_PATH"
+          security import "$CERT_PATH" -P "$CERT_PASSWORD" -T /usr/bin/codesign -t cert -f pkcs12 -k "$KEYCHAIN_PATH"
+          rm -f "$CERT_PATH"
+          security list-keychains -d user -s "$KEYCHAIN_PATH" "${keychains[@]}"
+          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$KEYCHAIN_PASSWORD" "$KEYCHAIN_PATH"
+
+          codesign --force --options runtime --timestamp --keychain "$KEYCHAIN_PATH" --sign "$SIGNING_IDENTITY" "$binary"
+          codesign --verify --strict --verbose=2 "$binary"
+
+          ditto -c -k "$binary" "$secret_dir/abx-notarize.zip"
+          xcrun notarytool store-credentials abx-release --keychain "$KEYCHAIN_PATH" \
+            --apple-id "$APPLE_ID" \
+            --team-id "$APPLE_TEAM_ID" \
+            --password "$APPLE_APP_PASSWORD"
+          xcrun notarytool submit "$secret_dir/abx-notarize.zip" \
+            --keychain "$KEYCHAIN_PATH" --keychain-profile abx-release \
+            --wait --timeout 45m --output-format json > "$secret_dir/notarization.json"
+          jq -e '.status == "Accepted"' "$secret_dir/notarization.json" >/dev/null || {
+            echo '::error::Apple did not accept the macOS binary for notarization.'; exit 1; }
+          echo 'signed=true' >> "$GITHUB_OUTPUT"
+
+      - name: Package archive and checksums
+        id: pack
+        env:
+          ARCHIVE: ${{ needs.verify.outputs.archive }}
+        run: |
+          mkdir "$RUNNER_TEMP/release"
+          tar -czf "$RUNNER_TEMP/release/$ARCHIVE" -C "$RUNNER_TEMP/stage" abx LICENSE README.md THIRD-PARTY-NOTICES.md licenses
+          (cd "$RUNNER_TEMP/release" && shasum -a 256 "$ARCHIVE" > SHA256SUMS)
+          sha256=$(shasum -a 256 "$RUNNER_TEMP/release/$ARCHIVE" | awk '{print $1}')
+          echo "sha256=$sha256" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        id: upload
+        with:
+          name: release-bundle-macos-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/release/
+          if-no-files-found: error
+          retention-days: 35 # longer than the 30 days a deployment can wait for approval
+
+  # Smoke-test the exact packaged archive on a clean runner without source checkout.
+  smoke:
+    name: Smoke-test release archive
+    needs: [verify, sign-macos]
+    runs-on: macos-15
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          artifact-ids: ${{ needs.sign-macos.outputs.artifact_id || '0' }}
+          path: ${{ runner.temp }}/release
+
+      - name: Verify archive checksum and smoke-test extracted binary
+        env:
+          ARCHIVE: ${{ needs.verify.outputs.archive }}
+          VERSION: ${{ needs.verify.outputs.version }}
+          SHA256: ${{ needs.sign-macos.outputs.sha256 }}
+          SIGNED: ${{ needs.sign-macos.outputs.signed }}
+          PRERELEASE: ${{ needs.verify.outputs.prerelease }}
+        run: |
+          cd "$RUNNER_TEMP/release"
+          echo "$SHA256  $ARCHIVE" | shasum -a 256 --check --strict
+          shasum -a 256 --check --strict SHA256SUMS
+          mkdir -p "$RUNNER_TEMP/unpacked"
+          tar -xzf "$ARCHIVE" -C "$RUNNER_TEMP/unpacked"
+          test -f "$RUNNER_TEMP/unpacked/LICENSE"
+          test -f "$RUNNER_TEMP/unpacked/README.md"
+          test -s "$RUNNER_TEMP/unpacked/THIRD-PARTY-NOTICES.md"
+          test -s "$RUNNER_TEMP/unpacked/licenses/scriptc/scriptc-runtime.txt"
+          test -s "$RUNNER_TEMP/unpacked/licenses/scriptc-source-notices.txt"
+          test -s "$RUNNER_TEMP/unpacked/licenses/pi-install-lock.txt"
+          test "$(lipo -archs "$RUNNER_TEMP/unpacked/abx")" = arm64
+          if [[ "$SIGNED" == true ]]; then
+            codesign --verify --strict -R='anchor apple generic' "$RUNNER_TEMP/unpacked/abx"
+          else
+            [[ "$SIGNED" == false && "$PRERELEASE" == true ]]
+          fi
+          actual=$("$RUNNER_TEMP/unpacked/abx" --version)
+          [[ "$actual" == "abx $VERSION" ]] || {
+            echo "::error::Expected 'abx $VERSION', got '$actual'."; exit 1; }
+          "$RUNNER_TEMP/unpacked/abx" help --json > /dev/null
+          ABX_HOME="$RUNNER_TEMP/abx-home" "$RUNNER_TEMP/unpacked/abx" status --json > /dev/null
+
+  # Build and pack the linux-x86_64-gnu binary on the oldest supported Linux runner (Ubuntu 24.04 LTS, glibc 2.39).
+  build-linux-x86_64:
+    name: Build linux-x86_64-gnu binary
+    needs: verify
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    permissions:
+      contents: read
+    outputs:
+      artifact_id: ${{ steps.upload.outputs.artifact-id }}
+      sha256: ${{ steps.pack.outputs.sha256 }}
+      glibc_min: ${{ steps.pack.outputs.glibc_min }}
+    steps:
+      - name: Check runner architecture and toolchain
+        run: |
+          test "$(uname -m)" = x86_64
+          clang --version
+          getconf GNU_LIBC_VERSION
+          /usr/bin/sqlite3 --version
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.verify.outputs.commit }}
+          persist-credentials: false
+
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          version: ${{ env.PNPM_VERSION }}
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          package-manager-cache: false
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Format, lint, type-check, unit tests and native tests
+        run: |
+          pnpm run format:check
+          pnpm run lint
+          pnpm run check
+          pnpm run test
+          make all test-native test-native-pty
+
+      - name: Install verified smolvm 1.37.0 for non-VM e2e
+        run: sh .github/scripts/install-smolvm.sh
+
+      - name: Run compiled non-VM e2e tests
+        env:
+          TMPDIR: ${{ runner.temp }}
+        run: pnpm run test:e2e:novm
+
+      - name: Package archive, checksum and glibc minimum
+        id: pack
+        env:
+          ARCHIVE: ${{ needs.verify.outputs.linux_x86_64_archive }}
+          ABX_RELEASE_STAGE: ${{ runner.temp }}/stage
+        run: |
+          glibc_min=$(readelf --version-info build/abx | grep -oE 'GLIBC_[0-9]+(\.[0-9]+)+' | sort -Vu | tail -n 1)
+          [[ "$glibc_min" =~ ^GLIBC_[0-9]+\.[0-9]+(\.[0-9]+)?$ ]] || {
+            echo "::error::Could not determine GLIBC minimum from build/abx (got '$glibc_min')."; exit 1; }
+          mkdir -p "$RUNNER_TEMP/release"
+          sh .github/scripts/stage-release.sh
+          tar -czf "$RUNNER_TEMP/release/$ARCHIVE" -C "$RUNNER_TEMP/stage" abx LICENSE README.md THIRD-PARTY-NOTICES.md licenses
+          (cd "$RUNNER_TEMP/release" && sha256sum "$ARCHIVE" > "${ARCHIVE}.sha256")
+          sha256=$(sha256sum "$RUNNER_TEMP/release/$ARCHIVE" | awk '{print $1}')
+          echo "sha256=$sha256" >> "$GITHUB_OUTPUT"
+          echo "glibc_min=$glibc_min" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        id: upload
+        with:
+          name: release-bundle-linux-x86_64-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/release/
+          if-no-files-found: error
+          retention-days: 35
+
+  # Smoke-test the packaged linux-x86_64-gnu archive on a clean runner without source checkout.
+  smoke-linux-x86_64:
+    name: Smoke-test linux-x86_64-gnu archive
+    needs: [verify, build-linux-x86_64]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          artifact-ids: ${{ needs.build-linux-x86_64.outputs.artifact_id || '0' }}
+          path: ${{ runner.temp }}/release
+
+      - name: Verify archive checksum and smoke-test extracted binary
+        env:
+          ARCHIVE: ${{ needs.verify.outputs.linux_x86_64_archive }}
+          VERSION: ${{ needs.verify.outputs.version }}
+          SHA256: ${{ needs.build-linux-x86_64.outputs.sha256 }}
+          GLIBC_MIN: ${{ needs.build-linux-x86_64.outputs.glibc_min }}
+        run: |
+          cd "$RUNNER_TEMP/release"
+          echo "$SHA256  $ARCHIVE" | sha256sum --check --strict
+          sha256sum --check --strict "${ARCHIVE}.sha256"
+          mkdir -p "$RUNNER_TEMP/unpacked" "$RUNNER_TEMP/bin"
+          tar -xzf "$ARCHIVE" -C "$RUNNER_TEMP/unpacked"
+          test -f "$RUNNER_TEMP/unpacked/LICENSE"
+          test -f "$RUNNER_TEMP/unpacked/README.md"
+          test -s "$RUNNER_TEMP/unpacked/THIRD-PARTY-NOTICES.md"
+          test -s "$RUNNER_TEMP/unpacked/licenses/scriptc/scriptc-runtime.txt"
+          test -s "$RUNNER_TEMP/unpacked/licenses/scriptc-source-notices.txt"
+          test -s "$RUNNER_TEMP/unpacked/licenses/pi-install-lock.txt"
+          readelf -h "$RUNNER_TEMP/unpacked/abx" | grep -qi 'Advanced Micro Devices X86-64'
+          actual_glibc=$(readelf --version-info "$RUNNER_TEMP/unpacked/abx" | grep -oE 'GLIBC_[0-9]+(\.[0-9]+)+' | sort -Vu | tail -n 1)
+          [[ "$actual_glibc" == "$GLIBC_MIN" ]] || {
+            echo "::error::Expected GLIBC minimum '$GLIBC_MIN', got '$actual_glibc'."; exit 1; }
+          install -m 0755 "$RUNNER_TEMP/unpacked/abx" "$RUNNER_TEMP/bin/abx"
+          actual=$("$RUNNER_TEMP/bin/abx" --version)
+          [[ "$actual" == "abx $VERSION" ]] || {
+            echo "::error::Expected 'abx $VERSION', got '$actual'."; exit 1; }
+          "$RUNNER_TEMP/bin/abx" help --json > /dev/null
+          ABX_HOME="$RUNNER_TEMP/abx-home" "$RUNNER_TEMP/bin/abx" status --json > /dev/null
+
+  # Build and pack the linux-arm64-gnu binary on the oldest supported Linux arm64 runner (Ubuntu 24.04 LTS, glibc 2.39).
+  build-linux-arm64:
+    name: Build linux-arm64-gnu binary
+    needs: verify
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 25
+    permissions:
+      contents: read
+    outputs:
+      artifact_id: ${{ steps.upload.outputs.artifact-id }}
+      sha256: ${{ steps.pack.outputs.sha256 }}
+      glibc_min: ${{ steps.pack.outputs.glibc_min }}
+    steps:
+      - name: Check runner architecture and toolchain
+        run: |
+          test "$(uname -m)" = aarch64
+          clang --version
+          getconf GNU_LIBC_VERSION
+          /usr/bin/sqlite3 --version
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.verify.outputs.commit }}
+          persist-credentials: false
+
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          version: ${{ env.PNPM_VERSION }}
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          package-manager-cache: false
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Format, lint, type-check, unit tests and native tests
+        run: |
+          pnpm run format:check
+          pnpm run lint
+          pnpm run check
+          pnpm run test
+          make all test-native test-native-pty
+
+      - name: Install verified smolvm 1.37.0 for non-VM e2e
+        run: sh .github/scripts/install-smolvm.sh
+
+      - name: Run compiled non-VM e2e tests
+        env:
+          TMPDIR: ${{ runner.temp }}
+        run: pnpm run test:e2e:novm
+
+      - name: Package archive, checksum and glibc minimum
+        id: pack
+        env:
+          ARCHIVE: ${{ needs.verify.outputs.linux_arm64_archive }}
+          ABX_RELEASE_STAGE: ${{ runner.temp }}/stage
+        run: |
+          glibc_min=$(readelf --version-info build/abx | grep -oE 'GLIBC_[0-9]+(\.[0-9]+)+' | sort -Vu | tail -n 1)
+          [[ "$glibc_min" =~ ^GLIBC_[0-9]+\.[0-9]+(\.[0-9]+)?$ ]] || {
+            echo "::error::Could not determine GLIBC minimum from build/abx (got '$glibc_min')."; exit 1; }
+          mkdir -p "$RUNNER_TEMP/release"
+          sh .github/scripts/stage-release.sh
+          tar -czf "$RUNNER_TEMP/release/$ARCHIVE" -C "$RUNNER_TEMP/stage" abx LICENSE README.md THIRD-PARTY-NOTICES.md licenses
+          (cd "$RUNNER_TEMP/release" && sha256sum "$ARCHIVE" > "${ARCHIVE}.sha256")
+          sha256=$(sha256sum "$RUNNER_TEMP/release/$ARCHIVE" | awk '{print $1}')
+          echo "sha256=$sha256" >> "$GITHUB_OUTPUT"
+          echo "glibc_min=$glibc_min" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        id: upload
+        with:
+          name: release-bundle-linux-arm64-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/release/
+          if-no-files-found: error
+          retention-days: 35
+
+  # Smoke-test the packaged linux-arm64-gnu archive on a clean runner without source checkout.
+  smoke-linux-arm64:
+    name: Smoke-test linux-arm64-gnu archive
+    needs: [verify, build-linux-arm64]
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          artifact-ids: ${{ needs.build-linux-arm64.outputs.artifact_id || '0' }}
+          path: ${{ runner.temp }}/release
+
+      - name: Verify archive checksum and smoke-test extracted binary
+        env:
+          ARCHIVE: ${{ needs.verify.outputs.linux_arm64_archive }}
+          VERSION: ${{ needs.verify.outputs.version }}
+          SHA256: ${{ needs.build-linux-arm64.outputs.sha256 }}
+          GLIBC_MIN: ${{ needs.build-linux-arm64.outputs.glibc_min }}
+        run: |
+          cd "$RUNNER_TEMP/release"
+          echo "$SHA256  $ARCHIVE" | sha256sum --check --strict
+          sha256sum --check --strict "${ARCHIVE}.sha256"
+          mkdir -p "$RUNNER_TEMP/unpacked" "$RUNNER_TEMP/bin"
+          tar -xzf "$ARCHIVE" -C "$RUNNER_TEMP/unpacked"
+          test -f "$RUNNER_TEMP/unpacked/LICENSE"
+          test -f "$RUNNER_TEMP/unpacked/README.md"
+          test -s "$RUNNER_TEMP/unpacked/THIRD-PARTY-NOTICES.md"
+          test -s "$RUNNER_TEMP/unpacked/licenses/scriptc/scriptc-runtime.txt"
+          test -s "$RUNNER_TEMP/unpacked/licenses/scriptc-source-notices.txt"
+          test -s "$RUNNER_TEMP/unpacked/licenses/pi-install-lock.txt"
+          readelf -h "$RUNNER_TEMP/unpacked/abx" | grep -qi 'AArch64'
+          actual_glibc=$(readelf --version-info "$RUNNER_TEMP/unpacked/abx" | grep -oE 'GLIBC_[0-9]+(\.[0-9]+)+' | sort -Vu | tail -n 1)
+          [[ "$actual_glibc" == "$GLIBC_MIN" ]] || {
+            echo "::error::Expected GLIBC minimum '$GLIBC_MIN', got '$actual_glibc'."; exit 1; }
+          install -m 0755 "$RUNNER_TEMP/unpacked/abx" "$RUNNER_TEMP/bin/abx"
+          actual=$("$RUNNER_TEMP/bin/abx" --version)
+          [[ "$actual" == "abx $VERSION" ]] || {
+            echo "::error::Expected 'abx $VERSION', got '$actual'."; exit 1; }
+          "$RUNNER_TEMP/bin/abx" help --json > /dev/null
+          ABX_HOME="$RUNNER_TEMP/abx-home" "$RUNNER_TEMP/bin/abx" status --json > /dev/null
+
+  # Publish the tested archives with provenance. Only this job holds write and OIDC tokens.
+  publish:
+    name: Publish GitHub Release
+    needs:
+      [
+        verify,
+        sign-macos,
+        smoke,
+        build-linux-x86_64,
+        smoke-linux-x86_64,
+        build-linux-arm64,
+        smoke-linux-arm64,
+      ]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    environment: release
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          artifact-ids: ${{ needs.sign-macos.outputs.artifact_id || '0' }}
+          path: ${{ runner.temp }}/macos
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          artifact-ids: ${{ needs.build-linux-x86_64.outputs.artifact_id || '0' }}
+          path: ${{ runner.temp }}/linux-x86_64
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          artifact-ids: ${{ needs.build-linux-arm64.outputs.artifact_id || '0' }}
+          path: ${{ runner.temp }}/linux-arm64
+
+      - name: Verify archive checksums match the build jobs and write combined SHA256SUMS
+        env:
+          DARWIN_ARCHIVE: ${{ needs.verify.outputs.archive }}
+          DARWIN_SHA256: ${{ needs.sign-macos.outputs.sha256 }}
+          LINUX_X86_64_ARCHIVE: ${{ needs.verify.outputs.linux_x86_64_archive }}
+          LINUX_X86_64_SHA256: ${{ needs.build-linux-x86_64.outputs.sha256 }}
+          LINUX_ARM64_ARCHIVE: ${{ needs.verify.outputs.linux_arm64_archive }}
+          LINUX_ARM64_SHA256: ${{ needs.build-linux-arm64.outputs.sha256 }}
+        run: |
+          mkdir "$RUNNER_TEMP/release"
+          cp "$RUNNER_TEMP/macos/$DARWIN_ARCHIVE" "$RUNNER_TEMP/release/"
+          cp "$RUNNER_TEMP/linux-x86_64/$LINUX_X86_64_ARCHIVE" "$RUNNER_TEMP/release/"
+          cp "$RUNNER_TEMP/linux-arm64/$LINUX_ARM64_ARCHIVE" "$RUNNER_TEMP/release/"
+          cd "$RUNNER_TEMP/release"
+          printf '%s  %s\n' "$DARWIN_SHA256" "$DARWIN_ARCHIVE" \
+            "$LINUX_X86_64_SHA256" "$LINUX_X86_64_ARCHIVE" \
+            "$LINUX_ARM64_SHA256" "$LINUX_ARM64_ARCHIVE" > SHA256SUMS
+          sha256sum --check --strict SHA256SUMS
+
+      - name: Attest build provenance
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: |
+            ${{ runner.temp }}/release/${{ needs.verify.outputs.archive }}
+            ${{ runner.temp }}/release/${{ needs.verify.outputs.linux_x86_64_archive }}
+            ${{ runner.temp }}/release/${{ needs.verify.outputs.linux_arm64_archive }}
+            ${{ runner.temp }}/release/SHA256SUMS
+
+      - name: Upload assets and publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_COMMIT: ${{ needs.verify.outputs.commit }}
+          DARWIN_ARCHIVE: ${{ needs.verify.outputs.archive }}
+          LINUX_X86_64_ARCHIVE: ${{ needs.verify.outputs.linux_x86_64_archive }}
+          LINUX_ARM64_ARCHIVE: ${{ needs.verify.outputs.linux_arm64_archive }}
+          LINUX_X86_64_GLIBC: ${{ needs.build-linux-x86_64.outputs.glibc_min }}
+          LINUX_ARM64_GLIBC: ${{ needs.build-linux-arm64.outputs.glibc_min }}
+          VERSION: ${{ needs.verify.outputs.version }}
+          PRERELEASE: ${{ needs.verify.outputs.prerelease }}
+          SIGNED: ${{ needs.sign-macos.outputs.signed }}
+        run: |
+          cat <<EOF > "$RUNNER_TEMP/release-notes.md"
+          ### Release artifacts
+
+          | Artifact | Platform | Notes |
+          | --- | --- | --- |
+          | \`$DARWIN_ARCHIVE\` | macOS \`arm64\` | Apple Silicon. |
+          | \`$LINUX_X86_64_ARCHIVE\` | Linux \`x86_64\` (glibc) | Built on \`ubuntu-24.04\`; requires \`$LINUX_X86_64_GLIBC\`+. |
+          | \`$LINUX_ARM64_ARCHIVE\` | Linux \`arm64\` (glibc) | Built on \`ubuntu-24.04-arm\`; requires \`$LINUX_ARM64_GLIBC\`+. |
+
+          Verify downloads against \`SHA256SUMS\`. Linux archives require glibc.
+          EOF
+          if [[ "$SIGNED" == false ]]; then
+            printf '\nThe macOS prerelease was built without Developer ID signing.\n' >> "$RUNNER_TEMP/release-notes.md"
+          fi
+          tag="v$VERSION"
+          make_latest=legacy
+          if [[ "$PRERELEASE" == "true" ]]; then
+            make_latest=false
+          fi
+          check_tag() {
+            local tagged
+            tagged=$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_REF" --jq .sha)
+            [[ "$tagged" == "$RELEASE_COMMIT" ]] || {
+              echo '::error::The release tag no longer points at the built commit.'; exit 1; }
+          }
+
+          check_tag
+          draft_id=$(gh api --method POST "repos/$GITHUB_REPOSITORY/releases" \
+            -f "tag_name=$tag" -f "name=$tag" -f "target_commitish=$RELEASE_COMMIT" \
+            -F draft=true -F "prerelease=$PRERELEASE" -F generate_release_notes=true \
+            -F "body=@$RUNNER_TEMP/release-notes.md" --jq .id)
+          [[ "$draft_id" =~ ^[1-9][0-9]*$ ]] || {
+            echo '::error::GitHub did not return a draft release ID.'; exit 1; }
+          echo "Created draft release ID $draft_id for $tag."
+
+          cd "$RUNNER_TEMP/release"
+          for asset in "$DARWIN_ARCHIVE" "$LINUX_X86_64_ARCHIVE" "$LINUX_ARM64_ARCHIVE" SHA256SUMS; do
+            digest=$(sha256sum "$asset" | awk '{print $1}')
+            curl --disable --fail --silent --show-error --connect-timeout 15 --max-time 120 \
+              --header "Authorization: Bearer $GH_TOKEN" \
+              --header 'Accept: application/vnd.github+json' \
+              --header 'X-GitHub-Api-Version: 2026-03-10' \
+              --header 'Content-Type: application/octet-stream' \
+              --data-binary "@$asset" \
+              "https://uploads.github.com/repos/$GITHUB_REPOSITORY/releases/$draft_id/assets?name=$asset" | \
+              jq -e --arg name "$asset" --arg digest "sha256:$digest" \
+                '.state == "uploaded" and .name == $name and .digest == $digest' >/dev/null || {
+              echo "::error::GitHub did not confirm the expected checksum for $asset."; exit 1; }
+          done
+
+          check_tag
+          gh api --method PATCH "repos/$GITHUB_REPOSITORY/releases/$draft_id" \
+            -F draft=false -f "make_latest=$make_latest" --jq .html_url

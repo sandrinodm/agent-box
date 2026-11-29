@@ -1,0 +1,230 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+# Cancel superseded PR runs only: every commit on main keeps its CI run, which releases depend on.
+concurrency:
+  group: ci-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  check:
+    name: Check (${{ matrix.os }}, Node ${{ matrix.node }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-15
+            node: '24'
+          - os: macos-15
+            node: '26'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          version: '12.1.0'
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ matrix.node }}
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Format, lint and type checks
+        if: matrix.node == '26'
+        run: |
+          pnpm run format:check
+          pnpm run lint
+          pnpm run check
+
+      - name: Run unit tests
+        run: pnpm run test
+
+      - name: Run native test drivers
+        if: matrix.node == '26'
+        run: |
+          make test-native test-native-pty
+          python3 apps/cli/e2e/native/installed-host.py
+
+      - name: Build native CLI and run non-VM e2e tests
+        run: pnpm run test:e2e:novm
+
+      - name: Verify checks leave the checkout clean
+        run: |
+          git diff --exit-code
+          test -z "$(git ls-files --others --exclude-standard)"
+
+  linux:
+    name: Linux no-VM (${{ matrix.os }}, Node 26)
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            machine: x86_64
+          - os: ubuntu-24.04-arm
+            machine: aarch64
+    steps:
+      - name: Inventory Linux runner and check the build toolchain
+        env:
+          EXPECTED_MACHINE: ${{ matrix.machine }}
+        run: |
+          uname -m
+          id
+          if ! ls -l /dev/kvm; then
+            echo 'KVM device unavailable on this runner.'
+          fi
+          test "$(uname -m)" = "$EXPECTED_MACHINE"
+          clang --version
+          ld --version
+          getconf GNU_LIBC_VERSION
+          printf '#include <features.h>\n#include <spawn.h>\n' | clang -x c -fsyntax-only -
+          /usr/bin/sqlite3 --version
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          version: '12.1.0'
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '26'
+          cache: pnpm
+
+      - id: install
+        run: pnpm install --frozen-lockfile
+
+      - name: Run unit tests
+        run: pnpm run test
+
+      - name: Build native CLI and run native test drivers
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: |
+          make all test-native test-native-pty
+          SCRIPTC_LINKER=clang python3 apps/cli/e2e/native/installed-host.py
+
+      - name: Install verified smolvm 1.37.0 for no-VM backend checks
+        id: engine
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: sh .github/scripts/install-smolvm.sh
+
+      - name: Run compiled non-VM e2e tests
+        if: ${{ !cancelled() && steps.engine.outcome == 'success' }}
+        env:
+          TMPDIR: ${{ runner.temp }}
+        run: pnpm run test:e2e:novm
+
+      - name: Check formatting
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: pnpm run format:check
+
+      - name: Lint
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: pnpm run lint
+
+      - name: Type check
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: pnpm run check
+
+      - name: Verify checks leave the checkout clean
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: |
+          git diff --exit-code
+          test -z "$(git ls-files --others --exclude-standard)"
+
+  linux-kvm:
+    name: Linux x64 KVM e2e
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - name: Require KVM access for the unprivileged runner user
+        run: |
+          uname -m
+          id
+          test "$(uname -m)" = x86_64
+          uid=$(id -u)
+          test "$uid" -ne 0
+          test "$uid" -ne 1000
+          if ! ls -l /dev/kvm || ! test -c /dev/kvm; then
+            echo '::error::Hosted x64 KVM is unavailable. A protected KVM-capable runner is required.'
+            exit 1
+          fi
+          if ! command -v setfacl >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y acl
+          fi
+          sudo setfacl -m "u:$uid:rw,o::---" /dev/kvm
+          test -c /dev/kvm && test -r /dev/kvm && test -w /dev/kvm
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          version: '12.1.0'
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '26'
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Install verified smolvm 1.37.0 for Linux x64
+        id: engine
+        run: sh .github/scripts/install-smolvm.sh
+
+      - name: Verify the compiled CLI on real KVM with a base image
+        env:
+          TMPDIR: ${{ runner.temp }}
+        run: |
+          test -c /dev/kvm && test -r /dev/kvm && test -w /dev/kvm || exit 1
+          pnpm run test:e2e:kvm-smoke
+
+      - name: Verify agent installation and full compiled workflows on real KVM
+        if: ${{ !cancelled() && steps.engine.outcome == 'success' }}
+        env:
+          TMPDIR: ${{ runner.temp }}
+        run: |
+          test -c /dev/kvm && test -r /dev/kvm && test -w /dev/kvm || exit 1
+          pnpm run test:e2e
+
+  required:
+    name: CI required
+    needs: [check, linux, linux-kvm]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - name: Require every build and test job to pass
+        env:
+          MACOS: ${{ needs.check.result }}
+          LINUX: ${{ needs.linux.result }}
+          KVM: ${{ needs.linux-kvm.result }}
+        run: |
+          printf 'macOS: %s\nLinux: %s\nLinux KVM: %s\n' "$MACOS" "$LINUX" "$KVM"
+          [[ "$MACOS" == success && "$LINUX" == success && "$KVM" == success ]]

@@ -1,0 +1,61 @@
+{
+  "name": "agent-box",
+  "private": true,
+  "description": "Run coding agents and shells in isolated smolvm microVMs on macOS and Linux.",
+  "keywords": [
+    "abx",
+    "agent-box",
+    "ai-agents",
+    "claude-code",
+    "codex",
+    "linux",
+    "macos",
+    "microvm",
+    "sandbox",
+    "smolvm"
+  ],
+  "homepage": "https://github.com/sandrinodm/agent-box#readme",
+  "bugs": {
+    "url": "https://github.com/sandrinodm/agent-box/issues"
+  },
+  "license": "MIT",
+  "author": "Sandrino Di Mattia",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sandrinodm/agent-box.git"
+  },
+  "type": "module",
+  "scripts": {
+    "build": "make",
+    "build:scripts": "node scripts/build-embedded.mjs",
+    "check": "node scripts/build-embedded.mjs --check && tsc --noEmit",
+    "check:scripts": "node scripts/build-embedded.mjs --check",
+    "fix": "vp check --fix",
+    "format": "vp fmt apps packages package.json tsconfig.json vite.config.ts",
+    "format:check": "vp fmt --check apps packages package.json tsconfig.json vite.config.ts",
+    "hooks:enable": "vp hooks enable",
+    "lint": "vp lint apps packages",
+    "test": "vp test run apps/cli/src packages",
+    "test:e2e": "make && vp test run apps/cli/e2e --exclude '**/e2e/kvm-smoke.test.ts'",
+    "test:e2e:kvm-smoke": "make && vp test run apps/cli/e2e/kvm-smoke.test.ts",
+    "test:e2e:novm": "make && vp test run apps/cli/e2e --exclude '**/e2e/abx.test.ts' --exclude '**/e2e/kvm-smoke.test.ts'"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.11",
+    "@yieldkit/oxlint-config": "0.5.0",
+    "scriptc": "0.4.17",
+    "typescript": "7.0.2",
+    "vite-plus": "1.8.0"
+  },
+  "devEngines": {
+    "packageManager": {
+      "name": "pnpm",
+      "version": "12.1.0",
+      "onFail": "download"
+    }
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "packageManager": "pnpm@12.1.0"
+}

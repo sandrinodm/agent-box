@@ -1,0 +1,28 @@
+name: Bug Report
+description: Report an unexpected behavior or crash in abx
+labels: [bug]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: What happened?
+      description: Describe the bug and what you expected to happen.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to reproduce
+      description: Exact abx commands (redact any personal paths or secrets).
+      placeholder: |
+        1. Run `abx status`
+        2. Run `abx shell my-box`
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: Output of `abx --version` and `abx status`. On macOS include `sw_vers`. On Linux include `uname -m` and `getconf GNU_LIBC_VERSION`.
+    validations:
+      required: true
