@@ -171,18 +171,30 @@ jobs:
           id
           test "$(uname -m)" = x86_64
           uid=$(id -u)
+          user=$(id -un)
           test "$uid" -ne 0
           test "$uid" -ne 1000
           if ! ls -l /dev/kvm || ! test -c /dev/kvm; then
             echo '::error::Hosted x64 KVM is unavailable. A protected KVM-capable runner is required.'
             exit 1
           fi
-          if ! command -v setfacl >/dev/null; then
-            sudo apt-get update
-            sudo apt-get install -y acl
+          # smolvm opens /dev/kvm itself and tells the user to join the kvm group, so grant access
+          # through group membership: root:kvm 0660, no world access, runner user in the group.
+          sudo groupadd --force --system kvm
+          printf 'KERNEL=="kvm", GROUP="kvm", MODE="0660", OPTIONS+="static_node=kvm"\n' |
+            sudo tee /etc/udev/rules.d/99-kvm4all.rules >/dev/null
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm --subsystem-match=misc --action=change || true
+          if command -v setfacl >/dev/null; then
+            sudo setfacl -b /dev/kvm
           fi
-          sudo setfacl -m "u:$uid:rw,o::---" /dev/kvm
-          test -c /dev/kvm && test -r /dev/kvm && test -w /dev/kvm
+          sudo chgrp kvm /dev/kvm
+          sudo chmod 0660 /dev/kvm
+          sudo usermod -aG kvm "$user"
+          ls -l /dev/kvm
+          getent group kvm
+          # The job shell predates the new membership, so verify inside a kvm group context.
+          sg kvm -c 'id; test -c /dev/kvm && test -r /dev/kvm && test -w /dev/kvm && exec 3<>/dev/kvm'
 
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -207,16 +219,14 @@ jobs:
         env:
           TMPDIR: ${{ runner.temp }}
         run: |
-          test -c /dev/kvm && test -r /dev/kvm && test -w /dev/kvm || exit 1
-          pnpm run test:e2e:kvm-smoke
+          sg kvm -c 'test -c /dev/kvm && test -r /dev/kvm && test -w /dev/kvm && pnpm run test:e2e:kvm-smoke'
 
       - name: Verify agent installation and full compiled workflows on real KVM
         if: ${{ !cancelled() && steps.engine.outcome == 'success' }}
         env:
           TMPDIR: ${{ runner.temp }}
         run: |
-          test -c /dev/kvm && test -r /dev/kvm && test -w /dev/kvm || exit 1
-          pnpm run test:e2e
+          sg kvm -c 'test -c /dev/kvm && test -r /dev/kvm && test -w /dev/kvm && pnpm run test:e2e'
 
   required:
     name: CI required
