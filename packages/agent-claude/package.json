@@ -1,0 +1,15 @@
+{
+  "name": "@agent-box/agent-claude",
+  "version": "0.1.0",
+  "description": "Adapter for Claude Code.",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@agent-box/agent-api": "workspace:*",
+    "@agent-box/guest": "workspace:*"
+  }
+}
