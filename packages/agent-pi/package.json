@@ -1,8 +1,8 @@
 {
   "name": "@agent-box/agent-pi",
   "version": "0.1.0",
-  "description": "Adapter for Pi.",
   "private": true,
+  "description": "Adapter for Pi.",
   "license": "MIT",
   "type": "module",
   "exports": {

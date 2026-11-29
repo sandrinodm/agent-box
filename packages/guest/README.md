@@ -50,12 +50,12 @@ Imports a managed ChatGPT handle into OpenCode's auth store. `$XDG_DATA_HOME` mu
 
 Opens `path` with `O_NOFOLLOW` and looks for a `user` or `assistant` JSONL entry whose `sessionId` is `id`.
 
-| Exit | Means |
-| --- | --- |
-| 0 | Matching dialogue is present |
-| 1 | The file is absent |
-| 2 | The path is unsafe or not valid JSONL |
-| 3 | The file parsed and has no matching dialogue |
+| Exit | Means                                        |
+| ---- | -------------------------------------------- |
+| 0    | Matching dialogue is present                 |
+| 1    | The file is absent                           |
+| 2    | The path is unsafe or not valid JSONL        |
+| 3    | The file parsed and has no matching dialogue |
 
 ### `profile-transfer`
 
@@ -65,12 +65,12 @@ Reads or writes one credential file over base64 stdio. `home` must be the caller
 
 Downloads and installs one pinned agent during image build. Downloads are capped at 256 MiB. A digest mismatch, a path that escapes the archive, or a wrong ELF architecture fails the install.
 
-| Kind | Installs |
-| --- | --- |
-| `npm-lock` | An embedded npm project. The only profile is `pi-1.7.0`. |
-| `npm-tarball` | One registry tarball. `native`, when set, installs a platform ELF and symlinks the launcher. |
-| `tarball` | One archive member at `executable`. `hash` is `sha256` or `sha512`. |
-| `directory-tarball` | A directory archive at `target`. `requiredFiles` must be present. |
+| Kind                | Installs                                                                                     |
+| ------------------- | -------------------------------------------------------------------------------------------- |
+| `npm-lock`          | An embedded npm project. The only profile is `pi-1.7.0`.                                     |
+| `npm-tarball`       | One registry tarball. `native`, when set, installs a platform ELF and symlinks the launcher. |
+| `tarball`           | One archive member at `executable`. `hash` is `sha256` or `sha512`.                          |
+| `directory-tarball` | A directory archive at `target`. `requiredFiles` must be present.                            |
 
 ### `verify-guest`
 

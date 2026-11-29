@@ -15,24 +15,24 @@ That builds the guest `merge-json` argv. The CLI links the real adapters in `app
 
 ## Adapter
 
-| Field | Meaning |
-| --- | --- |
-| `id` | `claude`, `codex`, `opencode`, `pi`, `agy`, or `cursor`. |
-| `hosts` | HTTPS hosts used when no auth mode is selected. An empty list adds none, so a box with no other hosts starts offline. |
-| `environment` | Guest environment for every launch. |
-| `transcripts` | Optional directory below the guest home. The box links it into the host-backed transcript share. |
-| `install` | `npm`, `tarball`, or `directory-tarball`, with a pinned version and, for tarballs, a digest. |
-| `executable` | Absolute guest path, only when the agent has its own launcher. |
-| `launch(args, conversation?)` | Guest command line. Returns `string[]`. |
-| `conversationProbe(id)` | Optional guest command. Exit 0 means saved dialogue, 1 means no file, 3 means an unused transcript. |
-| `authModes` | One entry per provider and login method. |
+| Field                         | Meaning                                                                                                               |
+| ----------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| `id`                          | `claude`, `codex`, `opencode`, `pi`, `agy`, or `cursor`.                                                              |
+| `hosts`                       | HTTPS hosts used when no auth mode is selected. An empty list adds none, so a box with no other hosts starts offline. |
+| `environment`                 | Guest environment for every launch.                                                                                   |
+| `transcripts`                 | Optional directory below the guest home. The box links it into the host-backed transcript share.                      |
+| `install`                     | `npm`, `tarball`, or `directory-tarball`, with a pinned version and, for tarballs, a digest.                          |
+| `executable`                  | Absolute guest path, only when the agent has its own launcher.                                                        |
+| `launch(args, conversation?)` | Guest command line. Returns `string[]`.                                                                               |
+| `conversationProbe(id)`       | Optional guest command. Exit 0 means saved dialogue, 1 means no file, 3 means an unused transcript.                   |
+| `authModes`                   | One entry per provider and login method.                                                                              |
 
-| `kind` | Who holds the login |
-| --- | --- |
-| `credential` | The host holds a static secret. smolvm substitutes it for one endpoint. |
-| `host-login` | A native Mac client (`codex`, `pi`, or `opencode`) signs in and renews. |
-| `native-login` | The agent signs in inside the guest. |
-| `unsupported` | A route the agent has upstream that a box cannot use. `detail` says what to choose. |
+| `kind`         | Who holds the login                                                                 |
+| -------------- | ----------------------------------------------------------------------------------- |
+| `credential`   | The host holds a static secret. smolvm substitutes it for one endpoint.             |
+| `host-login`   | A native Mac client (`codex`, `pi`, or `opencode`) signs in and renews.             |
+| `native-login` | The agent signs in inside the guest.                                                |
+| `unsupported`  | A route the agent has upstream that a box cannot use. `detail` says what to choose. |
 
 A mode may also declare `hosts`, `environment`, `guestArgs`, and `prepareGuest`. `prepareGuest` runs before the agent and aborts the launch if it fails. An `AuthProbe` is one bounded model turn used by `abx auth verify`.
 

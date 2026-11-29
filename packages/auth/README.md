@@ -8,14 +8,14 @@ import { parseSecretReference, selectCredentialBindings } from '@agent-box/auth'
 const reference = parseSecretReference('op://Development/Anthropic/api-key');
 ```
 
-| Scheme | Stored as |
-| --- | --- |
-| `keyring://` | macOS Keychain, or `secret-tool` on Linux |
-| `op://` | 1Password reference |
-| `pass://` | `pass` |
-| `gopass://` | `gopass` |
-| `sops://FILE#KEY` | `sops` |
-| `systemd-creds://` | Linux only |
+| Scheme             | Stored as                                 |
+| ------------------ | ----------------------------------------- |
+| `keyring://`       | macOS Keychain, or `secret-tool` on Linux |
+| `op://`            | 1Password reference                       |
+| `pass://`          | `pass`                                    |
+| `gopass://`        | `gopass`                                  |
+| `sops://FILE#KEY`  | `sops`                                    |
+| `systemd-creds://` | Linux only                                |
 
 `storeKeyringSecret` prompts for a key and stores it with `security` on macOS or `secret-tool` on Linux.
 

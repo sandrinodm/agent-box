@@ -1,8 +1,8 @@
 {
   "name": "@agent-box/images",
   "version": "0.1.0",
-  "description": "Builds and stores the base template a box starts from.",
   "private": true,
+  "description": "Builds and stores the base template a box starts from.",
   "license": "MIT",
   "type": "module",
   "exports": {
