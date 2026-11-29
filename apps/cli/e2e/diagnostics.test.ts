@@ -252,7 +252,11 @@ function exerciseLinuxBackendLogging(): void {
   }
 
   expect(existsSync(db)).toBe(true);
-  expect(runWithEngine(SMOLVM, ['ls', '--all', '--json']).status).toBe(0);
+  const listed = runWithEngine(SMOLVM, ['ls', '--all', '--json']);
+  expect({ status: listed.status, stderr: listed.stderr }).toEqual({
+    status: 0,
+    stderr: expect.any(String),
+  });
   expect(parseJsonLines(readLogs())).toEqual(
     expect.arrayContaining([
       expect.objectContaining({ event: 'backend-start', operation: 'list' }),
@@ -269,7 +273,11 @@ function exerciseLinuxBackendLogging(): void {
   rmSync(dirname(db), { recursive: true });
   mkdirSync(dirname(db), { recursive: true });
   writeFileSync(db, 'invalid sqlite');
-  expect(runWithEngine(SMOLVM, ['ls', '--all', '--json']).status).toBe(1);
+  const damaged = runWithEngine(SMOLVM, ['ls', '--all', '--json']);
+  expect({ status: damaged.status, stderr: damaged.stderr }).toEqual({
+    status: 1,
+    stderr: expect.any(String),
+  });
   expect(parseJsonLines(readLogs())).toContainEqual(
     expect.objectContaining({
       event: 'backend-failed',
