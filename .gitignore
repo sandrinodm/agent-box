@@ -2,10 +2,6 @@
 build/
 .scriptc/
 .abx/
-PLAN.md
-
-# Local agent state
-.claude/
 
 # Generated Vite+ hook dispatcher. Commit project hooks such as .vite-hooks/pre-commit.
 .vite-hooks/_/
