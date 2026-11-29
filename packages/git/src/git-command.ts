@@ -1,5 +1,6 @@
 import { systemToolPath } from '@agent-box/host-platform';
 import { spawnSync } from 'node:child_process';
+import { existsSync } from 'node:fs';
 
 /**
  * Absolute system Git path. Repository or shell configuration cannot select a different binary.
@@ -306,10 +307,15 @@ export const runGitScript = (
 };
 
 /**
- * Give the exit status without exposing Git diagnostics from a repository to the terminal.
+ * Give the exit status without exposing Git diagnostics from a repository to the terminal. A
+ * process that never started because the system `timeout` utility is absent gets its own message.
  */
 export const gitFailure = (command: string, code: number | null): Error =>
-  new Error(`Git ${command} failed (${gitFailureReason(code)}).`);
+  new Error(
+    code === null && !existsSync(systemToolPath(TIMEOUT_BINARY))
+      ? `Git ${command} failed: GNU timeout at ${TIMEOUT_BINARY} is required but was not found. Install it (macOS 26 or later ships it).`
+      : `Git ${command} failed (${gitFailureReason(code)}).`,
+  );
 
 /**
  * Formats a Git exit status into a short diagnostic suffix without leaking stderr output.
