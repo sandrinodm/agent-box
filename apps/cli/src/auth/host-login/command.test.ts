@@ -43,6 +43,7 @@ const PARENT_STEPS = 12;
 const DIRECTORY_MODE = 0o777;
 const PRIVATE_DIRECTORY = 0o700;
 const SYSTEM_NODE = '/usr/bin/node';
+const SYSTEM_NODE_MODE = 0o755;
 const DARWIN_HOME = '/Users/fixture';
 const DARWIN_SYSTEM_BIN = ['/usr/bin', '/bin', '/opt/homebrew/bin', '/usr/local/bin'];
 const ACCOUNT_UID = 1500;
@@ -506,9 +507,16 @@ describe('HOST_LOGIN_RUNTIME.captureProgram', () => {
   beforeEach(async () => {
     vi.spyOn(platform, 'currentAccount').mockReturnValue(userInfo());
     const { lstatSync, accessSync } = await vi.importActual<typeof fs>('node:fs');
-    vi.spyOn(fs, 'lstatSync').mockImplementation((path) =>
-      lstatSync(path === SYSTEM_NODE ? realPath(process.execPath) : path),
-    );
+    vi.spyOn(fs, 'lstatSync').mockImplementation((path) => {
+      if (path !== SYSTEM_NODE) {
+        return lstatSync(path);
+      }
+
+      // The runner's node may sit in a group-writable tool cache; present it as a system install.
+      const stats = lstatSync(realPath(process.execPath));
+      stats.mode = (stats.mode & fs.constants.S_IFMT) | SYSTEM_NODE_MODE;
+      return stats;
+    });
     vi.spyOn(fs, 'accessSync').mockImplementation((path, mode) =>
       accessSync(path === SYSTEM_NODE ? process.execPath : path, mode),
     );
