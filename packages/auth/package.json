@@ -1,0 +1,16 @@
+{
+  "name": "@agent-box/auth",
+  "version": "0.1.0",
+  "description": "Host credential selection and secret resolution for a box.",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@agent-box/agent-api": "workspace:*",
+    "@agent-box/host-platform": "workspace:*",
+    "@agent-box/network": "workspace:*"
+  }
+}
