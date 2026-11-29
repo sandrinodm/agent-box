@@ -1,0 +1,26 @@
+{
+  "name": "@agent-box/images",
+  "version": "0.1.0",
+  "description": "Builds and stores the base template a box starts from.",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@agent-box/agent-api": "workspace:*",
+    "@agent-box/guest": "workspace:*",
+    "@agent-box/host-platform": "workspace:*",
+    "@agent-box/network": "workspace:*",
+    "@agent-box/smolvm": "workspace:*"
+  },
+  "devDependencies": {
+    "@agent-box/agent-agy": "workspace:*",
+    "@agent-box/agent-claude": "workspace:*",
+    "@agent-box/agent-codex": "workspace:*",
+    "@agent-box/agent-cursor": "workspace:*",
+    "@agent-box/agent-opencode": "workspace:*",
+    "@agent-box/agent-pi": "workspace:*"
+  }
+}
