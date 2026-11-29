@@ -1,0 +1,15 @@
+{
+  "name": "@agent-box/agent-api",
+  "version": "0.1.0",
+  "description": "Shared contract and helpers for agent adapters.",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./testing": "./src/guest-script.fixture.ts"
+  },
+  "dependencies": {
+    "@agent-box/guest": "workspace:*"
+  }
+}
