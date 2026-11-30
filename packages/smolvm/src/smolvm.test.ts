@@ -23,7 +23,7 @@ describe('createSmolvm', () => {
     const root = mkdtempSync(join(realpathSync(tmpdir()), 'abx-query-'));
     const state = join(root, 'missing');
     const binary = join(root, 'smolvm');
-    writeFileSync(binary, '#!/bin/sh\ntest "$1" = --version || exit 17\necho smolvm 1.37.0\n', {
+    writeFileSync(binary, '#!/bin/sh\ntest "$1" = --version || exit 17\necho smolvm 1.37.7\n', {
       mode: 0o700,
     });
     vi.stubEnv('ABX_SMOLVM', binary);
@@ -66,7 +66,7 @@ describe('createSmolvm', () => {
     };
     const script = [
       '#!/bin/sh',
-      'if test "$1" = --version; then echo smolvm 1.37.0; exit; fi',
+      'if test "$1" = --version; then echo smolvm 1.37.7; exit; fi',
       `cat <<'STATUS'\n${JSON.stringify(metadata)}\nSTATUS`,
     ].join('\n');
 
@@ -101,7 +101,7 @@ describe('createSmolvm', () => {
     const oldStateDir = process.env.ABX_SMOLVM_STATE_DIR;
     const script = [
       '#!/bin/sh',
-      'if test "$1" = --version; then echo smolvm 1.37.0; exit; fi',
+      'if test "$1" = --version; then echo smolvm 1.37.7; exit; fi',
       `echo "$*" >> '${log}'`,
     ].join('\n');
 

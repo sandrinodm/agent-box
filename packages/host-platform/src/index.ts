@@ -62,7 +62,7 @@ export function releaseArchitecture(target: HostTarget): string {
 /**
  * The exact smolvm release accepted by CLI policy.
  */
-export const SUPPORTED_VERSION = 'smolvm 1.37.0';
+export const SUPPORTED_VERSION = 'smolvm 1.37.7';
 
 /**
  * Expected SHA-256 digests of the Linux tarballs for the pinned release.
@@ -71,12 +71,12 @@ export const SMOLVM_SHA256 = {
   /**
    * Digest of the Linux arm64 tarball.
    */
-  arm64: '8c5658f493c52c892251af43fff687d536e2dea7d1862aaffc9f513a91a825b1',
+  arm64: '212ca904eebd955a48702661746a4c1099578034ee66fa622d6fb12e353f2c22',
 
   /**
    * Digest of the Linux x86_64 tarball.
    */
-  x86_64: '899dce2a1145f0a0519a41e7a13a7c5cad49dc530d29a4f4aac19d57cd567775',
+  x86_64: 'be1fc77abb10e8af9b54b72baf643aa26f2029d55581cd69e6f625c9562b6248',
 } as const;
 
 /**

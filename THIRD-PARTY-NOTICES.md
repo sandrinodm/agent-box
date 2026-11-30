@@ -10,4 +10,4 @@ The guest installer embeds the [Pi v1.7.0 install manifest and lockfile](https:/
 
 ## smolvm test fixture
 
-The source tree's `packages/smolvm/src/fixtures/smolvm-1.37.0-wrapper.fixture` is an unmodified copy of [`scripts/smolvm-wrapper.sh` from smolvm v1.37.0](https://github.com/smol-machines/smolvm/blob/v1.37.0/scripts/smolvm-wrapper.sh). Copyright 2024-2025 smolvm contributors. The fixture is licensed under Apache-2.0. The [upstream license](https://github.com/smol-machines/smolvm/blob/v1.37.0/LICENSE) is reproduced beside the fixture.
+The source tree's `packages/smolvm/src/fixtures/smolvm-1.37.7-wrapper.fixture` is an unmodified copy of [`scripts/smolvm-wrapper.sh` from smolvm v1.37.7](https://github.com/smol-machines/smolvm/blob/v1.37.7/scripts/smolvm-wrapper.sh). Copyright 2024-2025 smolvm contributors. The fixture is licensed under Apache-2.0. The [upstream license](https://github.com/smol-machines/smolvm/blob/v1.37.7/LICENSE) is reproduced beside the fixture.

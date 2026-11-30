@@ -58,7 +58,7 @@ function engine(os: 'linux' | 'darwin', name: string) {
     [
       '#!/bin/sh',
       'case "$1:$2" in',
-      '  --version:) echo "smolvm 1.37.0";;',
+      '  --version:) echo "smolvm 1.37.7";;',
       String.raw`  machine:create) printf "%s\n" "$@" > "$4/argv";;`,
       '  machine:status) cat "$4/status";;',
       `  machine:data-dir) echo "$4/${linux ? '.cache' : 'Library/Caches'}/smolvm/vms/one";;`,

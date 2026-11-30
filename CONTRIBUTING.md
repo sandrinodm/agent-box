@@ -4,7 +4,7 @@
 
 ### macOS
 
-You need an Apple Silicon Mac with Node.js 24+ (CI tests Node 24 and 26), `pnpm` 12 (`packageManager` in `package.json`), and the Xcode Command Line Tools. [smolvm 1.37.0](https://github.com/smol-machines/smolvm/releases/tag/v1.37.0) is needed only to run the real-VM e2e tests and to try the CLI.
+You need an Apple Silicon Mac with Node.js 24+ (CI tests Node 24 and 26), `pnpm` 12 (`packageManager` in `package.json`), and the Xcode Command Line Tools. [smolvm 1.37.7](https://github.com/smol-machines/smolvm/releases/tag/v1.37.7) is needed only to run the real-VM e2e tests and to try the CLI.
 
 ### Linux
 
@@ -13,7 +13,7 @@ Linux development targets `x86_64` and `arm64` on glibc (`musl` is out of scope)
 - Node.js 26 (`engines.node` is `>=24`; Linux CI uses Node 26) and `pnpm` 12 (`packageManager` in `package.json`).
 - `clang` (`Makefile` sets `SCRIPTC_LINKER=clang` on Linux; `gcc` and `SCRIPTC_LINKER=cc` do not work with `scriptc`), `build-essential` (system linker and glibc headers), and GNU `make`.
 - Runtime host tools for tests: `/usr/bin/sqlite3`, Git 2.39+ at `/usr/bin/git`, coreutils (`timeout`, `mkfifo`, `sleep`, `rm`, `sha256sum`), and `python3` (for native FFI test drivers).
-- For real-VM e2e tests: `/dev/kvm` read/write access for your unprivileged account, local `ext4` for state, and a verified [smolvm 1.37.0](https://github.com/smol-machines/smolvm/releases/tag/v1.37.0) install.
+- For real-VM e2e tests: `/dev/kvm` read/write access for your unprivileged account, local `ext4` for state, and a verified [smolvm 1.37.7](https://github.com/smol-machines/smolvm/releases/tag/v1.37.7) install.
 
 ```sh
 pnpm install --frozen-lockfile
@@ -61,7 +61,7 @@ Before sending a change, `pnpm run check`, `pnpm run lint`, `pnpm run test`, `pn
 - **Native C/FFI tests** run via `make test-native`, `make test-native-pty`, and `python3 apps/cli/e2e/native/installed-host.py` (which verifies `abx_exec`, `abx_spawn_wait`, `abx_spawn_worker`, `abx_lock`, `abx_unlock`, mode-`0600` locks, `/proc/self/exe` worker respawn across binary replacement on Linux, and the highest required `GLIBC_*` version).
 - **Compiled-binary tests without a VM** run via `pnpm run test:e2e:novm`. They cover help, auth status, presentation, the wizard, launch preflight, diagnostics, and the TUI.
 - **Linux KVM smoke** runs via `pnpm run test:e2e:kvm-smoke`. It prepares the pinned base image, then uses the compiled CLI to exercise a real offline box. The base image and Debian package setup need network access. The smoke isolates the VM lifecycle from agent downloads and installation.
-- **Full real-VM suite** runs via `pnpm run test:e2e`. `apps/cli/e2e/abx.test.ts` builds an image with the pinned agents, creates machines, and runs the Git round trip. It needs smolvm 1.37.0, virtualization (`/dev/kvm` and local `ext4` on Linux), and network access.
+- **Full real-VM suite** runs via `pnpm run test:e2e`. `apps/cli/e2e/abx.test.ts` builds an image with the pinned agents, creates machines, and runs the Git round trip. It needs smolvm 1.37.7, virtualization (`/dev/kvm` and local `ext4` on Linux), and network access.
 
 When you run the binary by hand, set `ABX_HOME` (and `ABX_SMOLVM_STATE_DIR` if testing smolvm state) to a scratch directory on local `ext4` so you do not touch `~/.abx` or default smolvm machines. The saved auth config, `config.toml`, is inside `ABX_HOME`.
 
@@ -69,12 +69,12 @@ When you run the binary by hand, set `ABX_HOME` (and `ABX_SMOLVM_STATE_DIR` if t
 
 Contributors on macOS can run Linux unit, native, and compiled tests inside a local Linux VM harness (for example a smolvm-hosted Debian or Ubuntu guest with nested KVM, `ext4` state, and an unprivileged user with UID ≠ 1000 so Linux `:uid=1000,gid=1000` transcript mapping is exercised). Sync a clean source archive excluding `build/`, `.abx/`, and `.git/`, build with `clang`, `pnpm` 12, and Node 26, and pass throwaway `ABX_HOME` and `ABX_SMOLVM_STATE_DIR` paths. Runs that exercise KVM require a Linux host or guest with access to `/dev/kvm`.
 
-When diagnosing a boot failure on nested KVM, run the smoke and full suites one at a time. smolvm 1.37.0 ends a cold boot after 30 seconds without visible progress. [Pinned smolvm watchdog](https://github.com/smol-machines/smolvm/blob/v1.37.0/src/agent/manager.rs#L23-L86)
+When diagnosing a boot failure on nested KVM, run the smoke and full suites one at a time. smolvm 1.37.7 ends a cold boot after 30 seconds without visible progress. [Pinned smolvm watchdog](https://github.com/smol-machines/smolvm/blob/v1.37.7/src/agent/manager.rs#L23-L86)
 
 `.github/workflows/ci.yml` runs three job groups:
 
 - `check`: macOS 15 on Node 24 and 26 (unit tests and `test:e2e:novm`). Node 26 also runs the native test drivers, installed-host probe, formatter, linter, and type checks.
-- `linux`: Ubuntu 24.04 `x86_64` and `arm64` on Node 26 (unit tests, native test drivers, installed-host probe, verified smolvm 1.37.0 install, `test:e2e:novm`, format, lint, check).
+- `linux`: Ubuntu 24.04 `x86_64` and `arm64` on Node 26 (unit tests, native test drivers, installed-host probe, verified smolvm 1.37.7 install, `test:e2e:novm`, format, lint, check).
 - `linux-kvm`: Ubuntu 24.04 `x86_64` on Node 26 with `/dev/kvm`. The job runs the base-image smoke and the full agent suite as separate steps. Both must pass.
 
 `CI required` passes only when all three job groups succeed. Once GitHub has recorded that check, require it in the `main` ruleset to cover Linux builds and tests in merge protection.

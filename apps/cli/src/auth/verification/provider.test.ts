@@ -217,6 +217,9 @@ const LINUX_ARM = detectHostTarget('linux', 'arm64');
 const LINUX_X64 = detectHostTarget('linux', 'x86_64');
 const CODEX_IMAGE = 'offline template for a mock test';
 const DIGEST = createHash('sha256').update(CODEX_IMAGE).digest('hex');
+/**
+ * The digest-only slot that smolvm 1.37.0 Mac hosts wrote before scoped receipts.
+ */
 const LEGACY_RECEIPT =
   'auth-97622fdd4cb37bbd8e46d0566f6d2d465a4375fea12180984d27528a9241e87c.verified';
 
@@ -334,10 +337,11 @@ describe('auth commands on scoped verification evidence', () => {
     },
   );
 
-  it('rejects the historical Mac receipt and removes it before probing', () => {
+  it('ignores historical receipts and removes the previous slot before probing', () => {
     const host = { home, target: MAC, backend: { identity: PINNED_BACKEND } };
     const { path, previousPath } = authReceipt(host, TEMPLATE, CODEX, MODE);
-    expect(previousPath).toBe(join(home, 'images', TEMPLATE, LEGACY_RECEIPT));
+    expect(previousPath).not.toBe(join(home, 'images', TEMPLATE, LEGACY_RECEIPT));
+    writeFileSync(join(home, 'images', TEMPLATE, LEGACY_RECEIPT), DIGEST, { mode: 0o600 });
     writeFileSync(previousPath, DIGEST, { mode: 0o600 });
     expectStatus(MAC, 'unverified');
     nativeImage(home);
@@ -416,7 +420,7 @@ describe('auth commands on scoped verification evidence', () => {
       'linux',
       'arm64',
       'smolvm',
-      'smolvm 1.37.0',
+      'smolvm 1.37.7',
       'virtio-net',
       TEMPLATE,
       policy,
@@ -444,7 +448,7 @@ describe('auth commands on scoped verification evidence', () => {
       valid.replace('arm64', 'x64'),
       valid.replace('virtio-net', 'other'),
       valid.replace(TEMPLATE, 'template-Other1'),
-      valid.replace('smolvm 1.37.0', 'smolvm 1.38.0'),
+      valid.replace('smolvm 1.37.7', 'smolvm 1.38.0'),
       valid.replace('linux\n', ''),
       valid.replace('linux', 'extra\nlinux'),
       valid + '\n',

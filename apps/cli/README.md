@@ -41,4 +41,4 @@ Imports go one way: `commands` import `boxes`, and `boxes` import `auth`. `boxes
 | Unit                     | `pnpm run test`                    | No VM.                                                                 |
 | Native C / FFI           | `make test-native test-native-pty` | A C toolchain and `python3`.                                           |
 | Compiled binary, no VM   | `pnpm run test:e2e:novm`           | `build/abx`.                                                           |
-| Compiled binary, real VM | `pnpm run test:e2e`                | smolvm 1.37.0, virtualization, and network access for the image build. |
+| Compiled binary, real VM | `pnpm run test:e2e`                | smolvm 1.37.7, virtualization, and network access for the image build. |

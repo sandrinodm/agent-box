@@ -44,7 +44,7 @@ describe('compiled auth status', () => {
     try {
       // A home with content must carry the layout marker, or abx refuses it as foreign.
       writeFileSync(join(home, 'layout.json'), '{"layout":2}\n', { mode: 0o600 });
-      writeFileSync(launcher, '#!/bin/sh\necho "smolvm 1.37.0"\n', { mode: 0o700 });
+      writeFileSync(launcher, '#!/bin/sh\necho "smolvm 1.37.7"\n', { mode: 0o700 });
       mkdirSync(join(images, TEMPLATE), { recursive: true });
       writeFileSync(pack, content);
       const recipe = selectRecipe(TARGET, [agent]);

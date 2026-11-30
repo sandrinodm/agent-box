@@ -28,11 +28,6 @@ const SHA256_DIGEST = /^[a-f0-9]{64}$/u;
 const MAX_RECEIPT_BYTES = 512;
 
 /**
- * The historical macOS platform reused the original digest-only receipt slot.
- */
-const LEGACY_SCOPE = 'darwin\narm64\nsmolvm\nsmolvm 1.37.0\nvirtio-net';
-
-/**
  * Trusted execution context for checking a template's credential evidence.
  */
 export type ReceiptHost = {
@@ -155,10 +150,6 @@ export const revokeReceipt = (path: string): void => {
  * Computes the historical receipt slot for cleanup during verification.
  */
 function previousKey(scope: string, template: string, fingerprint: string): string {
-  if (scope === LEGACY_SCOPE) {
-    return fingerprint;
-  }
-
   const prefix = ['abx-provider-v2', scope, template, fingerprint, ''].join('\n');
   return createHash('sha256').update(prefix).digest('hex');
 }

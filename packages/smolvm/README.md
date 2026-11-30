@@ -12,7 +12,7 @@ vm.start();
 vm.exec(['ls', '/work']);
 ```
 
-`createSmolvm()` rejects any version other than `smolvm 1.37.0`. `probeBackend()` runs the same check and returns the result instead of throwing. `abx status` uses that.
+`createSmolvm()` rejects any version other than `smolvm 1.37.7`. `probeBackend()` runs the same check and returns the result instead of throwing. `abx status` uses that.
 
 `machine(name)` returns `start`, `stop`, `exec`, `copyTo`, and `copyFrom`. The handle also has `create`, `list`, `status`, `networkEvidence`, `pack`, `delete`, `setLabel`, and `disableNetwork`. `escapeOutput` makes backend and guest text safe to print.
 
@@ -26,7 +26,7 @@ The binary is not taken from `PATH`. `ABX_SMOLVM`, when set, must be an absolute
 | 2     | `/opt/homebrew/bin/smolvm` | `/usr/local/bin/smolvm` |
 | 3     | `/usr/local/bin/smolvm`    | `/opt/smolvm/smolvm`    |
 
-On Linux the resolved file must be the unmodified 1.37.0 wrapper, and it must live under `~/.smolvm` or `/opt/smolvm`. `smolvm-bin` must be a native ELF.
+On Linux the resolved file must be the unmodified 1.37.7 wrapper, and it must live under `~/.smolvm` or `/opt/smolvm`. `smolvm-bin` must be a native ELF.
 
 ## Calls
 

@@ -16,7 +16,7 @@ vi.mock('./linux-install.ts', () => ({ checkLinuxInstall: () => {} }));
 
 import { createSmolvm } from './smolvm.ts';
 
-const VERSION = 'smolvm 1.37.0';
+const VERSION = 'smolvm 1.37.7';
 const MARKER = '--call--';
 const ENV_NAMES = ['ABX_SMOLVM', 'ABX_SMOLVM_STATE_DIR'];
 
@@ -109,7 +109,7 @@ describe('smolvm backend', () => {
   it('refuses a release other than the supported one and escapes what it printed', () => {
     installFakeSmolvm('smolvm 9.9.9\u001b[31m');
     expect(() => createSmolvm()).toThrow(
-      String.raw`Expected smolvm 1.37.0. Found smolvm 9.9.9\u001b[31m.`,
+      String.raw`Expected smolvm 1.37.7. Found smolvm 9.9.9\u001b[31m.`,
     );
   });
 
