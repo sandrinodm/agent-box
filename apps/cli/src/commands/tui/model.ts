@@ -268,8 +268,8 @@ function cycleSubTab(state: TuiState): TuiOutcome {
 function refreshRequest(state: TuiState): TuiOutcome {
   return {
     kind: 'refresh',
-    probeSessions: needsSessionProbe(state),
-    probeRenewals: needsRenewalProbe(state),
+    probeSessions: needsSessionProbe({ section: state.section, boxSubTab: state.boxSubTab }),
+    probeRenewals: needsRenewalProbe({ section: state.section, authSubTab: state.authSubTab }),
   };
 }
 
