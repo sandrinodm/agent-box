@@ -1,15 +1,22 @@
 # agent-box
 
 [![CI](https://github.com/sandrinodm/agent-box/actions/workflows/ci.yml/badge.svg)](https://github.com/sandrinodm/agent-box/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/sandrinodm/agent-box)](https://github.com/sandrinodm/agent-box/releases/latest)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 `abx` runs coding agents and shells in isolated [smolvm](https://github.com/smol-machines/smolvm) microVMs on Apple Silicon macOS and Linux (`x86_64`, `arm64`). Each box gets its own disk, allowlisted network, and guest Git branch; work returns to your checkout only after you review it with `abx diff` and apply it with `abx land`.
 
-> Pre-release (`0.1.0`). No binary releases are published yet; [build from source](#install) to try it.
+> `0.1.0` is the first release. Expect breaking changes before `1.0`; see the [changelog](CHANGELOG.md).
 
 [Documentation](docs/README.md) · [CLI reference](docs/reference.md) · [Authentication](docs/authentication.md) · [Security](SECURITY.md)
 
 ## Quick start
+
+Install `abx`, then install [smolvm 1.37.7](https://github.com/smol-machines/smolvm/releases/tag/v1.37.7) (see [Install](#install) for the requirements and other options):
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/sandrinodm/agent-box/main/scripts/install.sh | sh
+```
 
 Check host readiness, build a base VM template once, and configure an agent login:
 
