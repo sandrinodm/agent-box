@@ -9,7 +9,7 @@ A box is one smolvm microVM with its own disk, network policy and credential bin
 
 ## Lifecycle
 
-![Box lifecycle. Launching an agent creates a box that is Running. abx stop moves it to Stopped, which keeps the disk, and launching again returns it to Running. abx rm moves a stopped box to Archived: the machine is deleted and the box record and transcripts go to the workspace archive.](../../assets/box-lifecycle.webp)
+![Box lifecycle. Launching an agent creates a box that is Running. abx stop moves it to Stopped, which keeps the disk, and launching again returns it to Running. abx rm moves a stopped box to Archived: the machine is deleted and the box record and transcripts go to the workspace archive.](../../../assets/box-lifecycle.webp)
 
 1. **Create.** The first launch of a name creates the box: abx creates its directory under `$ABX_HOME/workspaces/`, writes `box.json`, creates the machine from the active [image](/concepts/images/), and checks that `/work` is empty. In a Git workspace it then imports the base commit and creates the branch `agent/<box>`. A creation that was interrupted resumes on the next launch.
 2. **Open.** Every launch first compares what smolvm reports for the machine (labels, network settings, credential bindings, mounts) with what abx recorded in `box.json`. A mismatch stops the launch with `policy-mismatch`.
