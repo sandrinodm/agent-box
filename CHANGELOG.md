@@ -6,6 +6,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-11-30
+
 ### Added
 
 - Native `abx` CLI for Apple Silicon and Linux (`x86_64` and `arm64`), compiled via `scriptc` and C FFI (`apps/cli/native`).
@@ -15,6 +17,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Scratch boxes (`--no-git`) and workspace registry/linking (`abx workspace`).
 - Authentication routes (`masked`, `global`, `local`), host secret provider references (`keyring://`, `op://`, `pass://`, `gopass://`, `sops://`, `systemd-creds://`), and live verification (`abx auth verify`).
 - Interactive terminal wizard (`abx wizard`), readiness overview (`abx status`), and versioned JSON output / error envelopes (`--json`, `abx help --json`).
+- Install script (`scripts/install.sh`) that downloads a release, verifies it against `SHA256SUMS` (and optionally its build provenance), and installs `abx` to `~/.local/bin`.
+
+### Known limitations
+
+- The macOS binary is not signed with an Apple Developer ID or notarized. The install script is not affected. A copy downloaded through a browser needs `xattr -d com.apple.quarantine abx` before the first run.
 
 ### Security
 

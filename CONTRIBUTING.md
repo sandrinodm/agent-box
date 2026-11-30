@@ -39,19 +39,19 @@ All packages are private and have no per-package scripts. Run everything from th
 
 ## Commands
 
-| Command                  | Does                                                                                                        |
-| ------------------------ | ----------------------------------------------------------------------------------------------------------- |
-| `pnpm run build`         | Same as `make` (builds `build/<os>-<arch>/abx` and publishes `build/abx`).                                  |
-| `pnpm run build:scripts` | Runs `node scripts/build-embedded.mjs` to rebuild generated embedded script modules.                        |
-| `pnpm run check`         | `node scripts/build-embedded.mjs --check` and `tsc --noEmit` over `apps` and `packages`.                    |
-| `pnpm run test`          | Unit tests of the CLI and all packages via `vp test`.                                                       |
-| `pnpm run test:e2e:novm` | Runs `make`, then the compiled-binary e2e tests that do not need a VM.                                      |
-| `pnpm run test:e2e:kvm-smoke` | Runs `make`, then checks a real Linux KVM box with an image that contains no third-party agents.        |
-| `pnpm run test:e2e`      | Runs `make`, the compiled non-VM tests, and the full real-VM suite with the pinned agents.                  |
-| `make test-native`       | Compiles and runs the C FFI host test suite (`apps/cli/e2e/native/host-test.py`).                           |
-| `make test-native-pty`   | Compiles and runs the native PTY/terminal probe suite (`apps/cli/e2e/native/terminal-test.py`).             |
-| `pnpm run format`        | Formats `apps`, `packages` and the config files with `vp fmt`. `pnpm run format:check` only checks.         |
-| `pnpm run lint`          | `vp lint` over `apps` and `packages`.                                                                       |
+| Command                       | Does                                                                                                |
+| ----------------------------- | --------------------------------------------------------------------------------------------------- |
+| `pnpm run build`              | Same as `make` (builds `build/<os>-<arch>/abx` and publishes `build/abx`).                          |
+| `pnpm run build:scripts`      | Runs `node scripts/build-embedded.mjs` to rebuild generated embedded script modules.                |
+| `pnpm run check`              | `node scripts/build-embedded.mjs --check` and `tsc --noEmit` over `apps` and `packages`.            |
+| `pnpm run test`               | Unit tests of the CLI and all packages via `vp test`.                                               |
+| `pnpm run test:e2e:novm`      | Runs `make`, then the compiled-binary e2e tests that do not need a VM.                              |
+| `pnpm run test:e2e:kvm-smoke` | Runs `make`, then checks a real Linux KVM box with an image that contains no third-party agents.    |
+| `pnpm run test:e2e`           | Runs `make`, the compiled non-VM tests, and the full real-VM suite with the pinned agents.          |
+| `make test-native`            | Compiles and runs the C FFI host test suite (`apps/cli/e2e/native/host-test.py`).                   |
+| `make test-native-pty`        | Compiles and runs the native PTY/terminal probe suite (`apps/cli/e2e/native/terminal-test.py`).     |
+| `pnpm run format`             | Formats `apps`, `packages` and the config files with `vp fmt`. `pnpm run format:check` only checks. |
+| `pnpm run lint`               | `vp lint` over `apps` and `packages`.                                                               |
 
 Before sending a change, `pnpm run check`, `pnpm run lint`, `pnpm run test`, `pnpm run format:check` and `pnpm run test:e2e:novm` should pass.
 
@@ -82,7 +82,7 @@ When diagnosing a boot failure on nested KVM, run the smoke and full suites one 
 ## Releasing
 
 1. Merge the `apps/cli/package.json` version change and wait for CI to pass on that exact `main` commit. Push a matching `v<version>` tag from that commit using an account allowed by the `v*` tag ruleset. Keep tag creation restricted and tag updates and deletions blocked.
-2. Use the `release` environment's required review for the signing job. Store `APPLE_DEVELOPER_ID_CERTIFICATE` (base64-encoded Developer ID Application `.p12`), `APPLE_DEVELOPER_ID_PASSWORD`, `APPLE_SIGNING_IDENTITY`, `APPLE_ID`, `APPLE_TEAM_ID`, and `APPLE_APP_SPECIFIC_PASSWORD` as environment secrets. Stable releases require all six secrets and a notarization status of `Accepted`. A prerelease can proceed without Developer ID signing when all six secrets are absent.
+2. Use the `release` environment's required review for the signing job. Store `APPLE_DEVELOPER_ID_CERTIFICATE` (base64-encoded Developer ID Application `.p12`), `APPLE_DEVELOPER_ID_PASSWORD`, `APPLE_SIGNING_IDENTITY`, `APPLE_ID`, `APPLE_TEAM_ID`, and `APPLE_APP_SPECIFIC_PASSWORD` as environment secrets. When all six are set, every release must reach a notarization status of `Accepted`. Developer ID signing is currently parked: with none of the six set, releases ship the macOS binary with only its ad-hoc linker signature, and the release notes say so. Setting only some of them fails the release.
 3. Approve publication after the archive smoke tests pass. The publish job checks that the tag still points at the verified commit, then publishes macOS arm64, Linux x86_64, and Linux arm64 archives with the measured Linux `GLIBC_*` minimums. It attests the archives and `SHA256SUMS`. The archive filenames use `_` in place of `+` when the version includes SemVer build metadata.
 
 Keep [immutable releases](https://docs.github.com/en/repositories/releasing-projects-on-github/immutable-releases) enabled to lock release assets after publication. The workflow uploads all four assets to the draft it created and verifies their GitHub-reported checksums before publishing that draft. If a run is interrupted, check the tag's release state before rerunning. Use the draft ID in the job log to identify an abandoned draft and keep its tag when removing it. Use a new version for any correction to a published release.

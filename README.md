@@ -73,7 +73,7 @@ Run `abx help auth <agent>` to see the routes for an agent, or `abx auth status`
 
 ### Install script
 
-No release is published yet; until then, [build from source](#build-from-source). Once one is, install the latest release with:
+Install the latest release with:
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/sandrinodm/agent-box/main/scripts/install.sh | sh
@@ -95,6 +95,8 @@ sh install.sh
 
 Pass them to `sh`, for example `curl -fsSL …/install.sh | ABX_VERSION=0.1.0 sh`. The script installs only `abx`; install `smolvm` separately (see the requirements above).
 
+On macOS, release binaries are not yet signed with an Apple Developer ID or notarized. The install script is not affected. If you download the archive through a browser instead, run `xattr -d com.apple.quarantine abx` before the first run.
+
 ### Build from source
 
 Requires Node.js 24+, `pnpm` 12, and Xcode Command Line Tools on macOS (or `clang`, `build-essential`, and GNU `make` on Linux). From the repository root:
@@ -106,7 +108,7 @@ export PATH="$PWD/build:$PATH"
 abx --version
 ```
 
-`make` writes the native binary to `build/abx`, and `make install` installs it to `/usr/local/bin/abx` (override with `PREFIX=...`). Once releases are published, prebuilt `darwin-arm64`, `linux-x86_64-gnu`, and `linux-arm64-gnu` archives with `SHA256SUMS` and build provenance attestations will be available on [GitHub Releases](https://github.com/sandrinodm/agent-box/releases) for the [install script](#install-script) or a manual download.
+`make` writes the native binary to `build/abx`, and `make install` installs it to `/usr/local/bin/abx` (override with `PREFIX=...`). Prebuilt `darwin-arm64`, `linux-x86_64-gnu`, and `linux-arm64-gnu` archives with `SHA256SUMS` and build provenance attestations are available on [GitHub Releases](https://github.com/sandrinodm/agent-box/releases) for the [install script](#install-script) or a manual download.
 
 ## Commands
 
