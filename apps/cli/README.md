@@ -19,26 +19,26 @@ make
 
 ## Layout
 
-| Path | Holds |
-| --- | --- |
-| `src/commands/` | One file per command. `registry.ts` feeds `abx help` and `abx help --json`. |
-| `src/boxes/` | Box lifecycle: create, launch, stop, land, remove. |
-| `src/auth/` | `config.toml`, host logins, credential verification. |
-| `src/sessions/` | Terminal handoff and one-shot launches. |
-| `src/platform/` | Host requirement probes, `/dev/kvm`, install hints. |
-| `src/status/` | The readiness check behind `abx status`. |
-| `src/output/` | Terminal styling and the JSON error envelope. |
-| `src/home.ts` | `$ABX_HOME` layout. Imports nothing from `boxes/` or `auth/`. |
-| `src/workspaces/` | Workspace markers and `abx workspace`. |
-| `e2e/` | Tests that run the compiled binary. |
+| Path              | Holds                                                                       |
+| ----------------- | --------------------------------------------------------------------------- |
+| `src/commands/`   | One file per command. `registry.ts` feeds `abx help` and `abx help --json`. |
+| `src/boxes/`      | Box lifecycle: create, launch, stop, land, remove.                          |
+| `src/auth/`       | `config.toml`, host logins, credential verification.                        |
+| `src/sessions/`   | Terminal handoff and one-shot launches.                                     |
+| `src/platform/`   | Host requirement probes, `/dev/kvm`, install hints.                         |
+| `src/status/`     | The readiness check behind `abx status`.                                    |
+| `src/output/`     | Terminal styling and the JSON error envelope.                               |
+| `src/home.ts`     | `$ABX_HOME` layout. Imports nothing from `boxes/` or `auth/`.               |
+| `src/workspaces/` | Workspace markers and `abx workspace`.                                      |
+| `e2e/`            | Tests that run the compiled binary.                                         |
 
 Imports go one way: `commands` import `boxes`, and `boxes` import `auth`. `boxes`, `auth`, and `workspaces` import `home.ts`.
 
 ## Tests
 
-| Tier | Run from the repository root | Needs |
-| --- | --- | --- |
-| Unit | `pnpm run test` | No VM. |
-| Native C / FFI | `make test-native test-native-pty` | A C toolchain and `python3`. |
-| Compiled binary, no VM | `pnpm run test:e2e:novm` | `build/abx`. |
-| Compiled binary, real VM | `pnpm run test:e2e` | smolvm 1.37.0, virtualization, and network access for the image build. |
+| Tier                     | Run from the repository root       | Needs                                                                  |
+| ------------------------ | ---------------------------------- | ---------------------------------------------------------------------- |
+| Unit                     | `pnpm run test`                    | No VM.                                                                 |
+| Native C / FFI           | `make test-native test-native-pty` | A C toolchain and `python3`.                                           |
+| Compiled binary, no VM   | `pnpm run test:e2e:novm`           | `build/abx`.                                                           |
+| Compiled binary, real VM | `pnpm run test:e2e`                | smolvm 1.37.0, virtualization, and network access for the image build. |

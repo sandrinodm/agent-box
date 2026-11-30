@@ -1,5 +1,6 @@
 import { systemToolPath } from '@agent-box/host-platform';
 import { spawnSync } from 'node:child_process';
+import { existsSync } from 'node:fs';
 
 /**
  * Absolute system Git path. Repository or shell configuration cannot select a different binary.
@@ -17,12 +18,17 @@ const COMMAND_TIMEOUT_SECONDS = 60;
 const TERMINATION_GRACE_SECONDS = 2;
 
 /**
- * Outer Node `spawnSync` timeout in milliseconds, slightly above the `timeout(1)` deadline.
+ * Outer Node `spawnSync` timeout in milliseconds, slightly above the `timeout(1)` deadline. Where
+ * `/usr/bin/timeout` is absent (macOS before version 27) it is the only deadline and kills the
+ * spawned process with SIGKILL.
  */
 const PROCESS_TIMEOUT_MS = 65_000;
 
 /**
- * Absolute path to the system `timeout` utility used to bound host Git processes.
+ * Absolute path to the system `timeout` utility used to bound host Git processes. Linux requires
+ * it. macOS ships it from version 27; older releases lack it and their SIP-protected paths cannot
+ * be extended, so there Git runs directly and relies on the `spawnSync` timeout alone. A hung Git's
+ * child processes are then not killed as a group.
  */
 const TIMEOUT_BINARY = '/usr/bin/timeout';
 
@@ -236,6 +242,19 @@ export type GitLocation = {
 };
 
 /**
+ * Pair a system tool with its arguments as a spawn command and argv. The tool runs under
+ * `/usr/bin/timeout` whenever it exists and always on Linux, where its absence is reported as an
+ * error. Only macOS before version 27 lacks it and runs the tool directly. Never throws on macOS.
+ */
+const boundedCommand = (
+  tool: string,
+  args: ReadonlyArray<string>,
+): readonly [string, ReadonlyArray<string>] =>
+  process.platform === 'darwin' && !existsSync(TIMEOUT_BINARY)
+    ? [systemToolPath(tool), args]
+    : [systemToolPath(TIMEOUT_BINARY), [...DEADLINE_ARGS, systemToolPath(tool), ...args]];
+
+/**
  * Inspect a bounded Git result. `code` is null when execution or output capture fails.
  */
 export const gitResult = (
@@ -245,19 +264,16 @@ export const gitResult = (
 ): GitCommandResult => {
   const gitDir = location.gitDir ?? '';
   const prefix = gitDir ? [...GIT_CONFIG_ARGS, `--git-dir=${gitDir}`] : GIT_CONFIG_ARGS;
-  const result = spawnSync(
-    systemToolPath(TIMEOUT_BINARY),
-    [...DEADLINE_ARGS, systemToolPath(GIT_BINARY), ...prefix, ...args],
-    {
-      cwd: location.cwd,
-      env: gitEnvironment(location.objects, location.attributeTree),
-      encoding: 'utf8',
-      input,
-      timeout: PROCESS_TIMEOUT_MS,
-      killSignal: 'SIGKILL',
-      maxBuffer: MAX_OUTPUT_BYTES,
-    },
-  );
+  const [command, argv] = boundedCommand(GIT_BINARY, [...prefix, ...args]);
+  const result = spawnSync(command, argv, {
+    cwd: location.cwd,
+    env: gitEnvironment(location.objects, location.attributeTree),
+    encoding: 'utf8',
+    input,
+    timeout: PROCESS_TIMEOUT_MS,
+    killSignal: 'SIGKILL',
+    maxBuffer: MAX_OUTPUT_BYTES,
+  });
   // A spawn that never started (for example a missing binary) leaves both streams undefined at
   // runtime, although Node types them as strings. `code` is null then, and callers check it first.
   if (result.error !== undefined && result.status === null) {
@@ -290,26 +306,29 @@ export const runGitScript = (
   cwd: string,
   extraEnv?: Readonly<Record<string, string>>,
 ): number | null => {
-  const result = spawnSync(
-    systemToolPath(TIMEOUT_BINARY),
-    [...DEADLINE_ARGS, systemToolPath('/bin/sh'), '-c', script, 'abx', ...args],
-    {
-      cwd,
-      env: { ...gitEnvironment(), ...extraEnv },
-      encoding: 'utf8',
-      timeout: PROCESS_TIMEOUT_MS,
-      killSignal: 'SIGKILL',
-      maxBuffer: MAX_OUTPUT_BYTES,
-    },
-  );
+  const [command, argv] = boundedCommand('/bin/sh', ['-c', script, 'abx', ...args]);
+  const result = spawnSync(command, argv, {
+    cwd,
+    env: { ...gitEnvironment(), ...extraEnv },
+    encoding: 'utf8',
+    timeout: PROCESS_TIMEOUT_MS,
+    killSignal: 'SIGKILL',
+    maxBuffer: MAX_OUTPUT_BYTES,
+  });
   return result.status;
 };
 
 /**
- * Give the exit status without exposing Git diagnostics from a repository to the terminal.
+ * Give the exit status without exposing Git diagnostics from a repository to the terminal. A
+ * process that never started because the Linux `timeout` utility is absent gets its own message.
+ * The check is a plain existence test so that building the error can never throw.
  */
 export const gitFailure = (command: string, code: number | null): Error =>
-  new Error(`Git ${command} failed (${gitFailureReason(code)}).`);
+  new Error(
+    code === null && process.platform === 'linux' && !existsSync(TIMEOUT_BINARY)
+      ? `Git ${command} failed: the system timeout utility at ${TIMEOUT_BINARY} was not found.`
+      : `Git ${command} failed (${gitFailureReason(code)}).`,
+  );
 
 /**
  * Formats a Git exit status into a short diagnostic suffix without leaking stderr output.

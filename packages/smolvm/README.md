@@ -20,11 +20,11 @@ vm.exec(['ls', '/work']);
 
 The binary is not taken from `PATH`. `ABX_SMOLVM`, when set, must be an absolute path and replaces the search.
 
-| Order | macOS | Linux |
-| --- | --- | --- |
-| 1 | `~/.local/bin/smolvm` | `~/.local/bin/smolvm` |
-| 2 | `/opt/homebrew/bin/smolvm` | `/usr/local/bin/smolvm` |
-| 3 | `/usr/local/bin/smolvm` | `/opt/smolvm/smolvm` |
+| Order | macOS                      | Linux                   |
+| ----- | -------------------------- | ----------------------- |
+| 1     | `~/.local/bin/smolvm`      | `~/.local/bin/smolvm`   |
+| 2     | `/opt/homebrew/bin/smolvm` | `/usr/local/bin/smolvm` |
+| 3     | `/usr/local/bin/smolvm`    | `/opt/smolvm/smolvm`    |
 
 On Linux the resolved file must be the unmodified 1.37.0 wrapper, and it must live under `~/.smolvm` or `/opt/smolvm`. `smolvm-bin` must be a native ELF.
 
@@ -38,10 +38,10 @@ Each call uses `cwd` `/` and only `HOME`, a fixed `PATH`, and `LANG=C.UTF-8`. Th
 
 `ABX_SMOLVM_STATE_DIR` must be absolute. When it is unset, state is under the account home.
 
-| | Linux | macOS |
-| --- | --- | --- |
-| Database | `.local/share/smolvm/server/smolvm.db` | `Library/Application Support/smolvm/server/smolvm.db` |
-| VM run directory | `.cache/smolvm/vms` | `Library/Caches/smolvm/vms` |
+|                  | Linux                                  | macOS                                                 |
+| ---------------- | -------------------------------------- | ----------------------------------------------------- |
+| Database         | `.local/share/smolvm/server/smolvm.db` | `Library/Application Support/smolvm/server/smolvm.db` |
+| VM run directory | `.cache/smolvm/vms`                    | `Library/Caches/smolvm/vms`                           |
 
 Linux state must be local ext4, including the database and its `-journal`, `-wal`, and `-shm` sidecars when those files exist.
 

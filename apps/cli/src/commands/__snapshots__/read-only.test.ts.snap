@@ -69,7 +69,6 @@ image	none
 requirement	smolvm: ok: /fixture/smolvm (smolvm 1.37.0)
 requirement	sqlite3: ok: /usr/bin/sqlite3
 requirement	git: ok: /usr/bin/git (git version 2.39.5)
-requirement	timeout: ok: /usr/bin/timeout
 requirement	mkfifo: ok: /usr/bin/mkfifo
 requirement	sleep: ok: /bin/sleep
 requirement	rm: ok: /bin/rm

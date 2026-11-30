@@ -44,12 +44,14 @@ const VERSION_TIMEOUT_MS = 5000;
 const VERSION_OUTPUT_BYTES = 1024;
 
 /**
- * Lists host tools in status order with only the hash tool that the host runs.
+ * Lists host tools in status order with only the hash tool that the host runs. Linux requires
+ * `timeout` for host Git. macOS omits it because releases before version 27 lack it and host Git
+ * runs without it there.
  */
 const hostTools = (os: HostTarget['os']): ReadonlyArray<Tool> => [
   'sqlite3',
   'git',
-  'timeout',
+  ...(os === 'linux' ? (['timeout'] as const) : []),
   'mkfifo',
   'sleep',
   'rm',

@@ -26,6 +26,15 @@ describe('host requirements', () => {
     expect(requirements.some((item) => item.name === 'KVM')).toBe(false);
   });
 
+  it('does not require timeout on macOS, where host Git falls back to running without it', () => {
+    const platform = fixturePlatform('darwin', 'arm64', 501, {
+      executable: (path) => !path.endsWith('/timeout'),
+    });
+    expect(() => requireCommandTools(platform, 'workspace new')).not.toThrow();
+    const { requirements } = inspectRequirements(platform);
+    expect(requirements.some((item) => item.name === 'timeout')).toBe(false);
+  });
+
   it.each([
     [
       'git',

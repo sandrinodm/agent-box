@@ -8,9 +8,9 @@ import { networkPolicy } from '@agent-box/network';
 const policy = networkPolicy('restricted', ['api.anthropic.com']);
 ```
 
-| Mode | Hosts | Result |
-| --- | --- | --- |
-| `off` | None | The machine starts offline. |
+| Mode         | Hosts                       | Result                                                             |
+| ------------ | --------------------------- | ------------------------------------------------------------------ |
+| `off`        | None                        | The machine starts offline.                                        |
 | `restricted` | One or more exact DNS names | Those names are allowed. Ports, paths, and wildcards are rejected. |
 
 `machineNetwork` adds the denied private and local address ranges to a restricted spec. A binding whose host is not in the allowed list is rejected.

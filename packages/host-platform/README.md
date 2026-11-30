@@ -14,12 +14,12 @@ const status = hostStatus(detectHostTarget(), process.geteuid?.());
 
 `detectHostTarget()` accepts Node names (`darwin`, `linux`, `arm64`, `x64`) and kernel or OCI names (`aarch64`, `x86_64`, `amd64`). Anything else is `other`. `guestArch` spells `x64` as `amd64`.
 
-| Host | Result |
-| --- | --- |
+| Host                            | Result      |
+| ------------------------------- | ----------- |
 | Linux, UID > 0, arm64 or x86_64 | `supported` |
-| Linux, UID 0 or unknown UID | `refuse` |
-| macOS arm64 | `supported` |
-| Anything else | `refuse` |
+| Linux, UID 0 or unknown UID     | `refuse`    |
+| macOS arm64                     | `supported` |
+| Anything else                   | `refuse`    |
 
 `releaseArchitecture` spells `x64` as `x86_64` for a smolvm archive name. `SUPPORTED_VERSION` is `smolvm 1.37.0`. `SMOLVM_SHA256` is that version's Linux tarball digest.
 
@@ -31,10 +31,10 @@ const status = hostStatus(detectHostTarget(), process.geteuid?.());
 
 `resolveTrustedExecutable(lookup, name)` walks one absolute directory, including `..` inside a symlink, and stops at 40 links. It does not search `PATH`. Every component must be owned by root or the calling UID. Group or other write permission fails the check. On Linux the group-write bit is also the POSIX ACL mask.
 
-| Policy | Accepted launchers |
-| --- | --- |
-| `engine` | `smolvm` in `~/.local/bin`, `/usr/local/bin`, `~/.smolvm`, or `/opt/smolvm`. On macOS, also `/opt/homebrew/bin`. |
-| `provider` | A command in `/usr/bin`, `/bin`, `/usr/local/bin`, or, on macOS, `/opt/homebrew/bin`. |
+| Policy       | Accepted launchers                                                                                                                                                          |
+| ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `engine`     | `smolvm` in `~/.local/bin`, `/usr/local/bin`, `~/.smolvm`, or `/opt/smolvm`. On macOS, also `/opt/homebrew/bin`.                                                            |
+| `provider`   | A command in `/usr/bin`, `/bin`, `/usr/local/bin`, or, on macOS, `/opt/homebrew/bin`.                                                                                       |
 | `host-login` | Those system directories. The client itself may also live in `~/.local/bin`, and on macOS in `~/Library/pnpm/bin`. `pi` may add `~/.pi` when the caller declares that root. |
 
 macOS host-login clients under `/opt/homebrew/` may be group-writable by the admin group (gid 80) when others cannot write. That exception does not apply on Linux, or to providers and the engine.

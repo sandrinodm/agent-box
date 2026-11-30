@@ -10,8 +10,8 @@ Installs the pinned 1.5.17 Linux arm64 tarball from `storage.googleapis.com`, ch
 
 `hosts` is empty. A box with no `google/account` or `google/api-key` selection starts with networking off, unless you pass `--allow`.
 
-| Mode | Kind | What it does |
-| --- | --- | --- |
-| `google/account` | `native-login` | Warning: a consumer Google login inside a box can suspend Antigravity and Gemini CLI access. Google treats another agent wrapping `agy` as a Terms of Service violation. Prefer `google/api-key`. The login still runs in the guest (`ANTIGRAVITY_REMOTE_OOB_AUTH=1`) and is stored in `~/.gemini/antigravity-cli/antigravity-oauth-token`. |
-| `google/api-key` | `credential` | `GEMINI_API_KEY` for `generativelanguage.googleapis.com`, with a probe. `prepareGuest` selects the Gemini provider. |
-| `google/enterprise` | `unsupported` | Not available in a box. |
+| Mode                | Kind           | What it does                                                                                                                                                                                                                                                                                                                                |
+| ------------------- | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `google/account`    | `native-login` | Warning: a consumer Google login inside a box can suspend Antigravity and Gemini CLI access. Google treats another agent wrapping `agy` as a Terms of Service violation. Prefer `google/api-key`. The login still runs in the guest (`ANTIGRAVITY_REMOTE_OOB_AUTH=1`) and is stored in `~/.gemini/antigravity-cli/antigravity-oauth-token`. |
+| `google/api-key`    | `credential`   | `GEMINI_API_KEY` for `generativelanguage.googleapis.com`, with a probe. `prepareGuest` selects the Gemini provider.                                                                                                                                                                                                                         |
+| `google/enterprise` | `unsupported`  | Not available in a box.                                                                                                                                                                                                                                                                                                                     |

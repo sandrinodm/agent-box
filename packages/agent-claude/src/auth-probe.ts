@@ -41,8 +41,8 @@ const success = (output: string): boolean => {
 };
 
 /**
- * Streams one tool-free Sonnet 5.5 turn without user settings, MCP servers or session persistence, and
- * requires streamed events followed by a successful result with the expected reply.
+ * Streams one tool-free Sonnet 5.5 turn without user settings, MCP servers or session persistence,
+ * and requires streamed events followed by a successful result with the expected reply.
  */
 export const claudeAuthProbe: AuthProbe = {
   /**
