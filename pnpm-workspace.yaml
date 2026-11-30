@@ -5,6 +5,10 @@ packages:
 allowBuilds:
   scriptc: true
 
+# Always run scriptc's postinstall. A pnpm store restored from the CI cache otherwise reuses its
+# recorded install output, which lacks the execute bit on the native TypeScript server (tsgo).
+sideEffectsCache: false
+
 minimumReleaseAgeExclude:
   - '@scriptc/cli-darwin-arm64@0.4.17'
   - '@scriptc/cli-darwin-x64@0.4.17'
