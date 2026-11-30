@@ -7,6 +7,7 @@ import { chmodSync, lstatSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } f
 import { tmpdir } from 'node:os';
 import { basename, join } from 'node:path';
 
+import type { Workspace } from '../../boxes/host.ts';
 import type { WorkspaceRecord } from '../../workspaces/registry.ts';
 import type { CommandContext } from '../command.ts';
 import type { TuiRepoInfo } from './tui.types.ts';
@@ -181,7 +182,7 @@ export function readRepoInfo(
   context: Pick<CommandContext, 'scratch'>,
   registry: ReadonlyMap<string, WorkspaceRecord>,
 ): RepoReading {
-  let workspace;
+  let workspace: Workspace;
   try {
     workspace = resolveWorkspace({ scratch: context.scratch });
   } catch (error) {
