@@ -294,7 +294,7 @@ export function readAuthSubjects(
   readinessError?: string | null,
 ): Array<TuiAuthSubject> {
   const unavailableError = readinessError ?? AUTH_UNAVAILABLE_MESSAGE;
-  const rows: Array<TuiAuthSubject> = AGENT_NAMES.map((name) => {
+  const rows: Array<TuiAuthSubject> = AGENT_NAMES.map((name): TuiAuthSubject => {
     const entry = readiness?.agents.find((agent) => agent.name === name);
     if (readiness === undefined || entry === undefined || entry.auth === null) {
       return {

@@ -145,7 +145,7 @@ const decodeMetadata = (data: unknown): ImageMetadata => {
 
   const common = decodeCommonFields(data);
   if (data.version === 1 && !('guestArch' in data) && !('artifactDigest' in data)) {
-    return { version: 1, ...common };
+    return { ...common, version: 1 };
   }
 
   const { guestArch, artifactDigest } = data;
@@ -159,5 +159,5 @@ const decodeMetadata = (data: unknown): ImageMetadata => {
     throw invalidMetadata();
   }
 
-  return { version: 2, ...common, guestArch, artifactDigest };
+  return { ...common, version: 2, guestArch, artifactDigest };
 };

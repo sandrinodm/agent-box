@@ -125,6 +125,12 @@ export class SmolvmCommandError extends Error {
  */
 export type Backend = SmolvmHostLayout & {
   readonly binary: string;
+
+  /**
+   * Credential evidence identity of the engine, present when the backend was opened from a checked
+   * probe.
+   */
+  readonly identity?: BackendIdentity | undefined;
 };
 
 /**
@@ -159,7 +165,7 @@ type RunOptions = {
 export const openBackend = (
   target: HostTarget = detectHostTarget(),
   probe?: BackendProbe,
-): Backend & Pick<BackendProbe, 'identity'> => {
+): Backend => {
   const checked = probe ?? checkBackend(target, COMMAND_TIMEOUT_MS);
   if (!checked.supported || checked.version !== SUPPORTED_VERSION || !checked.binary) {
     throw new Error(checked.error ?? `Expected ${SUPPORTED_VERSION}.`);
@@ -279,9 +285,10 @@ const checkBackend = (target: HostTarget, timeout: number): BackendProbe => {
 
 /**
  * Check the effective root and its data and cache mounts. Report an uninitialized Linux database so
- * metadata queries can avoid starting the engine just to report an empty list.
+ * metadata queries can avoid starting the engine just to report an empty list. A `Backend` extends
+ * the layout; naming both keeps it read in place, not copied into a bare layout.
  */
-export function checkStateDirectories(layout: SmolvmHostLayout, create = false): boolean {
+export function checkStateDirectories(layout: SmolvmHostLayout | Backend, create = false): boolean {
   checkStateFilesystem(layout.stateRoot, layout.os, create);
   const cache = checkStateFilesystem(layout.vmRunRoot, layout.os);
   const database = checkStateDatabase(layout.databasePath, layout.os);

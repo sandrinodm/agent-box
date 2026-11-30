@@ -401,8 +401,9 @@ const parseSqliteRows = (text: string): Array<SqliteGrantRow> => {
     throw invalidNativeOutput();
   }
 
+  const entries: ReadonlyArray<unknown> = decoded;
   const rows: Array<SqliteGrantRow> = [];
-  for (const entry of decoded) {
+  for (const entry of entries) {
     const row = parseSqliteRow(entry);
     if (row === undefined) {
       throw invalidNativeOutput();
@@ -441,8 +442,9 @@ const parseExportRows = (text: string): Array<ExportGrantRow> => {
     throw invalidNativeOutput();
   }
 
+  const entries: ReadonlyArray<unknown> = decoded;
   const rows: Array<ExportGrantRow> = [];
-  for (const entry of decoded) {
+  for (const entry of entries) {
     const row = parseExportRow(entry);
     if (row === undefined) {
       throw invalidNativeOutput();

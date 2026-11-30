@@ -245,12 +245,12 @@ export const publishImage = (
   rmSync(image.executable);
   chmodSync(image.sidecar, READ_ONLY_IMAGE);
   const metadata: ImageMetadata = {
-    version: 2,
-    guestArch: recipe.guestArch,
-    artifactDigest: recipe.artifactDigest,
     directory: image.id,
     digest,
     selection: recipe.selection,
+    version: 2,
+    guestArch: recipe.guestArch,
+    artifactDigest: recipe.artifactDigest,
   };
   verifyDigest(directory, metadata);
   publishMetadata(directory, image.directory, metadata);

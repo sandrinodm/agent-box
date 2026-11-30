@@ -1,4 +1,4 @@
-import type { Vm } from '@agent-box/smolvm';
+import type { BufferedExecOptions, Vm } from '@agent-box/smolvm';
 
 import { GUEST_HOME } from '@agent-box/agent-api';
 import { escapeOutput } from '@agent-box/smolvm';
@@ -43,8 +43,8 @@ export const runGuest = (
   } = {},
 ): string => {
   const { user = 'root', deadline } = options;
-  const identity = user === 'root' ? { user: ROOT_USER } : { env: GUEST_ENV };
-  const exec =
+  const identity: BufferedExecOptions = user === 'root' ? { user: ROOT_USER } : { env: GUEST_ENV };
+  const exec: BufferedExecOptions =
     deadline === undefined
       ? identity
       : { ...identity, host: { timeoutMs: deadline.hostMs, action } };

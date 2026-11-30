@@ -222,7 +222,7 @@ export const ensureWorkspace = (
   identity: WorkspaceIdentity,
 ): ResolvedWorkspace => {
   checkIdentity(identity);
-  return withRegistryLock(home, lock, () => {
+  return withRegistryLock(home, lock, (): ResolvedWorkspace => {
     const now = new Date().toISOString();
     const found = findWorkspace(home, identity.id);
     if (!found) {
@@ -414,7 +414,7 @@ const parseRecord = (content: string): WorkspaceRecord | undefined => {
 /**
  * Creates the directory of a new workspace and writes its record, under the registry lock.
  */
-const createWorkspace = (home: string, record: WorkspaceRecord): RegisteredWorkspace => {
+const createWorkspace = (home: string, record: WorkspaceRecord): ResolvedWorkspace => {
   const root = join(home, WORKSPACES_DIRECTORY);
   makePrivateDirectory(root);
   const slug = workspaceSlug(record.name);

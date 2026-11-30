@@ -1,3 +1,4 @@
+import { hostTarget } from '@agent-box/host-platform';
 import { isatty } from 'node:tty';
 
 import type { Platform } from '../../platform/requirements.ts';
@@ -18,7 +19,7 @@ import { requireBox } from '../../boxes/state.ts';
 import { checkHome, configPath } from '../../home.ts';
 import { beginActivity, step } from '../../output/progress.ts';
 import { printResult } from '../../output/terminal.ts';
-import { currentPlatform } from '../../platform/requirements.ts';
+import { currentPlatform, platformTarget } from '../../platform/requirements.ts';
 import { parseName, withSelectedBox } from '../box-selection.ts';
 import { flag, unexpectedArgument } from '../flags.ts';
 import { JSON_FLAG, printJson } from '../json-output.ts';
@@ -256,7 +257,7 @@ const setCommand: Command = {
    */
   run: (args, context) => {
     const name = requireOne(args, 'set', 'Choose what to configure');
-    runAuthSet(resolveAuthSubject(name), args, context.lock, context.platform?.host);
+    runAuthSet(resolveAuthSubject(name), args, context.lock, platformTarget(context.platform));
     return 0;
   },
 };
@@ -332,7 +333,12 @@ const loginCommand: Command = {
    */
   run: (args, context) => {
     const name = requireOne(args, 'login', 'Choose the agent to sign in');
-    runAuthLogin(resolveAuthAgent(name, 'login'), args, context.lock, context.platform?.host);
+    runAuthLogin(
+      resolveAuthAgent(name, 'login'),
+      args,
+      context.lock,
+      platformTarget(context.platform),
+    );
     return 0;
   },
 };
@@ -635,10 +641,11 @@ function showStatus(
 ): void {
   const home = checkHome();
   const config = readAuthConfig(configPath(home));
+  const target = hostTarget(platform.host);
   const evidence =
     subject === 'github'
       ? undefined
-      : activeAuthEvidence(home, platform.host, () => platform.probes.backend(platform.host));
+      : activeAuthEvidence(home, target, () => platform.probes.backend(target));
   if (args.has(JSON_FLAG.name)) {
     printJson(authStatusJson(config, subject, evidence));
   } else {
