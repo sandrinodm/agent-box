@@ -114,7 +114,7 @@ Reports whether abx is ready to start boxes and what to run next. It reads the h
   "requirements": [
     { "name": "sqlite3", "ok": true, "required": true, "detail": "/usr/bin/sqlite3", "hint": null }
   ],
-  "backend": { "binary": "…/smolvm", "version": "smolvm 1.37.0", "supported": true },
+  "backend": { "binary": "…/smolvm", "version": "smolvm 1.37.7", "supported": true },
   "image": {
     "present": true,
     "template": "template-…",
@@ -156,7 +156,7 @@ Reports whether abx is ready to start boxes and what to run next. It reads the h
 
 | Requirement                        | Required        | Platforms     | Path / check                                                                                                                                                                                                                                                                                                                             |
 | ---------------------------------- | --------------- | ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `smolvm`                           | yes             | macOS, Linux  | Exact version `smolvm 1.37.0`. On Linux, the release tarball (SHA-256 `x86_64` `899dce2a1145f0a0519a41e7a13a7c5cad49dc530d29a4f4aac19d57cd567775`, `arm64` `8c5658f493c52c892251af43fff687d536e2dea7d1862aaffc9f513a91a825b1`) extracted to `~/.smolvm` or `/opt/smolvm`; the install tree is validated before running even `--version`. |
+| `smolvm`                           | yes             | macOS, Linux  | Exact version `smolvm 1.37.7`. On Linux, the release tarball (SHA-256 `x86_64` `be1fc77abb10e8af9b54b72baf643aa26f2029d55581cd69e6f625c9562b6248`, `arm64` `212ca904eebd955a48702661746a4c1099578034ee66fa622d6fb12e353f2c22`) extracted to `~/.smolvm` or `/opt/smolvm`; the install tree is validated before running even `--version`. |
 | `KVM`                              | yes             | Linux         | `/dev/kvm` character device readable and writable by the invoking user (`sudo usermod -aG kvm <user>`, then log in again).                                                                                                                                                                                                               |
 | `sqlite3`                          | yes             | macOS, Linux  | `/usr/bin/sqlite3` (evidence verification on every open; OpenCode host login).                                                                                                                                                                                                                                                           |
 | `git`                              | yes (Git boxes) | macOS, Linux  | `/usr/bin/git` ≥ 2.39 (`symbolic-ref --no-recurse`).                                                                                                                                                                                                                                                                                     |

@@ -9,7 +9,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ### Added
 
 - Native `abx` CLI for Apple Silicon and Linux (`x86_64` and `arm64`), compiled via `scriptc` and C FFI (`apps/cli/native`).
-- MicroVM isolation backed by pinned `smolvm 1.37.0` with per-box disk and egress allowlists.
+- MicroVM isolation backed by pinned `smolvm 1.37.7` with per-box disk and egress allowlists.
 - Built-in adapters for Claude Code, Codex, OpenCode, Pi, Antigravity (`agy`), and Cursor.
 - Git workflow (`abx diff`, `abx land`, `abx rm`) with review-bound landing, fast-forward/merge/squash modes, and execution-sensitive path confirmation.
 - Scratch boxes (`--no-git`) and workspace registry/linking (`abx workspace`).

@@ -24,7 +24,7 @@ exports[`read-only commands on a fresh home > prints text status for Linux with 
 "host	linux arm64 (supported)
 home	/fixture/abx-home (not created yet)
 image	none
-requirement	smolvm: ok: /fixture/smolvm (smolvm 1.37.0)
+requirement	smolvm: ok: /fixture/smolvm (smolvm 1.37.7)
 requirement	KVM: ok: /dev/kvm owner=0 group=108 mode=0660 (readable and writable)
 requirement	sqlite3: missing: Missing or not executable: /usr/bin/sqlite3 — Install the SQLite CLI at /usr/bin/sqlite3: sudo apt install sqlite3
 requirement	git: ok: /usr/bin/git (git version 2.39.5)
@@ -45,7 +45,7 @@ exports[`read-only commands on a fresh home > prints text status for Linux x64 1
 "host	linux x64 (supported)
 home	/fixture/abx-home (not created yet)
 image	none
-requirement	smolvm: ok: /fixture/smolvm (smolvm 1.37.0)
+requirement	smolvm: ok: /fixture/smolvm (smolvm 1.37.7)
 requirement	KVM: ok: /dev/kvm owner=0 group=108 mode=0660 (readable and writable)
 requirement	sqlite3: ok: /usr/bin/sqlite3
 requirement	git: ok: /usr/bin/git (git version 2.39.5)
@@ -66,7 +66,7 @@ exports[`read-only commands on a fresh home > prints text status for ready Mac 1
 "host	darwin arm64 (supported)
 home	/fixture/abx-home (not created yet)
 image	none
-requirement	smolvm: ok: /fixture/smolvm (smolvm 1.37.0)
+requirement	smolvm: ok: /fixture/smolvm (smolvm 1.37.7)
 requirement	sqlite3: ok: /usr/bin/sqlite3
 requirement	git: ok: /usr/bin/git (git version 2.39.5)
 requirement	mkfifo: ok: /usr/bin/mkfifo

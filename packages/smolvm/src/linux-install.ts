@@ -21,7 +21,7 @@ import {
 import { basename, dirname, join } from 'node:path';
 
 /**
- * The upstream 1.37.0 wrapper uses /usr/bin/env bash, readlink and fixed sibling paths.
+ * The upstream 1.37.7 wrapper uses /usr/bin/env bash, readlink and fixed sibling paths.
  */
 const WRAPPER_SHA256 = 'b67b25f363403e19deceb6897e5a4d94be30a079f8cb751372782f17fc99003a';
 
@@ -69,7 +69,7 @@ export function checkLinuxInstall(path: string, home: string, target: HostTarget
     lstatSync(wrapper).size !== WRAPPER_BYTES ||
     createHash('sha256').update(readFileSync(wrapper)).digest('hex') !== WRAPPER_SHA256
   ) {
-    throw unsafe(wrapper, 'expected the unmodified smolvm 1.37.0 release wrapper');
+    throw unsafe(wrapper, 'expected the unmodified smolvm 1.37.7 release wrapper');
   }
 
   checkTree(root, uid);

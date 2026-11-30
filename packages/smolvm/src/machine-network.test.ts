@@ -104,7 +104,7 @@ describe.each(LAYOUTS)(
           binary,
           [
             '#!/bin/sh',
-            'if [ "$1" = --version ]; then echo "smolvm 1.37.0"; exit 0; fi',
+            'if [ "$1" = --version ]; then echo "smolvm 1.37.7"; exit 0; fi',
             'root=$HOME',
             'if [ "$3" = --state-dir ]; then root=$4; fi',
             `echo "$root/${vms}/disposable-vm"`,

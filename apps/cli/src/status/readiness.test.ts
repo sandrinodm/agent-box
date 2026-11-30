@@ -21,13 +21,13 @@ const HOSTS = [
     system: 'darwin',
     binary: '/opt/homebrew/bin/smolvm',
     metadata: { version: 1 },
-    installHint: 'smolvm 1.37.0',
+    installHint: 'smolvm 1.37.7',
     artifactDigest: null,
   },
   {
     system: 'linux',
     binary: '/home/fixture/.local/bin/smolvm',
-    installHint: 'smolvm-1.37.0-linux-arm64.tar.gz',
+    installHint: 'smolvm-1.37.7-linux-arm64.tar.gz',
     metadata: {
       version: 2,
       guestArch: 'arm64',
@@ -69,7 +69,7 @@ describe.each(HOSTS)(
   'readReadiness on $system',
   ({ system, binary, metadata, artifactDigest, installHint }) => {
     const readiness = (
-      backend: BackendProbe = { binary, version: 'smolvm 1.37.0', supported: true },
+      backend: BackendProbe = { binary, version: 'smolvm 1.37.7', supported: true },
     ) =>
       readReadiness({
         home,
@@ -175,7 +175,7 @@ describe.each(HOSTS)(
         binary: '/usr/local/bin/smolvm',
         version: 'smolvm 0.9.0',
         supported: false,
-        error: 'Expected smolvm 1.37.0. Found smolvm 0.9.0.',
+        error: 'Expected smolvm 1.37.7. Found smolvm 0.9.0.',
       };
       const result = readiness(backend);
       expect(result.backend).toEqual(backend);

@@ -189,7 +189,7 @@ function sampleSnapshot(overrides: Partial<TuiSnapshot> = {}): TuiSnapshot {
       homePath: '/Users/me/.abx',
       homeLayout: 2,
       homeExists: true,
-      backendVersion: 'smolvm 1.37.0',
+      backendVersion: 'smolvm 1.37.7',
       backendSupported: true,
       backendError: null,
       requirements: [],

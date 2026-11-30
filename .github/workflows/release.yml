@@ -341,7 +341,7 @@ jobs:
           pnpm run test
           make all test-native test-native-pty
 
-      - name: Install verified smolvm 1.37.0 for non-VM e2e
+      - name: Install verified smolvm 1.37.7 for non-VM e2e
         run: sh .github/scripts/install-smolvm.sh
 
       - name: Run compiled non-VM e2e tests
@@ -461,7 +461,7 @@ jobs:
           pnpm run test
           make all test-native test-native-pty
 
-      - name: Install verified smolvm 1.37.0 for non-VM e2e
+      - name: Install verified smolvm 1.37.7 for non-VM e2e
         run: sh .github/scripts/install-smolvm.sh
 
       - name: Run compiled non-VM e2e tests

@@ -92,7 +92,7 @@ With `--json`, or `ABX_JSON=1`, a failure ends stderr with `{"error": {"code", "
 - Coreutils (`/usr/bin/timeout`, `/usr/bin/mkfifo`, `/bin/sleep`, `/bin/rm`, `/usr/bin/sha256sum`): install `coreutils`.
 - Optional tools: `e2fsprogs` for `mkfs.ext4`, `ncurses-bin` / `ncurses` / `ncurses-utils` for `infocmp`, `pass` / `password-store` for `pass`, `libsecret-tools` / `libsecret` for `secret-tool`.
 
-**`Unsafe or incomplete smolvm installation: <path> (...)`** (`host-dependency-missing`, marked `unsafe` in `abx status`) Before running even `smolvm --version`, `abx` validates the launcher and the entire install tree: the launcher must be named `smolvm` under `~/.local/bin`, `/usr/local/bin`, `~/.smolvm`, or `/opt/smolvm`, resolving to the unmodified smolvm 1.37.0 wrapper (exact SHA-256) under `~/.smolvm` or `/opt/smolvm`, with valid `smolvm-bin` ELF, `libkrun`/`libkrunfw`, `agent-rootfs`, no foreign owners or unauthorized writers, and trusted `/usr/bin/{env,bash,readlink}`. Repair the named path or reinstall from the verified release tarball ([SHA-256s](reference.md#host-requirements)) into `~/.smolvm` (mode `0700`) and link `~/.local/bin/smolvm`.
+**`Unsafe or incomplete smolvm installation: <path> (...)`** (`host-dependency-missing`, marked `unsafe` in `abx status`) Before running even `smolvm --version`, `abx` validates the launcher and the entire install tree: the launcher must be named `smolvm` under `~/.local/bin`, `/usr/local/bin`, `~/.smolvm`, or `/opt/smolvm`, resolving to the unmodified smolvm 1.37.7 wrapper (exact SHA-256) under `~/.smolvm` or `/opt/smolvm`, with valid `smolvm-bin` ELF, `libkrun`/`libkrunfw`, `agent-rootfs`, no foreign owners or unauthorized writers, and trusted `/usr/bin/{env,bash,readlink}`. Repair the named path or reinstall from the verified release tarball ([SHA-256s](reference.md#host-requirements)) into `~/.smolvm` (mode `0700`) and link `~/.local/bin/smolvm`.
 
 **`Unsafe executable path: <path> (...)` or `Unsafe Linux host-login installation: <path>`** `abx` enforces per-consumer trust roots on Linux:
 
@@ -119,9 +119,9 @@ With `--json`, or `ABX_JSON=1`, a failure ends stderr with `{"error": {"code", "
 
 ## smolvm
 
-**`Could not find smolvm. Set ABX_SMOLVM to its absolute path.`** `abx` does not search `PATH`. When `ABX_SMOLVM` is set, `abx` uses that path exclusively with no fallback to default locations (on Linux it must still pass the installation checks above). When `ABX_SMOLVM` is unset, macOS checks `~/.local/bin/smolvm`, `/opt/homebrew/bin/smolvm`, and `/usr/local/bin/smolvm`, and Linux checks `~/.local/bin/smolvm`, `/usr/local/bin/smolvm`, and `/opt/smolvm/smolvm`. Install smolvm 1.37.0 at one of those supported locations or set `ABX_SMOLVM` to its absolute path.
+**`Could not find smolvm. Set ABX_SMOLVM to its absolute path.`** `abx` does not search `PATH`. When `ABX_SMOLVM` is set, `abx` uses that path exclusively with no fallback to default locations (on Linux it must still pass the installation checks above). When `ABX_SMOLVM` is unset, macOS checks `~/.local/bin/smolvm`, `/opt/homebrew/bin/smolvm`, and `/usr/local/bin/smolvm`, and Linux checks `~/.local/bin/smolvm`, `/usr/local/bin/smolvm`, and `/opt/smolvm/smolvm`. Install smolvm 1.37.7 at one of those supported locations or set `ABX_SMOLVM` to its absolute path.
 
-**`Expected smolvm 1.37.0. Found ...`** Only smolvm 1.37.0 is accepted. Install that version.
+**`Expected smolvm 1.37.7. Found ...`** Only smolvm 1.37.7 is accepted. Install that version.
 
 **`ABX_SMOLVM must be an absolute executable path.`** (also `ABX_HOME must be an absolute path.` and the same for `ABX_SMOLVM_STATE_DIR`) Use an absolute path. `abx help`, `abx auth status` and parse errors work without smolvm.
 

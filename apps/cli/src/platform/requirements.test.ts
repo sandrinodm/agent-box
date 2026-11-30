@@ -226,8 +226,8 @@ describe('host requirements', () => {
   });
 
   it.each([
-    ['arm64', 'arm64', '8c5658f493c52c892251af43fff687d536e2dea7d1862aaffc9f513a91a825b1'],
-    ['x64', 'x86_64', '899dce2a1145f0a0519a41e7a13a7c5cad49dc530d29a4f4aac19d57cd567775'],
+    ['arm64', 'arm64', '212ca904eebd955a48702661746a4c1099578034ee66fa622d6fb12e353f2c22'],
+    ['x64', 'x86_64', 'be1fc77abb10e8af9b54b72baf643aa26f2029d55581cd69e6f625c9562b6248'],
   ])('reports the pinned verified Linux install on %s', (arch, releaseArch, digest) => {
     const platform = fixturePlatform('linux', arch, 1500, {
       backend: () => ({
@@ -241,7 +241,7 @@ describe('host requirements', () => {
       expect.objectContaining({
         code: 'host-dependency-missing',
         hint: expect.stringContaining(
-          `printf '%s\\n' '${digest}  smolvm-1.37.0-linux-${releaseArch}.tar.gz' | sha256sum -c -`,
+          `printf '%s\\n' '${digest}  smolvm-1.37.7-linux-${releaseArch}.tar.gz' | sha256sum -c -`,
         ),
       }),
     );
