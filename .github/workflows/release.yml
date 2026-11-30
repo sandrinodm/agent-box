@@ -168,6 +168,9 @@ jobs:
           printf '%s  abx\n' "$SHA256" | shasum -a 256 --check --strict
           chmod 0755 abx
 
+      # Developer ID signing is parked until the project has an Apple Developer ID. With none of the
+      # six secrets configured, every release ships the linker's ad-hoc signature and its notes say
+      # so. Configuring only some of them still fails, so a half-finished setup cannot go unnoticed.
       - name: Sign with Developer ID and require Apple notarization
         id: sign
         env:
@@ -179,9 +182,9 @@ jobs:
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
           APPLE_APP_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
         run: |
-          if [[ "$PRERELEASE" == true && -z "$CERT_B64$CERT_PASSWORD$SIGNING_IDENTITY$APPLE_ID$APPLE_TEAM_ID$APPLE_APP_PASSWORD" ]]; then
+          if [[ -z "$CERT_B64$CERT_PASSWORD$SIGNING_IDENTITY$APPLE_ID$APPLE_TEAM_ID$APPLE_APP_PASSWORD" ]]; then
             echo 'signed=false' >> "$GITHUB_OUTPUT"
-            echo '::notice::Publishing an unsigned macOS prerelease.'
+            echo '::notice::No Apple secrets are configured; publishing a macOS binary without Developer ID signing.'
             exit 0
           fi
           if [[ -z "$CERT_B64" || -z "$CERT_PASSWORD" || -z "$SIGNING_IDENTITY" || -z "$APPLE_ID" || -z "$APPLE_TEAM_ID" || -z "$APPLE_APP_PASSWORD" ]]; then
@@ -289,7 +292,9 @@ jobs:
           if [[ "$SIGNED" == true ]]; then
             codesign --verify --strict -R='anchor apple generic' "$RUNNER_TEMP/unpacked/abx"
           else
-            [[ "$SIGNED" == false && "$PRERELEASE" == true ]]
+            # Apple silicon runs only signed code, so the unsigned build must keep a valid ad-hoc signature.
+            [[ "$SIGNED" == false ]]
+            codesign --verify --strict "$RUNNER_TEMP/unpacked/abx"
           fi
           actual=$("$RUNNER_TEMP/unpacked/abx" --version)
           [[ "$actual" == "abx $VERSION" ]] || {
@@ -626,7 +631,10 @@ jobs:
           Verify downloads against \`SHA256SUMS\`. Linux archives require glibc.
           EOF
           if [[ "$SIGNED" == false ]]; then
-            printf '\nThe macOS prerelease was built without Developer ID signing.\n' >> "$RUNNER_TEMP/release-notes.md"
+            cat <<'NOTE' >> "$RUNNER_TEMP/release-notes.md"
+
+          The macOS binary is not signed with a Developer ID or notarized by Apple. The install script is not affected. After a manual download through a browser, run `xattr -d com.apple.quarantine abx` before the first run, or macOS blocks it.
+          NOTE
           fi
           tag="v$VERSION"
           make_latest=legacy
