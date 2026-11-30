@@ -101,7 +101,10 @@ function commandTools(
   }
 
   if (WORKSPACE_COMMANDS.has(command) && !options.scratch && !options.all) {
-    names.push('git', 'timeout');
+    names.push('git');
+    if (os === 'linux') {
+      names.push('timeout');
+    }
   }
 
   if (HASH_COMMANDS.has(command)) {
