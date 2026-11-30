@@ -56,4 +56,4 @@ All modes share one probe that checks Pi's JSON event stream for a settled turn 
 ## Notes
 
 - Each mode sets `PI_CODING_AGENT_DIR` to its own guest directory, listed above, so a box with several providers keeps them apart. The OpenAI modes write a `models.json` there.
-- The default allowed host is `api.anthropic.com`. The credential endpoint of the selected mode is added to it. See [Network policy](/network/policy/).
+- With no saved login, the box may reach `api.anthropic.com`. A selected mode replaces that with its own endpoint: `api.anthropic.com` for the Anthropic mode, and `api.openai.com` for the OpenAI API-key and ChatGPT modes. See [Network policy](/network/policy/).

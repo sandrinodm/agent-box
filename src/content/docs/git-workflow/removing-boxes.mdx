@@ -19,9 +19,9 @@ Give several names to remove them all. With several names, each failure is repor
 
 Without `--force`, `rm` refuses:
 
-- A running box. Stop it first.
-- A Git box whose task branch holds commits that were neither in its base nor landed with `abx land`. To check, `rm` starts a stopped Git box briefly and stops it again.
-- A box whose machine is missing, because its commits cannot be checked.
+- A running box (`box-running`). Exit its sessions and run `abx stop` first.
+- A Git box whose task branch holds commits that were neither in its base nor landed with `abx land` (`unlanded-commits`). To check, `rm` starts a stopped Git box briefly and stops it again.
+- A box whose machine is missing (`machine-missing`), because its commits cannot be checked.
 
 `rm` does not check uncommitted guest changes or the files of a scratch box.
 

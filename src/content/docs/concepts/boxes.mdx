@@ -23,11 +23,11 @@ A box is live while its `box.json` exists.
 
 ## Naming
 
-Names match `[a-z0-9][a-z0-9-]{0,39}`. In a Git checkout a new box is named after the current branch, unless that is `main` or `master`. Otherwise, and in a scratch folder, it is named `task-<8 hex>`. Naming a box like a command, alias or agent prints a warning.
+Names match `[a-z0-9][a-z0-9-]{0,39}`. In a Git checkout a new box without a name is named after the current branch, lowercased with other characters replaced by `-`, unless that gives `main` or `master`. Otherwise, and in a scratch folder, it is named `task-<8 hex>`. Naming a box like a command, alias or agent prints a warning.
 
 ## Choosing a box
 
-`abx help --json` carries the authoritative rule in its `boxSelection` field:
+`abx help --json` carries the authoritative rule in its `boxSelection` field. It starts:
 
 > Use an explicit box name in automation. Without one, a launch reopens the only box in the current scope, fails and lists the names when several exist, or creates a box when none exist. Other commands fail when the scope has no box.
 
@@ -53,7 +53,7 @@ To see the recorded values, run `abx ls <box> --json`. To see the network, run `
 
 ## Disks and what survives
 
-Each box has its own disk. Files in `/work`, installed packages and agent state live on it and survive `stop` and later launches. Nothing is shared with other boxes, and nothing is copied out of the box automatically: work leaves a Git box only through [`abx diff` and `abx land`](/git-workflow/review-and-land/). A scratch box starts with an empty `/work` and receives no files from your host.
+Each box has its own disk. Files in `/work` and in the guest user's home directory, including agent state and a `local` login, live on it and survive `stop` and later launches. Nothing is shared with other boxes, and nothing is copied out of the box automatically: work leaves a Git box only through [`abx diff` and `abx land`](/git-workflow/review-and-land/). A scratch box starts with an empty `/work` and receives no files from your host.
 
 The one host directory a box mounts is its `transcripts/` directory, at `/abx/transcripts`. See [Sessions](/concepts/sessions/#transcripts).
 
@@ -67,15 +67,15 @@ The one host directory a box mounts is its `transcripts/` directory, at `/abx/tr
 | Box record and transcripts | Stay in place. | Moved to the workspace `archive/`. |
 | Can be repeated | Yes. Stopping a stopped box succeeds. | Yes, with `--if-exists`. |
 
-`abx stop [box | --all]` checks for active guest processes and verifies the box's network policy first. `--force` stops a box with active processes, or one whose policy cannot be verified. Unflushed guest writes can be lost. `--all` stops every managed box across all workspaces.
+`abx stop [box | --all]` verifies the box's network policy and checks for active guest processes first. A detached [session](/concepts/sessions/) counts as active, so exit the agent or shell before you stop the box, or `stop` fails with `box-busy`. `--force` stops a box with active processes, ending its sessions, or one whose policy cannot be verified. Unflushed guest writes can be lost. `--all` stops every managed box across all workspaces.
 
 `abx rm <box>...` refuses, without `--force`:
 
-- a running box (stop it first),
-- a Git box whose branch holds commits that were not in its base and were never landed with `abx land` (checking a stopped Git box starts it briefly and stops it again),
-- a box whose machine is missing, because its commits cannot be checked.
+- a running box (`box-running`; stop it first),
+- a Git box whose branch holds commits that were not in its base and were never landed with `abx land` (`unlanded-commits`; checking a stopped Git box starts it briefly and stops it again),
+- a box whose machine is missing (`machine-missing`), because its commits cannot be checked.
 
-`rm` does not check uncommitted guest changes or the files of a scratch box. `--force` stops a running box, skips the commit check, and also archives a box whose machine is missing. More detail, including the error codes, is on [Removing boxes](/git-workflow/removing-boxes/).
+`rm` does not check uncommitted guest changes or the files of a scratch box. `--force` stops a running box, skips the commit check, and also archives a box whose machine is missing, unless that box holds a shared guest login profile. More detail is on [Removing boxes](/git-workflow/removing-boxes/).
 
 ## The archive
 

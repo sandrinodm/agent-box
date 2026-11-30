@@ -16,8 +16,10 @@ abx claude <box>
 abx runs `claude --dangerously-skip-permissions` in the guest. A new conversation passes `--session-id`, and an existing one passes `--resume`. Arguments after `--` go to Claude Code:
 
 ```sh
-abx claude review -- auth status
+abx claude review -- --model claude-sonnet-5-5
 ```
+
+With the `anthropic/login` mode, `abx claude <box> -- auth ...` runs `claude auth ...` on its own, outside a conversation, so you can sign in or check the login.
 
 ## Authentication
 
@@ -37,7 +39,7 @@ abx auth verify claude
 abx claude service-task
 ```
 
-`--from` takes a secret provider URI. Without it, abx prompts for the key or reads the platform keyring. See [Secret providers](/authentication/secret-providers/).
+`--from` takes a secret provider URI. Without it, abx prompts for the key on the terminal and stores it in the OS keyring. See [Secret providers](/authentication/secret-providers/).
 
 ### Subscription login (global or local)
 
@@ -51,11 +53,15 @@ abx stop review
 abx claude followup --auth-profile personal
 ```
 
+Exit Claude Code before `abx stop review`; `stop` refuses with `box-busy` while it is still running, and the profile stays with `review` until a clean stop. While the saved selection is `global`, creating a Claude box without `--auth-profile NAME` (or `--access local`) fails with `Global access requires --auth-profile NAME when creating a box.`
+
 For a login that stays on one box, use local access:
 
 ```sh
 abx claude isolated --access local -- auth login
 ```
+
+`--access local` at launch works when no Claude mode is saved, or when the saved mode is `anthropic/login`. If you saved an API key, as in the [quickstart](/get-started/quickstart/), save the login route first with `abx auth set claude --provider anthropic --mode login --access local`.
 
 A guest login can be read by software in the box. See [Access modes](/authentication/access-modes/).
 
@@ -66,4 +72,4 @@ A guest login can be read by software in the box. See [Access modes](/authentica
 ## Notes
 
 - Claude Code's transcripts (`.claude/projects`) are kept on the host with the box. abx raises Claude's transcript retention in managed settings so the host copy is not deleted after 30 days.
-- With an API key or host login, the box may reach `api.anthropic.com`. With a guest login it may also reach `claude.ai`, `claude.com` and `platform.claude.com`. Add other hosts with `--allow`. See [Network policy](/network/policy/).
+- With no saved login, and with an API key, the box may reach `api.anthropic.com`. With a guest login it may also reach `claude.ai`, `claude.com` and `platform.claude.com`. Add other hosts with `--allow`. See [Network policy](/network/policy/).

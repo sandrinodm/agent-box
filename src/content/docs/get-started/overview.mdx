@@ -16,7 +16,7 @@ sidebar:
 A box is one microVM with its own disk, its own network policy and, in a Git checkout, its own branch. You start one with a command such as `abx claude fix-auth`: `claude` is the agent and `fix-auth` is the box name. Running the same command again reattaches to the box.
 
 - **Disk.** Each box has a dedicated disk. `abx stop` keeps it, and `abx rm` deletes the VM and moves its record and agent transcripts to an archive.
-- **Network.** A box can reach only the hosts its agents and login mode require, or nothing at all. A plain `abx shell` box starts offline. The policy is fixed when the box is created, and `abx net` shows it.
+- **Network.** A box can reach only the hosts its agents and login mode require plus any you add with `--allow`, or nothing at all. A plain `abx shell` box starts offline. The policy is fixed when the box is created, and `abx net` shows it.
 - **Git branch.** In a Git checkout, `/work` in the box starts as your current commit on a branch named `agent/<box>`. Without a checkout, or with `--no-git`, the box is a scratch box with an empty `/work`.
 - **Transcripts.** The only host directory a box mounts is its `transcripts` directory, at `/abx/transcripts`.
 

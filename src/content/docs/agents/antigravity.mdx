@@ -15,7 +15,7 @@ abx agy <box>
 
 abx runs `agy --dangerously-skip-permissions` in the guest. A resumed conversation adds `--conversation <id>`. Arguments after `--` go to `agy`.
 
-An Antigravity box has no default network hosts. A box with no saved `google/account` or `google/api-key` selection starts with networking off, unless you pass `--allow`. The network cannot be changed after the box is created, so save a login with `abx auth set` first. See [Network policy](/network/policy/).
+An Antigravity box has no default network hosts. A box with no saved `google/account` or `google/api-key` selection starts with networking off, unless you pass `--access local` or `--allow`. The network cannot be changed after the box is created, so save a login with `abx auth set` first. See [Network policy](/network/policy/).
 
 ## Authentication
 
@@ -52,7 +52,7 @@ abx auth set agy --provider google --mode account --access local
 abx agy google-work
 ```
 
-To reuse the login across trusted boxes, choose a profile when you create the first box and sign in there. A box created without a profile keeps its own login. After you exit the agent, stop the box before opening the next one.
+To reuse the login across trusted boxes, save global access, choose a profile when you create the first box, and sign in there. While the saved selection is `global`, every new `agy` box needs `--auth-profile NAME`, or `--access local` for a box that keeps its own login; without either, creation fails with `Global access requires --auth-profile NAME when creating a box.` After you exit the agent, stop the box before opening the next one. `abx stop` refuses with `box-busy` while `agy` is still running.
 
 ```sh
 abx auth set agy --provider google --mode account --access global
@@ -69,6 +69,5 @@ A named profile transfers only the `antigravity-oauth-token` file. Conversations
 
 ## Notes
 
-- Only the Linux arm64 and x64 guests are installed from pinned tarballs; the install is checked against a digest.
-- With a Google account login, the box may reach `accounts.google.com`, `oauth2.googleapis.com`, `www.googleapis.com`, `lh3.googleusercontent.com`, `aicode.googleapis.com`, `cloudcode-pa.googleapis.com`, `daily-cloudcode-pa.googleapis.com`, `antigravity-unleash.goog` and `play.googleapis.com`.
+- With a Gemini API key, the box may reach `generativelanguage.googleapis.com`. With a Google account login, the box may reach `accounts.google.com`, `oauth2.googleapis.com`, `www.googleapis.com`, `lh3.googleusercontent.com`, `aicode.googleapis.com`, `cloudcode-pa.googleapis.com`, `daily-cloudcode-pa.googleapis.com`, `antigravity-unleash.goog` and `play.googleapis.com`.
 - See [Access modes](/authentication/access-modes/) for what a guest-readable login means.

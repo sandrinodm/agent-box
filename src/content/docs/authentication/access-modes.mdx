@@ -23,7 +23,7 @@ Use masked access by default. It is the only mode where a compromised or misbeha
 
 ### Global
 
-The vendor CLI runs its own sign-in inside a box, and the login is stored in a named profile so you can reuse it across trusted boxes. While a box holds the profile, the guest owns the current credential and can read it. On a clean stop, `abx` quiesces the guest, records the latest login, removes it from the guest and releases the profile.
+The vendor CLI runs its own sign-in inside a box, and the login is stored in a named profile so you can reuse it across trusted boxes. While a box holds the profile, the guest owns the current credential and can read it. On a clean stop, `abx` quiesces the guest, records the latest login, removes it from the guest and releases the profile. While an agent's saved selection is `global`, creating a box for it needs `--auth-profile NAME` (or `--access local` for a box with its own login), or it fails with `Global access requires --auth-profile NAME when creating a box.`
 
 Use global access for subscription logins that have no masked route, when you trust the boxes that share the profile. `abx auth status` reports global access as `experimental`.
 
@@ -54,11 +54,13 @@ Enterprise Google access (ADC) and Claude subscription forwarding in masked mode
 
 ## Choose the access with `abx auth set`
 
-`abx auth set <agent>` saves the choice. When a provider and mode are offered under more than one access route, name the route with `--access`. For Codex `openai/device`, which is both a masked host login and a guest login, omitting it fails with:
+`abx auth set <agent>` saves the choice. When a provider and mode are offered under more than one access route, name the route with `--access`. For Codex `openai/device`, which is both a masked host login and a guest login, omitting it is a usage error (exit status 2):
 
 ```text
-codex openai/device is available with more than one access route. Choose --access masked|global|local.
+abx: codex openai/device is available with more than one access route. Choose --access masked|global|local.
 ```
+
+For a guest login that offers only `global` and `local`, such as Claude `anthropic/login`, omitting `--access` saves `local`.
 
 ```sh
 abx auth set claude --provider anthropic --mode login --access global

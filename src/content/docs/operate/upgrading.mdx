@@ -42,7 +42,7 @@ Install the smolvm version the new release requires at one of the locations `abx
 </Step>
 <Step title="Check readiness">
 ```sh
-abx status
+abx status --json
 ```
 `backend.version` should show the pinned version and `backend.supported` should be `true`.
 </Step>
@@ -63,25 +63,25 @@ Until an agent is verified, launching it fails with `<agent> authentication is u
 
 Existing boxes keep the image they were created from. A new image affects only boxes created afterwards.
 
-`abx` pins the guest artifacts and agent versions of an image. When a new release changes those pins, the installed image no longer matches, and commands that need it fail with `image-changed` and the message `The offline template does not match the pinned guest artifacts. Rebuild the image.` Rebuild it:
+`abx` pins the guest artifacts and agent versions of an image. When a new release changes those pins, the installed image no longer matches. Creating a box, `abx auth verify` and `abx image build` without `--rebuild` then fail with `image-changed` and the message `The offline template does not match the pinned guest artifacts. Rebuild the image.` `abx status` does not compare the image with the new pins, so it still reports the image as present. Rebuild it:
 
 ```sh
 abx image build --rebuild
 ```
 
-Without `--rebuild`, `abx image build` reuses an intact image with the same agents and prints `reused: true` in its JSON result. `--rebuild` builds a fresh one. Name the agents you use, or omit them to include all six. A build takes several minutes and needs network access.
+Without `--rebuild`, `abx image build` reuses an intact image with the same agents and pins, and reports `reused: true` with `--json`. `--rebuild` builds a fresh one. Name the agents you use, or omit them to include all six. A build takes several minutes and needs network access.
 
 Two other cases call for a rebuild: `image-invalid` (a damaged image) and `image-changed` from a modified pack on disk. Asking for a different set of agents builds a new image without `--rebuild`.
 
 A new image is a new template, and a masked credential needs verification for the active template. Run `abx auth verify <agent>` for each agent after rebuilding. To pick up newer agent versions in a box, create a new box from the new image.
 
-`abx status` shows all of this: `image.present`, the agents in the image, and a `next` list of the commands to run, in order. See [Images](/concepts/images/).
+`abx status` shows `image.present`, the agents in the image, and a `next` list of the commands to run, in order. It reports a damaged image (`image` is `null` in `--json`), but not one that only differs from the new pins. See [Images](/concepts/images/).
 
 ## Upgrade checklist
 
 1. Upgrade `abx` with the install script and check `abx --version`.
 2. Run `abx status`. Install the smolvm version it names if `backend` is not supported.
-3. Run `abx image build --rebuild` if the image is reported as changed or damaged.
+3. Run `abx image build --rebuild` if the release changed the image pins (a new box or `abx image build` fails with `image-changed`) or the image is damaged.
 4. Run `abx auth verify <agent>` for each agent that uses a masked credential.
 5. Create new boxes for work that should use the new image.
 

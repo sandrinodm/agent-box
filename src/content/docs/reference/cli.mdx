@@ -13,7 +13,7 @@ abx --version
 abx
 ```
 
-Bare `abx` opens the [TUI](/interfaces/tui/) in an interactive terminal. When there is no terminal on stdin and stdout, or `ABX_JSON=1` is set, it prints the command overview instead.
+Bare `abx` opens the [TUI](/interfaces/tui/) in an interactive terminal. When stdin or stdout is not a terminal, or `ABX_JSON=1` is set, it prints the command overview instead.
 
 | Command | What it does |
 | --- | --- |
@@ -76,8 +76,8 @@ Network policy, granted agents and credential access are fixed when a box is cre
 Behavior:
 
 - Arguments after `--` go to the guest verbatim. Detach from an interactive session with Ctrl-\\ and reattach by running the same command.
-- A launch is one-shot when it does not attach a terminal: a guest command after `--` for `shell`, `--no-tty` before `--`, or no terminal on stdin and stdout. Agent launches with arguments after `--` still attach a terminal when one exists. A one-shot launch exits with the guest command's status, or `125` when `abx` itself fails, so `1` or `2` can come from the guest. See [exit codes](/reference/exit-codes/).
-- In a Git checkout a new box is named after the current branch unless it is `main` or `master`. Otherwise, and in a scratch folder, it is named `task-<8 hex digits>`.
+- A launch is one-shot when it does not attach a terminal: a guest command after `--` for `shell`, `--no-tty` before `--`, or stdin or stdout that is not a terminal. Agent launches with arguments after `--` still attach a terminal when one exists. A one-shot launch exits with the guest command's status, or `125` when `abx` itself fails, so `1` or `2` can come from the guest. See [exit codes](/reference/exit-codes/).
+- In a Git checkout a new box is named after the current branch (lowercased, with other characters replaced by hyphens, at most 40 characters) unless it is `main` or `master`. Otherwise, and in a scratch folder, it is named `task-<8 hex digits>`.
 - Scripts and agents should name the box and pass `--no-create`, so a typo cannot create one. The headless form is `abx claude <box> --no-create --no-tty -- -p "<task>"`. See [headless automation](/automation/headless/).
 - `terminal`: never. Starts the box's VM.
 
@@ -358,7 +358,7 @@ abx land fix-auth --squash
 abx status [--json]
 ```
 
-Check host support, dependencies and readiness to start boxes, and report what to run next. It starts no VM, never creates `$ABX_HOME` and never writes a workspace marker, so it is safe to run first. On Linux, place `ABX_HOME` and `ABX_SMOLVM_STATE_DIR` on local `ext4`; `btrfs` and XFS are unqualified. For a missing Linux state root, `status` checks the nearest existing parent. Missing host requirements include install hints, and optional tools are advisory.
+Check host support, dependencies and readiness to start boxes, and report what to run next. It starts no VM, never creates `$ABX_HOME` and never writes a workspace marker, so it is safe to run first. On Linux, place `ABX_HOME` and `ABX_SMOLVM_STATE_DIR` on local `ext4`. The help text calls `btrfs` and XFS unqualified; commands refuse any filesystem other than `ext4` (see [Linux hosts](/operate/linux-hosts/#local-ext4-for-state)). For a missing Linux state root, `status` checks the nearest existing parent. Missing host requirements include install hints, and optional tools are advisory.
 
 | Option | Value | Default | Description |
 | --- | --- | --- | --- |
@@ -521,7 +521,7 @@ Sign into a host-managed profile with the native client and select it. Only mode
 | --- | --- | --- | --- |
 | `--provider` | `PROVIDER` | none | Select the upstream provider for this agent. Needed only when several providers offer the mode. |
 | `--mode` | `MODE` | none | Select the login method. The default, `api-key`, cannot sign in; choose a mode listed by `abx help auth <agent>`. |
-| `--access` | `masked`, `global` or `local` | none | Use host-managed (`masked`), shared guest-profile (`global`) or box-local (`local`) access. Needed only when the mode offers several routes. It is listed in the reference but absent from the usage line. |
+| `--access` | `masked` | none | Accepted, though the usage line omits it. Only `masked` is allowed: `global` and `local` fail with a usage error that points to `abx auth set <agent> --access <route>`. |
 | `--profile` | `NAME` | `default` | Name the new host-managed login profile. |
 
 ```sh

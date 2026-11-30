@@ -20,7 +20,7 @@ You need an Apple Silicon Mac with Node.js 24 or later (CI tests Node 24 and 26)
 Linux development targets `x86_64` and `arm64` on glibc. `musl` is out of scope. You need:
 
 - Node.js 26 (`engines.node` is `>=24`, and Linux CI uses Node 26) and pnpm 12.
-- `clang`, `build-essential` and GNU `make`. The Makefile sets `SCRIPTC_LINKER=clang` on Linux, and `gcc` does not work with `scriptc`.
+- `clang`, `build-essential` and GNU `make`. On Linux the Makefile sets `SCRIPTC_LINKER=clang`, and `gcc` does not work with `scriptc`.
 - Host tools the tests call: `/usr/bin/sqlite3`, Git 2.39 or later at `/usr/bin/git`, coreutils (`timeout`, `mkfifo`, `sleep`, `rm`, `sha256sum`) and `python3` for the native FFI test drivers.
 - For the real-VM e2e tests: read and write access to `/dev/kvm` for your unprivileged account, local `ext4` for state, and a verified smolvm 1.37.7 install.
 
@@ -45,10 +45,10 @@ All packages are private and have no per-package scripts. Run everything from th
 | `pnpm run build` | Same as `make`. |
 | `pnpm run build:scripts` | Rebuilds the generated embedded script modules. |
 | `pnpm run check` | `node scripts/build-embedded.mjs --check` and `tsc --noEmit`. |
-| `pnpm run test` | Unit tests of the CLI and all packages. |
+| `pnpm run test` | Unit tests of the CLI, all packages and `scripts/`. |
 | `pnpm run test:e2e:novm` | Runs `make`, then the compiled-binary e2e tests that need no VM. |
 | `pnpm run test:e2e:kvm-smoke` | Runs `make`, then checks a real Linux KVM box with an image that has no third-party agents. |
-| `pnpm run test:e2e` | Runs `make`, then the e2e suite except the KVM smoke test, including the real-VM tests with the pinned agents. |
+| `pnpm run test:e2e` | Runs `make`, then every test in `apps/cli/e2e` except the KVM smoke test: the non-VM tests plus the real-VM tests with the pinned agents. |
 | `make test-native` | Compiles and runs the C FFI host test suite. |
 | `make test-native-pty` | Compiles and runs the native PTY and terminal probe suite. |
 | `pnpm run format` | Formats the sources. `pnpm run format:check` only checks. |
@@ -70,11 +70,11 @@ When you run the binary by hand, set `ABX_HOME` (and `ABX_SMOLVM_STATE_DIR` when
 
 `.github/workflows/ci.yml` runs on pushes and pull requests to `main`, in three job groups:
 
-- **`check`**: macOS with Node 24 and 26. Both run the unit tests and `test:e2e:novm`. Node 26 also runs the native drivers, the installed-host probe, the formatter, the linter and the type check.
-- **`linux`**: Ubuntu 24.04 on `x86_64` and `arm64` with Node 26. Unit tests, native drivers, a verified smolvm 1.37.7 install, `test:e2e:novm`, format, lint, type check, and a `sh -n` and ShellCheck pass over the installer.
-- **`linux-kvm`**: Ubuntu 24.04 `x86_64` with `/dev/kvm`, running `pnpm run test:e2e`.
+- **`check`**: macOS (`macos-26` runners) with Node 24 and 26. Both run the unit tests and `test:e2e:novm`. Node 26 also runs the native drivers, the installed-host probe, the formatter, the linter and the type check.
+- **`linux`**: Ubuntu 24.04 on `x86_64` (`ubuntu-24.04`) and `arm64` (`ubuntu-24.04-arm`) with Node 26. Unit tests, native drivers, a verified smolvm 1.37.7 install, `test:e2e:novm`, format, lint, type check, and a `sh -n` and ShellCheck pass over the installer.
+- **`linux-kvm`**: Ubuntu 24.04 `x86_64` with `/dev/kvm` and a verified smolvm 1.37.7 install, running `pnpm run test:e2e:kvm-smoke` and then `pnpm run test:e2e`.
 
-A final job, `CI required`, passes only when all three groups succeed. Releases depend on a successful CI run for the tagged commit; see [Releases](/project/releases/).
+A final job, `CI required`, passes only when all three groups succeed. Releases depend on a successful CI run for the tagged commit; see [Releases](/project/releases/). The release workflow builds the macOS binary on `macos-15`, not on the `macos-26` runners CI uses.
 
 ## Embedded scripts
 

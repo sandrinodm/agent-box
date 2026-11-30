@@ -25,9 +25,9 @@ curl -fsSL https://raw.githubusercontent.com/sandrinodm/agent-box/main/scripts/i
 
 ## How it works
 
-You start an agent in a box from a Git checkout. The box runs in a smolvm microVM with its own disk, an allowlisted network and credentials that stay on the host. The agent commits to a guest branch. `abx diff` shows those commits, and `abx land` applies exactly what you reviewed to your checkout.
+You start an agent in a box from a Git checkout. The box runs in a smolvm microVM with its own disk and an allowlisted network, and in `masked` mode its credentials stay on the host. The agent commits to a guest branch. `abx diff` shows those commits, and `abx land` applies exactly what you reviewed to your checkout.
 
-![A Git checkout on the host starts a box with abx. The box is a smolvm microVM with a guest branch, an allowlisted network and masked credentials. abx diff shows the guest's commits, and abx land applies the reviewed commits back to the checkout.](../../assets/agent-box-architecture.webp)
+![On the host (macOS or Linux), the abx CLI starts a box with abx followed by the agent name. Credentials stay on the host in masked mode, and the box receives only an opaque handle. The box is a smolvm microVM that runs the coding agent, has its own disk that shares only transcripts with the host, and commits to the guest Git branch agent/box-name. Over an allowlisted network it reaches only the upstream model API hosts. abx diff reviews the guest branch and abx land applies it to your checkout, which the box never edits directly.](../../assets/agent-box-architecture.webp)
 
 ## Features
 

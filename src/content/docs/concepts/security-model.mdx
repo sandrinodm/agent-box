@@ -17,7 +17,7 @@ abx runs coding agents in smolvm microVMs so that an agent's mistakes, or a host
 
 ## What isolation covers
 
-**Process and filesystem.** Each box runs in a dedicated microVM and has a dedicated disk. A Git box gets a copy of your repository's commit, not your working directory. A scratch box starts empty. abx does not copy files from your host into a scratch box, and nothing leaves a box unless you land it.
+**Process and filesystem.** Each box runs in a dedicated microVM and has a dedicated disk. A Git box gets a copy of your repository's commit, not your working directory. A scratch box starts empty. abx does not copy files from your host into a scratch box, and nothing from a box reaches your checkout unless you land it. The transcripts directory and the allowed network hosts are the other ways out.
 
 **One shared directory.** The only host directory a box mounts is its `transcripts/` directory, at `/abx/transcripts`. abx records the path in `box.json` and requires it to equal `transcripts/` under the box's own directory, so an edited record cannot mount another host directory. Before it runs anything, abx also compares the machine's mounts, network settings, credential bindings and labels with the recorded values and stops with `policy-mismatch` on a difference.
 

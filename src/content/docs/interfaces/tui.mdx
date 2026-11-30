@@ -32,10 +32,10 @@ Press `1` to `5` to switch views. `Tab` switches sub-tabs within a view.
 | --- | --- | --- |
 | `Up`, `Down`, `k`, `j`, `Home`, `End`, `PageUp`, `PageDown` | Lists | Move the selection. The mouse wheel also scrolls. |
 | `Tab` | Any view | Next sub-tab. |
-| `R` | Any view | Refresh. |
+| `R` (uppercase) | Any view | Refresh. |
 | `X` | Any view | Run `abx stop --all`. |
 | `q` or `Q`, `Ctrl-C`, `Ctrl-D` | Any view | Quit. |
-| `Enter` | Repo, All | Attach to the selected box, or open the new box dialog when the list is empty. |
+| `Enter` | Repo, All | Attach to the selected box. On an empty list, open the new box dialog, or start an image build when no image exists. |
 | `n` | Repo, All | New box. |
 | `s` | Repo, All | Open a shell in the box. |
 | `S` | Repo, All | Start a named session with a program (a shell or an agent). |
@@ -43,11 +43,11 @@ Press `1` to `5` to switch views. `Tab` switches sub-tabs within a view.
 | `D` | Repo, All | `abx diff` with a landing mode you choose. |
 | `l` | Repo, All | `abx land` with a landing mode you choose. |
 | `x` | Repo, All | Stop the box. |
-| `r` | Repo, All | Remove the box. A dialog toggles `--force` with `f` or `Tab`. |
+| `r` (lowercase) | Repo, All | Remove the box. A dialog toggles `--force` with `f` or `Tab`. |
 | `Enter`, `n`, `x` | Sessions | Attach, new session, stop the box. |
-| `c`, `o`, `v` | Auth, agents | `abx auth set`, `abx auth login`, `abx auth verify` for the selected agent. |
-| `f`, `x` | Auth, renewals | Refresh or revoke the credentials of an active box. |
-| `b`, `B` | System, image | Build or rebuild the image. |
+| `c` or `Enter`, `o`, `v` | Auth, agents | `abx auth set`, `abx auth login`, `abx auth verify` for the selected agent. |
+| `f` or `Enter`, `x` | Auth, renewals | Refresh or revoke the credentials of an active box. |
+| `b` or `Enter`, `B` | System, image | Build the image (`abx image build`), or rebuild it (`--rebuild`). |
 | `l`, `n` | System, workspaces | Link the current folder to the selected workspace, or create a new workspace. |
 
 `d`, `D` and `l` apply to Git boxes only. The landing dialog lists fast-forward, squash and merge, matching the [landing modes](/git-workflow/review-and-land/). The new box dialog has a name field, an agent picker (`Up` and `Down`) and a network toggle (`Tab`) between `restricted` and `off`. See [Network policy](/network/policy/). `Esc` closes any dialog.

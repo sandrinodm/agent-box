@@ -55,7 +55,7 @@ abx codex second-task
 
 ### Device login in the guest (global or local)
 
-For a login shared across boxes, start the device flow in a new box and finish consent in your browser. Exit the agent before handing the profile to another box.
+For a login shared across boxes, start the device flow in a new box and finish consent in your browser. Exit Codex and stop the box before handing the profile to another box; `abx stop` refuses with `box-busy` while Codex is still running.
 
 ```sh
 abx auth set codex --provider openai --mode device --access global
@@ -65,12 +65,16 @@ abx stop first
 abx codex second --auth-profile personal
 ```
 
+While the saved selection is `global`, creating a Codex box without `--auth-profile NAME` (or `--access local`) fails with `Global access requires --auth-profile NAME when creating a box.`
+
 For a login that stays on one box:
 
 ```sh
 abx codex solo --access local -- login --device-auth
 abx codex solo
 ```
+
+`--access local` at launch works when no Codex mode is saved, or when the saved mode is `openai/device`. If you saved an API key, save the guest route first with `abx auth set codex --provider openai --mode device --access local`.
 
 Codex stores the login in `~/.codex/auth.json` in the guest. The account or workspace may need device authentication enabled in OpenAI's settings.
 
@@ -81,4 +85,4 @@ Codex stores the login in `~/.codex/auth.json` in the guest. The account or work
 ## Notes
 
 - Codex's session transcripts (`.codex/sessions`) are kept on the host with the box.
-- Default hosts are `api.openai.com`. The host-managed ChatGPT route also needs `chatgpt.com` and `auth.openai.com`.
+- The box's hosts depend on the mode. With no saved login, and with an API key, the box may reach `api.openai.com`. With the host-managed ChatGPT login it may reach `chatgpt.com` only. With a device login in the guest it may reach `chatgpt.com` and `auth.openai.com`. Add other hosts with `--allow`. See [Network policy](/network/policy/).

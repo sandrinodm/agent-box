@@ -34,9 +34,11 @@ An agent's endpoints depend on its saved or requested login:
 
 - With a host-managed login or an API key, the agent's credential endpoint (for example `api.anthropic.com`) plus any extra hosts the mode needs.
 - With a guest login, the hosts that login needs. For Claude, that is Anthropic plus `claude.ai`, `claude.com` and `platform.claude.com`.
-- With no saved login, the agent's default hosts. Claude, Codex, OpenCode and Pi declare theirs. Cursor and Antigravity (`agy`) declare none.
+- With no saved login, the agent's default hosts. Claude, OpenCode and Pi default to `api.anthropic.com`, and Codex to `api.openai.com`. Cursor and Antigravity (`agy`) declare none.
 
-`--net` overrides the mode. Without it, the box is `restricted` when the host list is not empty and `off` otherwise.
+A selected login replaces the agent's default hosts; it does not add to them. For example, Pi with an OpenAI API key gets `api.openai.com` and not `api.anthropic.com`. Each [agent page](/agents/) lists its hosts.
+
+`--net` overrides the mode. Without it, the box is `restricted` when the host list is not empty and `off` otherwise. `--net restricted` with an empty host list fails with `Restricted networking requires at least one exact hostname.`
 
 ## Offline boxes
 
@@ -58,7 +60,7 @@ abx codex version-check --net off -- --version
 
 ## Host rules
 
-Hosts are exact DNS names, normalized to lowercase. Ports, paths, wildcards and IP addresses are rejected, and a name needs at least two labels. A credential binding must name a host that is on the list. smolvm swaps the real credential in for the handle the guest holds, and only on requests to that host. See [Access modes](/authentication/access-modes/).
+Hosts are exact DNS names, normalized to lowercase. A name needs at least two labels, every label must start with a letter and end with a letter or digit (with letters, digits and `-` in between, up to 63 characters), and the whole name is at most 253 characters. Ports, paths, wildcards, a trailing dot and IP addresses are rejected, and so is a label that starts with a digit, such as `1password.com`. An invalid host fails with `Allowed hosts must be exact DNS names without ports, paths, or wildcards.` A credential binding must name a host that is on the list. smolvm swaps the real credential in for the handle the guest holds, and only on requests to that host. See [Access modes](/authentication/access-modes/).
 
 ## Limits
 

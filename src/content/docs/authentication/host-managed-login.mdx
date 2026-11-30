@@ -21,6 +21,11 @@ Install the native client on the host at the exact version the adapter pins. `ab
 
 OpenCode host login also requires `/usr/bin/sqlite3`.
 
+`abx` looks for the client in fixed directories, in this order, and never consults `PATH`:
+
+- **macOS:** `/usr/bin`, `/bin`, `/opt/homebrew/bin`, `/usr/local/bin`, `~/.local/bin`, `~/Library/pnpm/bin`.
+- **Linux:** `/usr/bin`, `/bin`, `/usr/local/bin`, `~/.local/bin`.
+
 The login is stored under `$ABX_HOME/profiles/host/<agent>/<profile>/`, outside any workspace or box directory.
 
 ## Sign in
@@ -63,8 +68,6 @@ abx auth revoke first-task codex
 ## Linux client installation
 
 On Linux, `abx` validates the client launcher, its package tree, ELF binaries and the required system helpers (`/usr/bin/env`, `/usr/bin/node`, `/usr/bin/sqlite3`) before it runs even `--version`. Install each client into `~/.local` or a protected system path such as `/usr/local`, with directory modes such as `0755` or `0700`. Trust roots, ownership and permission rules are described in [Linux hosts](/operate/linux-hosts/).
-
-**Lookup order:** `/usr/bin`, `/bin`, `/usr/local/bin`, then `~/.local/bin`. `PATH` is never consulted.
 
 **npm layout:** npm-installed Codex and Pi must use the exact `#!/usr/bin/env node` shebang. They need a regular `package.json` file at the package root (symlinks are refused) and no `node_modules` directory above the install prefix, such as `~/node_modules` or `~/.local/node_modules`.
 
@@ -128,21 +131,4 @@ On a systemd host, the last logout can remove `/run/user/<uid>`, the user bus an
 
 Codex `openai/device` also exists as a login the guest keeps, with `global` or `local` [access](/authentication/access-modes/). Use it when you do not want the host to hold the grant. With `abx auth set` and no `--profile`, you must pick the route with `--access`.
 
-For a login shared across boxes, start the official device flow inside a new box and finish consent in your browser. Exit the agent before handing the profile to another box.
-
-```sh
-abx auth set codex --provider openai --mode device --access global
-abx codex first --auth-profile personal -- login --device-auth
-abx codex first
-abx stop first
-abx codex second --auth-profile personal
-```
-
-For a login that stays on one box:
-
-```sh
-abx codex solo --access local -- login --device-auth
-abx codex solo
-```
-
-Codex stores the login in its Linux file store. The account or workspace may need device authentication enabled in OpenAI's settings. See [Codex authentication](https://developers.openai.com/codex/auth/) and the [Codex agent page](/agents/codex/).
+You run the official device flow inside a box with `abx codex <box> -- login --device-auth` and finish consent in your browser. Codex then stores the login in `~/.codex/auth.json` in the guest. The account or workspace may need device authentication enabled in OpenAI's settings. The steps for shared (`global`) and single-box (`local`) logins are on the [Codex agent page](/agents/codex/#device-login-in-the-guest-global-or-local). See also [Codex authentication](https://developers.openai.com/codex/auth/).

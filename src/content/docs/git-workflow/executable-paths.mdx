@@ -9,7 +9,7 @@ sidebar:
 
 ## What happens
 
-`land` lists the paths and stops. Review them with `abx diff`, then repeat the command with `--allow-executable`:
+`land` stops with the error code `executable-paths-unconfirmed` and the message `Confirm changes to these host or CI executable paths first:`, followed by one path per line. Review them with `abx diff`, then repeat the command with `--allow-executable`:
 
 ```sh
 abx land fix-auth --allow-executable

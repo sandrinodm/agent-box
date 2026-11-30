@@ -37,7 +37,7 @@ This walkthrough takes a Git checkout from nothing to a reviewed, landed change 
     abx auth set claude
     ```
 
-    `abx` prompts for an API key. To read it from a secret provider instead, pass a reference such as `--from 'op://...'` or `--from 'pass://...'`. See [Secret providers](/authentication/secret-providers/).
+    `abx` prompts for an API key and stores it in the OS keyring (the macOS Keychain, or the Secret Service on Linux). On a Linux host without an unlocked Secret Service, such as a headless SSH session, the prompt fails. Read the key from a secret provider instead by passing a reference such as `--from 'op://...'` or `--from 'pass://...'`. See [Secret providers](/authentication/secret-providers/).
   </Step>
   <Step title="Verify the sign-in">
     ```sh
@@ -79,12 +79,15 @@ This walkthrough takes a Git checkout from nothing to a reviewed, landed change 
 
     `land` applies exactly what the last `diff` showed and moves your branch to the guest's tip. If either branch moved since the review, it refuses and asks you to run `abx diff` again. If the change touches a path that can run code on your host, it lists the paths and refuses until you repeat the command with `--allow-executable`. See [Review and land](/git-workflow/review-and-land/).
   </Step>
-  <Step title="Remove the box">
+  <Step title="Stop and remove the box">
+    The box keeps running after you detach. Reattach with `abx claude fix-auth` and exit Claude Code, then:
+
     ```sh
+    abx stop fix-auth
     abx rm fix-auth
     ```
 
-    This deletes the box's VM and disk and archives its record and transcripts. Without `--force`, `rm` refuses to delete a running box or one with commits that were never landed.
+    `abx stop` refuses with `box-busy` while a session or other guest process is still running; `--force` stops it anyway. `abx rm` deletes the box's VM and disk and archives its record and transcripts. Without `--force`, `rm` refuses a running box (`box-running`) and one with commits that were never landed (`unlanded-commits`).
   </Step>
 </Steps>
 

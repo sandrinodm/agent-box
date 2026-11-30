@@ -116,7 +116,7 @@ Locks are `flock` descriptors taken through the C layer and wrapped by `withLock
 
 <Steps>
 
-1. Take the build lock. Unless `--rebuild` was passed, return the current template if it matches the host guest architecture, agent selection and `artifactDigest`.
+1. Take the build lock. Unless `--rebuild` was passed, return the current template if it matches the host guest architecture, agent selection and `artifactDigest`. The same agents with different pins fail with `image-changed` instead of rebuilding; a different agent selection builds a new template.
 
 2. Create a disposable builder machine, restricted to build hosts, with no mounts or credential bindings. Before any guest command, and after every state or network transition, `verifyImageMachine` checks the builder's policy. A mismatch throws `policy-mismatch` and deletes the builder.
 
@@ -130,7 +130,7 @@ Locks are `flock` descriptors taken through the C layer and wrapped by `withLock
 
 </Steps>
 
-Every launch reads the template through `readImage`, which checks the guest architecture and hashes the pack again. A template contains no credentials and is not reused across architectures, pins or modified bytes. `artifactDigest` includes the digests of the embedded guest bundles, so a change to `packages/guest` invalidates older templates. See [Embedded scripts](/project/contributing/#embedded-scripts).
+Creating a box, or resuming an interrupted creation, reads the template through `readVerifiedImage`, which checks the guest architecture and the recipe (`artifactDigest` and agent selection) and hashes the pack again. An existing box keeps the template it was created from. A template contains no credentials and is not reused across architectures, pins or modified bytes. `artifactDigest` includes the digests of the embedded guest bundles, so a change to `packages/guest` invalidates older templates. See [Embedded scripts](/project/contributing/#embedded-scripts).
 
 ## Auth verification
 

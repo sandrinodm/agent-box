@@ -5,6 +5,8 @@ sidebar:
   order: 4
 ---
 
+This page explains how `abx` is versioned and released, what each release contains, and how to check a download. Read it when you pick a version, verify an archive, or cut a release.
+
 ## Versioning
 
 `abx` follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html), and the changelog follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). The current release is 0.1.0. Before 1.0, expect breaking changes between releases. Read the [changelog](https://github.com/sandrinodm/agent-box/blob/main/CHANGELOG.md) before you upgrade, and see [Upgrading](/operate/upgrading/) for what to do afterward. Release notes and downloads are on the [GitHub Releases page](https://github.com/sandrinodm/agent-box/releases).
@@ -19,13 +21,13 @@ A release is built from a tag, and the release workflow refuses to run unless th
 
 2. Push a matching `v<version>` tag from that commit. The workflow (`.github/workflows/release.yml`) starts on `v*` tags and its first job checks that the version is valid SemVer, that the tag equals `v` plus the `apps/cli/package.json` version, that the commit is on `main`, and that `ci.yml` has a successful push run for that commit.
 
-3. Three binaries are built, each on a runner of its own architecture: macOS arm64, Linux `x86_64` and Linux `arm64`. Each build job runs the format, lint, type, unit, native and non-VM e2e checks first. The Linux jobs also record the minimum glibc version of the binary.
+3. Three binaries are built, each on a runner of its own architecture: macOS arm64 (`macos-15`), Linux `x86_64` (`ubuntu-24.04`) and Linux `arm64` (`ubuntu-24.04-arm`). Each build job runs the format, lint, type, unit, native and non-VM e2e checks first. The Linux jobs also record the highest `GLIBC_*` symbol version the binary needs, which is its minimum glibc.
 
-4. The macOS job that packages the binary uses the `release` environment, so it waits for the approval that environment requires.
+4. The macOS job that signs and packages the binary uses the `release` environment. That environment requires a reviewer's approval and has a 30-minute wait timer, so the job waits for both before it runs.
 
 5. Each archive is smoke-tested on a clean runner, without a source checkout, against its checksum.
 
-6. The publish job also uses the `release` environment and waits for approval. It checks that the tag still points at the verified commit, writes the combined `SHA256SUMS`, attests the three archives and `SHA256SUMS` with GitHub build provenance, and uploads all four files to a draft release. It verifies the checksums GitHub reports for the uploads, and only then publishes the draft.
+6. The publish job also uses the `release` environment, so it waits again for approval and the 30-minute timer. It checks that the tag still points at the verified commit, writes the combined `SHA256SUMS`, attests the three archives and `SHA256SUMS` with GitHub build provenance, and uploads all four files to a draft release. It verifies the checksums GitHub reports for the uploads, and only then publishes the draft.
 
 </Steps>
 
@@ -42,7 +44,7 @@ Each release has four assets. For 0.1.0 they are:
 | `abx-0.1.0-linux-arm64-gnu.tar.gz` | Linux `arm64`, glibc |
 | `SHA256SUMS` | Checksums of the three archives |
 
-Each archive holds the `abx` binary, the license, the README, third-party notices and licenses. The release notes list the minimum glibc version measured for the Linux archives. Releases are immutable once published, so a correction ships as a new version.
+Each archive holds the `abx` binary, `LICENSE`, `README.md`, `THIRD-PARTY-NOTICES.md` and a `licenses` directory. The release notes list the minimum glibc version measured for the Linux archives: `GLIBC_2.38` for both in 0.1.0. Releases are immutable once published, so a correction ships as a new version.
 
 ## Verify a download
 

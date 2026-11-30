@@ -13,7 +13,7 @@ OpenCode is an open-source coding agent CLI. abx installs the pinned 2.4.3 Linux
 abx opencode <box>
 ```
 
-abx runs `opencode --auto` in the guest. Arguments after `--` go to OpenCode.
+abx runs `opencode --auto` in the guest, and each auth mode adds `--standalone`. Arguments after `--` go to OpenCode.
 
 ## Authentication
 
@@ -57,4 +57,4 @@ Every mode has a probe that runs one turn and checks the JSON event stream for t
 
 - Each mode gets its own `XDG_DATA_HOME` in the guest home and its own `OPENCODE_CONFIG_CONTENT`, so a box with several providers keeps them apart.
 - The adapter turns off OpenCode's project config and its model-list fetch.
-- The default allowed host is `api.anthropic.com`. The credential endpoint of the selected mode is added to it. See [Network policy](/network/policy/).
+- With no saved login, the box may reach `api.anthropic.com`. A selected mode replaces that with its own endpoint: `api.anthropic.com` for the Anthropic mode, and `api.openai.com` for the OpenAI API-key and ChatGPT modes. See [Network policy](/network/policy/).

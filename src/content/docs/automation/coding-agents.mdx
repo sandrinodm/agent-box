@@ -27,7 +27,7 @@ Three fields tell a caller what a command does to the machine:
 abx status --json
 ```
 
-`abx status` starts no VM and writes nothing. Check `backend.supported`, `image.present` and, for the agent you want, `agents[].ready` (the agent is in the image and signed in). `next` lists the steps to run in order. Each has a complete `argv` with no placeholders, a `reason` and `needsTerminal`.
+`abx status` starts no VM, never creates `$ABX_HOME` and never writes a workspace marker. Check `backend.supported`, `image.present` and, for the agent you want, `agents[].ready` (the agent is in the image and has a saved sign-in; a `masked` credential is released only after `abx auth verify`, and the configured mode in `agents[].auth.modes` then has `status: "verified"`). `next` lists the steps to run in order. Each has a complete `argv` with no placeholders, a `reason` and `needsTerminal`.
 
 - An entry with `needsTerminal: true` needs a person, for example `abx auth set claude`, which prompts for the key. Pass the key with `--from <secret reference>` to do it without a terminal; see [Secret providers](/authentication/secret-providers/).
 - An entry with an empty `argv` is a manual fix such as enabling KVM, and its `reason` gives the instructions.
@@ -69,7 +69,7 @@ Branch on `code`, and follow `hint` when it is not `null`. Retry only when `retr
 | `abx rm <box> --if-exists --json` | A box that is gone is listed under `absent`; exit 0. |
 | `abx stop <box> --if-exists --json` | A stopped box is `already-stopped`, a missing one `absent`; exit 0. |
 | `abx land <box> --json` | When the guest tip, checkout, mode and applied result still match, `result` is `already-landed`; exit 0. |
-| `abx image build --json` | `reused: true` when an intact image with the same agents exists. |
+| `abx image build --json` | `reused: true` when an intact image with the same agents and pins exists. |
 | `abx claude <box> --create <same creation options>` | Reopens the box. Different options fail with `fixed-option`. |
 
 `rm` refuses a running box and a Git box with unlanded commits (`box-running`, `unlanded-commits`). `--force` overrides both and discards the commits, so do not pass it unless the work is meant to be thrown away.

@@ -16,13 +16,13 @@ sidebar:
 
 ## One-shot launches
 
-A launch is one-shot when it does not attach a terminal: a guest command after `--` for `shell`, `--no-tty` before `--`, or no terminal on stdin and stdout. Agent launches with arguments after `--` still attach a terminal when one exists.
+A launch is one-shot when it does not attach a terminal: a guest command after `--` for `shell`, `--no-tty` before `--`, or stdin or stdout that is not a terminal. Agent launches with arguments after `--` still attach a terminal when one exists.
 
 `abx` waits for a one-shot command and exits with its status, or with `128` plus the signal number when the command was killed by a signal, for example `143` for `SIGTERM`. `SIGTERM` and `SIGHUP` sent to `abx` are forwarded to the command, and so are `SIGINT` and `SIGQUIT` sent with `kill`.
 
 A failure that `abx` itself reports in a one-shot launch exits `125`, whatever its error code: a missing box or image, a usage error, an unknown option, `needs-terminal` and so on. Any other status came from the guest, so `1` or `2` can be the agent's own. A failure that smolvm reports while running the command comes back as the command's status.
 
-An interactive launch replaces `abx` with smolvm once the box is open, so its status is then the guest's. A failure before that point exits `1` or `2`.
+An interactive launch replaces `abx` with smolvm once the box is open, so its status is then the guest's. A failure before that point exits `1` or `2` (or `125` when Linux host policy refuses the command).
 
 ```sh
 abx claude fix-auth --no-create --no-tty -- -p "fix the failing test"

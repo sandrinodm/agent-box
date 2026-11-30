@@ -7,13 +7,13 @@ sidebar:
 
 A masked credential is released to a box only after `abx auth verify <agent>` has passed on this host for the active image. Verification proves that the agent can complete a real request through a masked handle with your configured credential. This page explains what the command does, what its result is tied to, and when you need to run it again.
 
-Until verification passes, launching the agent stops with:
+Until verification passes, launching the agent with a masked credential fails with the error code `auth-unavailable`, for example:
 
 ```text
-claude authentication is unavailable.
+abx: claude authentication is unavailable. Check abx auth status claude.
 ```
 
-and the hint `Check abx auth status <agent>.` Guest logins (`global`, `local`) need no verification.
+The same error appears when the saved mode is one a box cannot use. Guest logins (`global`, `local`) need no verification.
 
 ## Run verification
 
@@ -54,16 +54,14 @@ Any change to the bound items means the saved receipt no longer matches, and the
 
 | Change | Why |
 | --- | --- |
-| Upgrading or downgrading smolvm (for example from `1.37.7`) | The smolvm version is part of the binding. |
+| A different smolvm version, which comes with an `abx` release that pins it (`0.1.0` accepts only `1.37.7`) | The smolvm version is part of the binding. |
 | `abx image build --rebuild` | A new template has a new ID and digest. |
 | Copying `$ABX_HOME` to another host | The machine identity differs, even with the same OS and architecture. |
 | Cloning a Linux machine without a new `/etc/machine-id` | Clones must have distinct machine IDs. |
 | Changing the agent's provider, mode, credential binding or an `abx` release that changes the adapter | The policy fingerprint changes. |
 | A failed repeat of `abx auth verify` | The earlier receipt is removed before the new run starts. |
 
-Receipts from older releases that used only a platform identity or an image digest need a one-time `abx auth verify <agent>` on the current host.
-
-After you upgrade smolvm, run verification again for every agent that uses masked credentials. See [upgrading](/operate/upgrading/).
+After an upgrade that changes smolvm or the image, run verification again for every agent that uses masked credentials. See [upgrading](/operate/upgrading/).
 
 ## Read `abx auth status`
 
@@ -78,7 +76,7 @@ abx auth status --json
 | Status | Meaning |
 | --- | --- |
 | `verified` | A receipt matches the active image, host and policy. The detail reads `Streaming was verified for the active template.` |
-| `unverified` | The mode is supported but has no matching receipt. |
+| `unverified` | The mode is supported but has no matching receipt. Every `local` guest-login route always shows `unverified`, which is expected, because guest logins are never verified. |
 | `experimental` | Shown for every `global` access route, whether or not it was used. |
 | `unsupported` | The route exists upstream, but a box cannot use it. |
 

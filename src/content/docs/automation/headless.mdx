@@ -23,7 +23,7 @@ Everything after `--` goes to the guest verbatim. `abx` waits for the command an
 | `--create` | Create a missing box even when `ABX_JSON=1` is set. Giving both `--create` and `--no-create` is a usage error. |
 | `--json` | Print the result as JSON on stdout and report failures as an error envelope. Accepted by commands whose reference entry lists a JSON shape. |
 
-A launch is also one-shot when it has a guest command after `--` for `shell`, or when stdin and stdout are not terminals. An agent launch with arguments after `--` still attaches a terminal when one exists, so pass `--no-tty` in scripts.
+A launch is also one-shot when it has a guest command after `--` for `shell`, or when stdin or stdout is not a terminal. An agent launch with arguments after `--` still attaches a terminal when one exists, so pass `--no-tty` in scripts.
 
 <Aside type="caution" title="Name the box and pass --no-create">
 Without a box name, a launch reopens the only box in the workspace, fails when there are several, or creates one. In a script, a typo then builds a new VM. Always pass the name and `--no-create`, or set `ABX_JSON=1`.
@@ -68,7 +68,7 @@ For the output shapes see [JSON output](/reference/json-output/), and for every 
 
 ## Commands that need a terminal
 
-`abx tui`, `abx wizard` and `abx auth login` always need a terminal and fail with `needs-terminal` without one. `abx auth set` needs one unless you pass `--from <secret reference>`, and an interactive `abx shell` needs a command after `--`. `abx help --json` marks each command's requirement in its `terminal` field.
+`abx tui`, `abx wizard` and `abx auth login` always need a terminal and fail with `needs-terminal` without one. `abx shell` without a terminal needs a command after `--`, or it fails with `needs-terminal`. `abx auth set` prompts for an API key unless you pass `--from <secret reference>`; without a terminal that prompt fails with `Keyring setup requires a terminal.` and the code `internal`. `abx help --json` describes each command's requirement in its `terminal` field.
 
 ## Environment
 

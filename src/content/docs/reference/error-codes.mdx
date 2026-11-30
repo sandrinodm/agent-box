@@ -16,7 +16,7 @@ The exit status of a failure is `1`, `2` for `usage`, or `125` in a one-shot `ru
 | Code | Meaning | Retryable | Typical fix |
 | --- | --- | --- | --- |
 | `usage` | Unknown command, option or argument, or a malformed value. | no | Run `abx help <command>`. Also raised for conflicting flags such as `--create` with `--no-create`, and for `--json` on `diff` without `--stat`. Exits `2`. |
-| `needs-terminal` | The command needs an interactive terminal. | no | Run it from a terminal. This covers `abx wizard`, `abx tui`, `abx auth login`, an interactive shell, and `auth set` without `--from`. For a shell or agent, give a command after `--`, which runs one-shot. |
+| `needs-terminal` | The command needs an interactive terminal. | no | Run it from a terminal. This covers `abx wizard`, `abx tui`, `abx auth login`, and `abx shell` without a command after `--`. For a shell, give a command after `--`, which runs one-shot. (`abx auth set` without `--from` and without a terminal fails with `internal` instead; pass `--from`.) |
 
 ## Boxes
 
@@ -50,7 +50,7 @@ The exit status of a failure is `1`, `2` for `usage`, or `125` in a one-shot `ru
 | --- | --- | --- | --- |
 | `host-unsupported` | Host policy refuses this operation on the current platform or as root. | no | Run `abx status --json` to see the host architecture, support level and warning. Linux operations need an unprivileged account on an x86_64 or arm64 host. Root, an unknown effective UID and other Linux architectures can run only `help`, `--version`/`-V`, `--agent-mode` and `status`. Exits `125` on Linux. |
 | `host-dependency-missing` | A host dependency required by this command is missing or unusable. | no | Run `abx status` for the failing dependency, its path, unsafe-path detail and an install hint. This includes a missing or wrong-version `smolvm` and an inaccessible `/dev/kvm`. `abx` checks prerequisites read-only before creating box or engine state and leaves installation to you. |
-| `backend-unsupported` | The backend configuration could not be opened. | no | Check that `ABX_SMOLVM_STATE_DIR`, when set, is an absolute path. |
+| `backend-unsupported` | The backend configuration could not be opened. | no | The smolvm state location failed its checks before smolvm ran. Check that `ABX_SMOLVM_STATE_DIR`, when set, is an absolute path. On Linux, the state root (`ABX_SMOLVM_STATE_DIR` or your home) and the smolvm database and VM cache under it must also be on local `ext4` and safe from other writers; see [Linux hosts](/operate/linux-hosts/#local-ext4-for-state). |
 | `backend-failed` | smolvm failed to carry out a request. | no | The message describes the failure. Check smolvm and `ABX_SMOLVM_STATE_DIR`, then retry. Buffered smolvm calls normally have a 5-minute host deadline, and each agent installation during an image build has a 10-minute host deadline. |
 
 ## Image
@@ -59,7 +59,7 @@ The exit status of a failure is `1`, `2` for `usage`, or `125` in a one-shot `ru
 | --- | --- | --- | --- |
 | `image-missing` | No base image is installed. | no | Run `abx image build`. |
 | `image-invalid` | The installed base image is damaged. | no | Run `abx image build --rebuild`. |
-| `image-changed` | The installed base image changed on disk. | no | Run `abx image build --rebuild`. |
+| `image-changed` | The installed base image changed on disk. | no | Run `abx image build --rebuild`. Also raised when a new `abx` release pins different guest artifacts or agent versions than the installed image; see [Upgrading](/operate/upgrading/#images-after-an-upgrade). |
 
 Boxes keep the template they were created from, so a new image affects only boxes created after it. See [images](/concepts/images/).
 
@@ -79,7 +79,7 @@ See [review and land](/git-workflow/review-and-land/) for the full round trip.
 
 | Code | Meaning | Retryable | Typical fix |
 | --- | --- | --- | --- |
-| `auth-unavailable` | The selected agent authentication is unavailable. | no | A masked credential is released only after `abx auth verify <agent>` passes for the active image on this host. Rebuilding the image or moving `$ABX_HOME` to another host needs a new verification. `abx auth status <agent>` shows what is configured. |
+| `auth-unavailable` | The selected agent authentication is unavailable. | no | A masked credential is released only after `abx auth verify <agent>` passes for the active image on this host. Rebuilding the image, upgrading smolvm or moving `$ABX_HOME` to another host needs a new verification. `abx auth status <agent>` shows what is configured. |
 | `invalid-access` | The `--access` value is not supported. | no | Use `masked`, `global` or `local`. `abx help auth <agent>` lists the routes each mode offers. See [access modes](/authentication/access-modes/). |
 
 ## Other

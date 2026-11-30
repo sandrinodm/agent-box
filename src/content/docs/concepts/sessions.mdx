@@ -41,7 +41,7 @@ abx ls --sessions --json
 
 `ls --sessions` is opt-in because it runs one command in each running box to see which sessions are live. Plain `abx ls` runs nothing in your boxes. With `--json`, each box has a `sessions` field, which is `null` unless the box is ready and running. Each session lists `name`, `program`, `conversation`, `conversationState` and `running`. `running` is `null` when the guest could not be asked. `conversationState` is `pending` until the next launch of the session confirms the conversation.
 
-Stopping a box ends its sessions. The box's disk, including `/work`, is kept. See [Boxes](/concepts/boxes/).
+A detached session keeps the box running. `abx stop` refuses with `box-busy` while any session or other guest process is still running, so exit the agent or shell first. `abx stop --force` stops the box anyway and ends its sessions. Either way the box's disk, including `/work`, is kept. See [Boxes](/concepts/boxes/#stop-versus-remove).
 
 ## One-shot launches
 

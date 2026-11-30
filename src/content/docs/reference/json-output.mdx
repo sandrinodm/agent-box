@@ -322,7 +322,7 @@ Only with --stat. `commits` counts the guest commits under review and `files` th
 
 Notes on `status`:
 
-- `host.support` is `supported` on Apple Silicon and for unprivileged users on arm64 or x86_64 Linux. `refuse` (Linux root, an unknown effective UID, or another architecture) allows only `help`, `--version`/`-V`, `--agent-mode` and `status`; other commands fail with `host-unsupported` (exit `125` on Linux).
+- `host.support` is `supported` on Apple Silicon and for unprivileged users on arm64 or x86_64 Linux. `refuse` (Linux root, an unknown effective UID, another Linux architecture, or any other host such as an Intel Mac) allows only `help`, `--version`/`-V`, `--agent-mode` and `status`; other commands fail with `host-unsupported`, which exits `125` on Linux and `1` elsewhere (`125` for a one-shot launch).
 - `requirements` has one row per applicable tool or device. Rows with `required: false` are advisory, and `unsafe: true` marks a failed trust check. Missing requirements carry a `hint`.
 - `next` lists setup steps in order. For a manual fix, `argv` is empty and `reason` gives the instructions. `argv` has no placeholders.
 - A fresh home with no installed image has `image.present` set to `false`, `image.agents` set to `[]` and the other `image` fields `null`.
@@ -437,7 +437,7 @@ Each entry in `commands` (and in a command's `subcommands`) has these fields:
 | `arguments` | Positional arguments, each with `name`, `description`, `optional` and `repeatable`. |
 | `options` | The options of the command, described below. |
 | `acceptsGuestArguments` | `true` when arguments after `--` go to the guest. |
-| `terminal` | Whether the command needs an interactive terminal: `never`, `always`, or `unless <condition>`. `abx` enforces it and fails with `needs-terminal`. |
+| `terminal` | Whether the command needs an interactive terminal: `never`, `always`, or `unless <condition>`. A command marked `always` fails with `needs-terminal` without one, and so does `shell` without a guest command. `auth set` without a terminal fails when it would prompt, with the code `internal`. |
 | `startsBox` | `true` when the command may start the box's VM: launches, `diff`, `land` and `rm` (which checks for unlanded commits). |
 | `bootsProbeMachine` | `true` when the command starts a short-lived probe machine and can incur provider charges (`abx auth verify`). |
 | `json` | `null` when the command has no result shape. Otherwise an object with a `description` and a `shape`. |

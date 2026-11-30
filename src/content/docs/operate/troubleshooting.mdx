@@ -5,7 +5,7 @@ sidebar:
   order: 1
 ---
 
-Use this page when an `abx` command fails or hangs. Start with `abx status`, which starts no VM and tells you what is missing and what to run next. Messages are quoted as `abx` prints them; when stderr is not a terminal each one starts with `abx: `.
+Use this page when an `abx` command fails or hangs. Start with `abx status`, which starts no VM and tells you what is missing and what to run next. Messages are quoted as `abx` prints them, with names and paths shown as placeholders. When stderr is not a terminal, each one starts with `abx: `.
 
 Failures that carry a machine-readable code are listed in [Error codes](/reference/error-codes/). The sections below are keyed by what you see. Linux-specific problems are on [Linux hosts](/operate/linux-hosts/).
 
@@ -120,7 +120,7 @@ A Git box needs a checkout with at least one commit. Without one, use `--no-git`
 
 **Login is stuck after an interrupted stop.** A shared guest login profile stays with its owning box. Run `abx stop <owner>` again. `abx ls --all` shows the owner.
 
-**`codex openai/device is available with more than one access route. Choose --access masked|global|local.`** Add `--access masked`, `--access global` or `--access local`, or select an existing host profile with `--profile NAME`. See [Access modes](/authentication/access-modes/).
+**`codex openai/device is available with more than one access route. Choose --access masked|global|local.`** `abx auth set` prints this when the selected mode offers several access routes. Add `--access masked`, `--access global` or `--access local`. For `masked`, also select an existing host-managed login with `--profile NAME`, or create one first with `abx auth login`. (When you launch a box, the matching option is `--auth-profile NAME`.) See [Access modes](/authentication/access-modes/).
 
 **`Install codex 0.172.0 for host authentication.`** (or `pi`, `opencode`) The host's native CLI must live in a trusted install directory and print exactly the version the adapter pins. Install that version. On Linux, see [Linux hosts](/operate/linux-hosts/#trusted-executable-paths). See [Host-managed login](/authentication/host-managed-login/).
 

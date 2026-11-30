@@ -36,11 +36,13 @@ A Git box starts from your current commit, on the guest branch `agent/<box>`. Th
    abx land fix-auth
    ```
 
-4. Stop the box, or [remove it](/git-workflow/removing-boxes/).
+4. Exit the shell or agent in the box, then stop the box, or [remove it](/git-workflow/removing-boxes/).
 
    ```sh
    abx stop fix-auth
    ```
+
+   `abx stop` refuses with `box-busy` while a session is still running, even a detached one. `--force` stops it anyway.
 
 </Steps>
 
@@ -48,11 +50,11 @@ Without a box name, `diff` and `land` use the only box in the current workspace.
 
 ## What `land` applies
 
-`abx diff` imports the guest's commits into a staging repository that only the host writes, then prints what will enter your branch. `abx land` applies exactly what the last `diff` of that box showed. If the guest branch, your branch or the landing mode has changed since that `diff`, `land` refuses and tells you to run `abx diff` again. Let `diff` finish before you land.
+`abx diff` imports the guest's commits into a staging repository that only the host writes, then prints what will enter your branch. `abx land` applies exactly what the last `diff` of that box showed. If the guest branch or your branch has changed since that `diff`, `land` refuses with `review-stale` and tells you to run `abx diff` again. If you pass a different landing mode than the `diff` used, it refuses with `landing-mode-mismatch`. Let `diff` finish before you land.
 
 `abx` never runs Git commands against files the guest can write. The guest's work arrives as a bundle and is checked as a tree before it is shown.
 
-`land` also refuses when the destination has tracked or staged changes, or when the change overlaps worktree paths that already exist. It refuses changes to [execution-sensitive paths](/git-workflow/executable-paths/) unless you pass `--allow-executable`.
+`land` also refuses when the destination has tracked or staged changes (`dirty-worktree`), or when the change overlaps worktree paths that already exist (`worktree-conflict`). It refuses changes to [execution-sensitive paths](/git-workflow/executable-paths/) (`executable-paths-unconfirmed`) unless you pass `--allow-executable`.
 
 Repeating a landing reports `already-landed` while the guest tip, checkout, mode and applied result still match. Run `diff` again to target a different checkout or branch. `land --json` prints the result as JSON on stdout.
 

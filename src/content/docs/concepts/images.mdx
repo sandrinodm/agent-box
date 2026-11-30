@@ -56,7 +56,7 @@ The guest architecture follows the host:
 | `x86_64` | `amd64` |
 | `arm64` | `arm64` |
 
-Images are not reused across architectures, pins or modified bytes. Every launch reads the template again and checks the guest architecture and the SHA-256 of the pack (`shasum` on macOS, `sha256sum` on Linux). Copying `$ABX_HOME` to a machine of another architecture means you build a new image there.
+Images are not reused across architectures, pins or modified bytes. Creating a box reads the template again and checks the guest architecture and the SHA-256 of the pack (`shasum` on macOS, `sha256sum` on Linux). The pack is hashed again whenever abx checks a verification receipt against it, for example by `abx auth verify` or before it releases a masked credential. Copying `$ABX_HOME` to a machine of another architecture means you build a new image there.
 
 ## Inspecting the image
 
@@ -65,7 +65,7 @@ abx image
 abx image --json
 ```
 
-`abx image` shows the installed image and its agents, or says how to build one. It reads the image metadata and does not hash the pack, which is verified when a box is created. `--json` prints:
+`abx image` shows the installed image and its agents, or says how to build one. It reads the image metadata and does not hash the pack; that happens when a box is created. `--json` prints:
 
 | Field | Meaning |
 | --- | --- |
@@ -74,7 +74,7 @@ abx image --json
 | `agents` | The agents in the image. |
 | `digest` | SHA-256 of the pack. |
 | `guestArch` | `amd64` or `arm64`. Must match the host. |
-| `metadataVersion` | The metadata format. Currently `2`. |
+| `metadataVersion` | The metadata format, `1` or `2`. Images built by `0.1.0` use `2`. |
 | `artifactDigest` | Digest of the recipe, which covers the guest helpers. |
 
 On a fresh home, `present` is `false`, `agents` is `[]` and the other fields are `null`. The same object appears as `image` in `abx status --json`. `abx status` also tells you what to run next. If the metadata is damaged, `image` is `null` there and the suggested next step is `abx image build --rebuild`.

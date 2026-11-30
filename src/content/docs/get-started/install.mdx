@@ -11,8 +11,8 @@ Use this page to install `abx` and the one dependency it does not install itself
 
 | Host | Guest architecture | What it needs |
 | --- | --- | --- |
-| macOS `arm64` (Apple silicon) | `arm64` | Git 2.39 or later (the Xcode Command Line Tools provide it), smolvm 1.37.7 |
-| Linux `x86_64` (glibc) | `amd64` | An unprivileged user with access to `/dev/kvm`, local `ext4` for state, `/usr/bin/sqlite3`, Git 2.39 or later, smolvm 1.37.7 |
+| macOS `arm64` (Apple silicon) | `arm64` | `/usr/bin/git` 2.39 or later (the Xcode Command Line Tools provide it), smolvm 1.37.7 |
+| Linux `x86_64` (glibc) | `amd64` | An unprivileged user with access to `/dev/kvm`, local `ext4` for state, `/usr/bin/sqlite3`, `/usr/bin/git` 2.39 or later, smolvm 1.37.7 |
 | Linux `arm64` (glibc) | `arm64` | Same as Linux `x86_64` |
 
 Intel Macs and musl-based Linux distributions such as Alpine are not supported. On Linux, `abx` refuses to run operational commands as `root`; only `status`, `help` and `--version` work there. See [Linux hosts](/operate/linux-hosts/) for the details.
@@ -81,7 +81,7 @@ xattr -d com.apple.quarantine abx
 - **macOS:** download smolvm 1.37.7 from the release page, verify its SHA-256, extract it to `~/.local/opt/smolvm-1.37.7`, and link the launcher at `~/.local/bin/smolvm`.
 
 <Aside type="note">
-A smolvm upgrade invalidates the credential verification receipts that `abx auth verify` writes, because they are bound to the smolvm version. See [Upgrading](/operate/upgrading/).
+Credential verification receipts from `abx auth verify` are bound to the smolvm version. A future `abx` release that pins a different smolvm version invalidates them. See [Upgrading](/operate/upgrading/).
 </Aside>
 
 ## Linux host prerequisites
@@ -89,8 +89,8 @@ A smolvm upgrade invalidates the credential verification receipts that `abx auth
 Besides smolvm, a Linux host needs:
 
 - Read and write access to `/dev/kvm`. If the device is group `kvm`, run `sudo usermod -aG kvm "$USER"` and log in again.
-- Local `ext4` for `ABX_HOME` (`~/.abx` by default) and for smolvm's state. `abx status` reports btrfs and XFS as unqualified, and NFS, CIFS, FUSE, overlay and tmpfs are refused.
-- Standard tools at fixed system paths: `/usr/bin/sqlite3`, `/usr/bin/git` 2.39 or later, and coreutils.
+- Local `ext4` for `ABX_HOME` (`~/.abx` by default) and for smolvm's state (`ABX_SMOLVM_STATE_DIR`, or your home directory by default). Every other filesystem is refused, including btrfs, XFS, NFS, CIFS, FUSE, overlay and tmpfs, with `State at <path> requires local ext4. Found <type> at <dir>.` If your home directory is on another filesystem, point both variables at directories on an `ext4` mount.
+- Standard tools at fixed system paths: `/usr/bin/sqlite3`, `/usr/bin/git` 2.39 or later, `/usr/bin/timeout`, `/usr/bin/mkfifo`, `/usr/bin/sha256sum`, `/bin/sleep` and `/bin/rm`.
 - Executable paths and state directories that are owned by you or `root` and are not writable by group or others.
 
 `abx status` shows distro-specific install commands for anything missing. [Linux hosts](/operate/linux-hosts/) covers each failure.
