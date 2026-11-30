@@ -1,11 +1,13 @@
 import type { BackendProbe, Smolvm } from '@agent-box/smolvm';
 
+import { hostTarget } from '@agent-box/host-platform';
 import { isatty } from 'node:tty';
 
 import type { BoxDispatchConstraint, Command, CommandContext } from './commands/command.ts';
 import type { Flag } from './commands/flags.ts';
 import type { WizardTty } from './commands/wizard/tty.ts';
 import type { Lock } from './lock.ts';
+import type { CliErrorOptions } from './output/cli-error.ts';
 import type { Ticker } from './output/progress.ts';
 import type { Platform } from './platform/requirements.ts';
 import type { ReplaceProcess, RunProcess } from './sessions/handoff.ts';
@@ -219,7 +221,7 @@ const nestedDispatch =
 const enforceHost = (platform: Platform): void => {
   const { host } = platform;
   if (host.support === 'refuse') {
-    const options = host.os === 'linux' ? { exitCode: EXIT_LAUNCH_FAILURE } : {};
+    const options: CliErrorOptions = host.os === 'linux' ? { exitCode: EXIT_LAUNCH_FAILURE } : {};
     throw new CliError('host-unsupported', host.warning, options);
   }
 };
@@ -491,12 +493,13 @@ function commandHost(
   command: string,
   tools: Parameters<typeof requireCommandTools>[2],
 ): CommandContext['openHost'] {
+  const target = hostTarget(platform.host);
   let backend: Smolvm | undefined;
   return (options) => {
     const home = checkHome();
     if (options?.fresh === true || !backend) {
       backend = undefined;
-      const probe = options?.probe ?? platform.probes.backend(platform.host);
+      const probe = options?.probe ?? platform.probes.backend(target);
       if (probe.invalidConfiguration && probe.error !== undefined) {
         throw new CliError('backend-unsupported', probe.error);
       }
@@ -506,13 +509,13 @@ function commandHost(
           ? platform
           : { ...platform, probes: { ...platform.probes, backend: () => probe } };
       requireCommandTools(probePlatform, command, tools);
-      backend = openSmolvm(platform.host, probe);
+      backend = openSmolvm(target, probe);
     }
 
     return {
       home: options?.create === false ? home : openHome(),
       backend,
-      target: platform.host,
+      target,
       lock: native.lock,
       spawnWorker: native.spawnWorker,
     };

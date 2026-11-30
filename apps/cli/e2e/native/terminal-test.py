@@ -23,20 +23,26 @@ class Terminal:
         self.resize(24, 80)
         self.original = termios.tcgetattr(self.slave)
         reader, writer = os.pipe()
+        # The supervisor holds the PTY as its controlling terminal until the test closes this pipe.
+        # On macOS a session leader's exit revokes that terminal, so tcgetattr on self.slave would
+        # fail with ENOTTY if the supervisor exited before the test read the restored mode.
+        release, self.hold = os.pipe()
         self.supervisor = os.fork()
         if self.supervisor == 0:
             os.close(reader)
+            os.close(self.hold)
             try:
-                self.supervise(operation, writer)
+                self.supervise(operation, writer, release)
             finally:
                 os._exit(1)
 
         os.close(writer)
+        os.close(release)
         self.events = os.fdopen(reader, "rb", buffering=0)
         self.output = b""
         self.pid = None
 
-    def supervise(self, operation, writer):
+    def supervise(self, operation, writer, release):
         # The supervisor keeps the job group non-orphaned, as an interactive shell does.
         os.close(self.master)
         os.setsid()
@@ -46,6 +52,7 @@ class Terminal:
         if pid == 0:
             signal.signal(signal.SIGTSTP, signal.SIG_DFL)
             os.close(writer)
+            os.close(release)
             os.close(gate_out)
             os.read(gate_in, 1)
             os.close(gate_in)
@@ -68,6 +75,8 @@ class Terminal:
                 os.write(writer, f"stop {os.WSTOPSIG(status)}\n".encode())
             else:
                 os.write(writer, f"exit {os.waitstatus_to_exitcode(status)}\n".encode())
+                # Stay alive like an interactive shell until the test is done with the terminal.
+                os.read(release, 1)
                 os._exit(0)
 
     def event(self, expected):
@@ -106,6 +115,7 @@ class Terminal:
             os.close(self.master)
             os.close(self.slave)
             self.events.close()
+            os.close(self.hold)
             os.waitpid(self.supervisor, 0)
 
 

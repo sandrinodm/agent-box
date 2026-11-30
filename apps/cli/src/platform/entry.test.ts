@@ -1,5 +1,5 @@
 import { isRecord } from '@agent-box/agent-api';
-import { hostStatus } from '@agent-box/host-platform';
+import { hostStatus, hostTarget } from '@agent-box/host-platform';
 import { probeBackend, SUPPORTED_VERSION } from '@agent-box/smolvm';
 import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -78,7 +78,7 @@ describe('command entry host policy', () => {
       vi.spyOn(console, 'log').mockImplementation(() => {});
       const login = vi.spyOn(commands.HOST_LOGIN_RUNTIME, 'login').mockImplementation((command) => {
         const profile = command.environment.HOME!;
-        expect(command.target).toEqual(host.host);
+        expect(command.target).toEqual(hostTarget(host.host));
         expect(profile.startsWith(process.env.ABX_HOME + '/profiles/host/pi/.login-')).toBe(true);
         writeFileSync(
           join(profile, 'auth.json'),
@@ -101,7 +101,7 @@ describe('command entry host policy', () => {
       expect(runCli(['auth', 'set', ...args], services, host)).toBe(0);
       expect(login).toHaveBeenCalledOnce();
       expect(install).toHaveBeenCalledWith(
-        expect.objectContaining({ owner: 'pi', target: host.host }),
+        expect.objectContaining({ owner: 'pi', target: hostTarget(host.host) }),
       );
     });
 

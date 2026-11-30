@@ -141,7 +141,12 @@ export const isRetryable = (code: ErrorCode): boolean =>
 /**
  * Options for a classified CLI failure.
  */
-export type CliErrorOptions = ErrorOptions & {
+export type CliErrorOptions = {
+  /**
+   * The underlying failure, kept on the error as its standard `cause`.
+   */
+  cause?: unknown;
+
   /**
    * Overrides the ordinary failure status when the command could not run.
    */

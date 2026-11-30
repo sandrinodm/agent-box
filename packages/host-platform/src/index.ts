@@ -86,6 +86,15 @@ export type HostStatus = HostTarget &
   ({ support: 'supported'; warning: null } | { support: 'refuse'; warning: string });
 
 /**
+ * The bare target a status was evaluated for, without the support decision. This is an explicit
+ * copy: a status passed where a `HostTarget` is expected would be copied by the native build and
+ * shared by Node.
+ */
+export function hostTarget(status: HostStatus): HostTarget {
+  return detectHostTarget(status.os, status.arch);
+}
+
+/**
  * Displays the effective host support while preserving the status values used in JSON.
  */
 export function hostSupportLabel(support: string): string {

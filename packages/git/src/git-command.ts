@@ -171,21 +171,24 @@ export type GitEnvironment = {
   readonly GIT_COMMITTER_EMAIL: string;
 
   /**
-   * Optional isolated object directory override for staging operations.
+   * Optional isolated object directory override for staging operations. Left `undefined` when
+   * unset, and the spawned process then receives no such variable.
    */
-  readonly GIT_OBJECT_DIRECTORY?: string;
+  readonly GIT_OBJECT_DIRECTORY?: string | undefined;
 
   /**
-   * Optional tree object ID supplying `.gitattributes` rules instead of the worktree.
+   * Optional tree object ID supplying `.gitattributes` rules instead of the worktree. Left
+   * `undefined` when unset, and the spawned process then receives no such variable.
    */
-  readonly GIT_ATTR_SOURCE?: string;
+  readonly GIT_ATTR_SOURCE?: string | undefined;
 };
 
 /**
- * Build the replacement process environment. Optional paths apply only to isolated Git dirs.
+ * Build the replacement process environment. Optional paths apply only to isolated Git dirs. All
+ * keys sit in one literal, so every runtime lists them in the same order.
  */
 export const gitEnvironment = (objects = '', attributeTree = ''): GitEnvironment => {
-  const base = {
+  return {
     PATH: '/usr/bin:/bin',
     LC_ALL: 'C',
     GIT_CONFIG_GLOBAL: '/dev/null',
@@ -200,20 +203,9 @@ export const gitEnvironment = (objects = '', attributeTree = ''): GitEnvironment
     GIT_AUTHOR_EMAIL: 'agent-box@localhost',
     GIT_COMMITTER_NAME: 'agent-box',
     GIT_COMMITTER_EMAIL: 'agent-box@localhost',
+    GIT_OBJECT_DIRECTORY: objects === '' ? undefined : objects,
+    GIT_ATTR_SOURCE: attributeTree === '' ? undefined : attributeTree,
   };
-  if (objects && attributeTree) {
-    return { ...base, GIT_OBJECT_DIRECTORY: objects, GIT_ATTR_SOURCE: attributeTree };
-  }
-
-  if (objects) {
-    return { ...base, GIT_OBJECT_DIRECTORY: objects };
-  }
-
-  if (attributeTree) {
-    return { ...base, GIT_ATTR_SOURCE: attributeTree };
-  }
-
-  return base;
 };
 
 /**

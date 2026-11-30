@@ -92,7 +92,13 @@ export function runOutcome(
   summary: string,
   expectedTarget?: ExpectedTarget,
 ): Extract<TuiOutcome, { kind: 'run' }> {
-  const base = { kind: 'run' as const, args, command: formatCommand(args), pauseAfter, summary };
+  const base: Extract<TuiOutcome, { kind: 'run' }> = {
+    kind: 'run',
+    args,
+    command: formatCommand(args),
+    pauseAfter,
+    summary,
+  };
   return expectedTarget === undefined ? base : { ...base, expectedTarget };
 }
 

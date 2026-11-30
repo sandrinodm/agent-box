@@ -6,6 +6,7 @@ import {
   currentAccount,
   detectHostTarget,
   hostStatus,
+  hostTarget,
   isUnprivileged,
   systemToolPath,
 } from '@agent-box/host-platform';
@@ -335,7 +336,7 @@ function toolPaths(name: Tool, linux: boolean): Array<string> {
 /**
  * Verifies that the discovered `git` executable reports at least `MIN_GIT`.
  */
-function gitRequirement(path: string, platform: Platform, family: Family): Requirement {
+function gitRequirement(path: string, platform: Platform, family: Family): CheckedRequirement {
   const version = platform.probes.gitVersion(path);
   const match = GIT_VERSION.exec(version);
   const major = Number(match?.[1]);
@@ -354,7 +355,10 @@ function gitRequirement(path: string, platform: Platform, family: Family): Requi
 /**
  * Converts a `smolvm` backend probe into a readiness requirement, flagging untrusted installs.
  */
-function smolvmRequirement(platform: Platform, checked = readinessBackend(platform)): Requirement {
+function smolvmRequirement(
+  platform: Platform,
+  checked = readinessBackend(platform),
+): CheckedRequirement {
   const detail = checked.error ?? `${checked.binary} (${checked.version})`;
   if (checked.unsafe) {
     return unsafeRequirement('smolvm', detail);
@@ -363,7 +367,7 @@ function smolvmRequirement(platform: Platform, checked = readinessBackend(platfo
   const canInstall = platform.host.os !== 'linux' || isUnprivileged(platform.euid);
   const hint =
     !checked.supported && !checked.invalidConfiguration && canInstall
-      ? smolvmHint(platform.host)
+      ? smolvmHint(hostTarget(platform.host))
       : null;
   return { name: 'smolvm', ok: checked.supported, required: true, detail, hint };
 }
@@ -401,7 +405,7 @@ export function checkTools(
 function toolRequirement(name: Tool, platform: Platform, family: Family): CheckedRequirement {
   const { host, probes } = platform;
   const paths = toolPaths(name, host.os === 'linux');
-  let refused: Requirement | undefined;
+  let refused: CheckedRequirement | undefined;
   for (const path of paths) {
     try {
       const available =
@@ -437,14 +441,14 @@ function toolRequirement(name: Tool, platform: Platform, family: Family): Checke
 /**
  * A rejected installation requires manual repair before this command may run.
  */
-function unsafeRequirement(name: Tool | 'smolvm', detail: string): Requirement {
+function unsafeRequirement(name: Tool | 'smolvm', detail: string): CheckedRequirement {
   return {
     name,
     ok: false,
-    unsafe: true,
     required: !OPTIONAL.has(name),
     detail,
     hint: 'Repair the reported path. Restore the expected owner, permissions and target.',
+    unsafe: true,
   };
 }
 
@@ -453,6 +457,13 @@ function unsafeRequirement(name: Tool | 'smolvm', detail: string): Requirement {
  */
 export function distribution(platform: Platform): Family {
   return platform.host.os === 'linux' ? distroFamily(platform.probes.osRelease()) : 'generic';
+}
+
+/**
+ * The host target of an injected platform, or `undefined` to let the command detect the host.
+ */
+export function platformTarget(platform: Platform | undefined): HostTarget | undefined {
+  return platform === undefined ? undefined : hostTarget(platform.host);
 }
 
 /**
@@ -489,7 +500,7 @@ function readinessBackend({ host, probes, euid }: Platform): BackendProbe {
     return { binary: null, version: null, supported: false, error };
   }
 
-  return probes.backend(host);
+  return probes.backend(hostTarget(host));
 }
 
 /**
@@ -505,8 +516,9 @@ export function inspectRequirements(platform: Platform): HostRequirements {
     backend,
   );
   const requirements = checked.map(({ name, ok, required, detail, hint, unsafe }): Requirement => {
-    const row = { name, ok, required, detail, hint };
-    return unsafe ? { ...row, unsafe } : row;
+    return unsafe
+      ? { name, ok, required, detail, hint, unsafe }
+      : { name, ok, required, detail, hint };
   });
   const missing = checked.find((item) => item.required && !item.ok);
   let install: HostRequirements['install'] = null;
