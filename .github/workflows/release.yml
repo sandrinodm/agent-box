@@ -15,7 +15,7 @@ concurrency:
 
 env:
   NODE_VERSION: '26'
-  PNPM_VERSION: '12.1.0'
+  PNPM_VERSION: '12.23.0'
 
 defaults:
   run:
