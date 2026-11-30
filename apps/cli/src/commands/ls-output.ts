@@ -294,6 +294,7 @@ export type BoxJson = {
 
 /**
  * Serializes one listing row into the object shape emitted by `abx ls --json` (without `sessions`).
+ * Every branch lists the keys in the declared order, so each runtime serializes them alike.
  */
 export function jsonRow(row: BoxRow): BoxJson {
   const common = {
@@ -314,12 +315,27 @@ export function jsonRow(row: BoxRow): BoxJson {
     };
   }
 
-  const empty = { state: null, network: null, machine: null, access: [] as Array<string> };
   if (row.kind === 'incomplete') {
-    return { ...common, ...empty, status: 'incomplete' as const, message: null };
+    return {
+      ...common,
+      status: 'incomplete' as const,
+      state: null,
+      network: null,
+      machine: null,
+      access: [],
+      message: null,
+    };
   }
 
-  return { ...common, ...empty, status: row.status, message: row.message };
+  return {
+    ...common,
+    status: row.status,
+    state: null,
+    network: null,
+    machine: null,
+    access: [],
+    message: row.message,
+  };
 }
 
 /**

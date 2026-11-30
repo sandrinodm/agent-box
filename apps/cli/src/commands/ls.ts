@@ -308,7 +308,10 @@ const readSessions = (
     program: session.program,
     conversation: session.conversation,
     conversationState: session.conversationState,
-    running: live === undefined ? null : live.has(sessionSocket(session)),
+    running:
+      live === undefined
+        ? null
+        : live.has(sessionSocket({ name: session.name, program: session.program })),
   }));
 };
 
