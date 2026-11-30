@@ -1,0 +1,74 @@
+---
+title: Antigravity
+description: Run Google's Antigravity CLI (agy) in a box with a Gemini API key or a Google account login in the guest.
+sidebar:
+  order: 5
+---
+
+Antigravity is Google's coding agent CLI, started with `abx agy`. abx installs the pinned 1.5.17 Linux tarball from `storage.googleapis.com`, checked against a SHA-512 digest. Use this page to choose between a Gemini API key and a Google account login.
+
+## Launch
+
+```sh
+abx agy <box>
+```
+
+abx runs `agy --dangerously-skip-permissions` in the guest. A resumed conversation adds `--conversation <id>`. Arguments after `--` go to `agy`.
+
+An Antigravity box has no default network hosts. A box with no saved `google/account` or `google/api-key` selection starts with networking off, unless you pass `--allow`. The network cannot be changed after the box is created, so save a login with `abx auth set` first. See [Network policy](/network/policy/).
+
+## Authentication
+
+| Mode | Access | What it does |
+| --- | --- | --- |
+| `google/api-key` | masked | A host-managed Gemini API key for `generativelanguage.googleapis.com`. abx selects the Gemini provider in the guest. |
+| `google/account` | global, local | You sign in with `agy` inside the box, and the guest stores the credential. |
+| `google/enterprise` | none | Not available in a box. Enterprise ADC needs a separate project, IAM identity and renewal integration. |
+
+### Gemini API key (masked)
+
+This is the recommended mode.
+
+```sh
+abx auth set agy --provider google --mode api-key --from 'op://Development/Gemini/api-key'
+abx auth verify agy
+abx agy first-task
+```
+
+See [Secret providers](/authentication/secret-providers/).
+
+### Google account login (global or local)
+
+<Aside type="caution">
+A consumer Google login inside a box can suspend Antigravity and Gemini CLI access. Google treats another agent wrapping `agy` as a Terms of Service violation, and a repeat after the one-time appeal is described as permanent. Prefer the Gemini API key. If you continue, the login is stored in the guest.
+</Aside>
+
+The OAuth flow runs in the guest (`ANTIGRAVITY_REMOTE_OOB_AUTH=1`): open the link on your host and paste the code into the guest terminal. Antigravity refreshes the login itself. The guest stores it in `~/.gemini/antigravity-cli/antigravity-oauth-token`.
+
+For a login that stays on one box:
+
+```sh
+abx auth set agy --provider google --mode account --access local
+abx agy google-work
+```
+
+To reuse the login across trusted boxes, choose a profile when you create the first box and sign in there. A box created without a profile keeps its own login. After you exit the agent, stop the box before opening the next one.
+
+```sh
+abx auth set agy --provider google --mode account --access global
+abx agy task-a --auth-profile personal
+abx stop task-a
+abx agy task-b --auth-profile personal
+```
+
+A named profile transfers only the `antigravity-oauth-token` file. Conversations, settings and workspace trust stay with each box. On a clean stop abx writes the latest login back to the profile and removes the file from the guest. Running `/logout` in `agy` and stopping the box propagates the logout to the profile. If a return is interrupted, repeat `abx stop` on the owning box before switching; `abx ls --all` shows which box that is. Google may ask for consent again on a new VM.
+
+## Verification
+
+`abx auth verify agy` applies to the API key mode, which has a probe. Guest logins need no verification. See [Verification](/authentication/verification/).
+
+## Notes
+
+- Only the Linux arm64 and x64 guests are installed from pinned tarballs; the install is checked against a digest.
+- With a Google account login, the box may reach `accounts.google.com`, `oauth2.googleapis.com`, `www.googleapis.com`, `lh3.googleusercontent.com`, `aicode.googleapis.com`, `cloudcode-pa.googleapis.com`, `daily-cloudcode-pa.googleapis.com`, `antigravity-unleash.goog` and `play.googleapis.com`.
+- See [Access modes](/authentication/access-modes/) for what a guest-readable login means.

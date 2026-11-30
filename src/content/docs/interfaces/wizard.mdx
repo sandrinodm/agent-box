@@ -1,0 +1,60 @@
+---
+title: Wizard
+description: Use abx wizard to pick a common task from menus, preview the exact command, and print or run it.
+sidebar:
+  order: 2
+---
+
+The wizard builds one `abx` command from menu choices. Use it when you don't remember the flags. It always shows the exact command before anything happens, so it is also a way to learn the CLI. It requires an interactive terminal; run `abx help --json` from scripts and coding agents instead.
+
+```sh
+abx wizard
+abx --no-git wizard
+```
+
+`abx wizard` takes no arguments. In a Git checkout, new boxes start from the current commit. Outside Git, new scratch boxes start with an empty guest `/work` and host files stay on the host. `abx --no-git wizard` works with scratch boxes from inside a checkout.
+
+## Actions
+
+| Menu item | Command it builds |
+| --- | --- |
+| Launch an agent | `abx run` |
+| Open a shell | `abx shell` |
+| Review work | `abx diff` |
+| Land work | `abx land` |
+| List boxes | `abx ls` |
+| Stop a box | `abx stop` |
+| Delete a box | `abx rm` |
+| Set up authentication | `abx auth set` |
+| Build an image | `abx image build` |
+| Workspace | `abx workspace` or `abx workspace ls` |
+
+Review and land are hidden outside a Git checkout.
+
+## Flow
+
+1. Pick an action. The wizard reads `abx status` once before it draws and marks items it can tell are not ready.
+2. Answer the follow-up menus: the agent, a box from a picker of the boxes in scope (running ones first; launch and shell add "New box..."), and for review and land the landing mode.
+3. Read the preview. Choose **Print command** to print it and exit, or **Run command** to execute it.
+
+Badges you may see:
+
+| Badge | Meaning |
+| --- | --- |
+| `required` | No image exists. "Build an image" comes first. |
+| `needs an image` | The action starts a box and leads to the image menu. |
+| `not in image` | The agent is not installed in the image. |
+| `no sign-in` | The agent has no sign-in saved. |
+| `no boxes` | The action needs a box and the workspace has none. |
+
+When smolvm is unsupported or the image metadata is damaged, the wizard shows no badges and asks for a box name as text.
+
+Land asks for the mode and can preview the matching `abx diff` first. See [Review and land](/git-workflow/review-and-land/). Set up authentication offers the modes and routes of the agent and previews `abx auth set`, which then prompts on the terminal (see [Authentication](/authentication/access-modes/)). The Delete preview does not add `--force`; see [Removing boxes](/git-workflow/removing-boxes/).
+
+## Keys
+
+- Arrow keys or the scroll wheel move. `Enter` or a click chooses a menu item.
+- Clicking a preview option focuses it; press `Enter` to confirm.
+- `Esc` goes back. `q` quits from a menu. `Ctrl-C` quits from any screen.
+
+For the TUI dashboard, see [Terminal UI](/interfaces/tui/).

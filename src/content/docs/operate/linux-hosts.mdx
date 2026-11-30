@@ -1,0 +1,115 @@
+---
+title: Linux hosts
+description: What a Linux host needs for abx, including KVM access, local ext4 state, trusted executable paths and an unprivileged account.
+sidebar:
+  order: 2
+---
+
+Use this page when `abx status` reports a Linux host problem, or before you set up a new Linux machine. `abx` runs on x86_64 and arm64 Linux with glibc. It checks fixed paths and ownership strictly, and most failures below come from a permission that is looser than `abx` accepts. For the general install steps see [Install](/get-started/install/).
+
+Run `abx status` first. It lists each missing requirement with a distro-specific hint (`apt`, `dnf` or `zypper`, from `/etc/os-release`) and starts no VM.
+
+## Run as an unprivileged user
+
+`abx` never runs operational commands as root or with an unknown effective user ID.
+
+```text
+abx refuses to operate as root on Linux. Run it as an unprivileged user.
+```
+
+The failure code is `host-unsupported` and the exit status is 125. As root, on an unknown effective UID, or on another CPU architecture, only `abx help`, `abx --version` (`-V`), `--agent-mode` and `abx status` run. As root, `status` reports `smolvm: missing: not probed as root`. Switch to a regular account.
+
+## KVM access
+
+VM commands need `/dev/kvm` to be a character device that your account can read and write.
+
+```text
+/dev/kvm owner=... group=... mode=... is inaccessible
+```
+
+1. Load the KVM kernel module and enable hardware virtualization in the BIOS or VM settings.
+2. If `/dev/kvm` exists with mode `0660` and group `kvm`, add yourself to that group, then start a new login session.
+
+```sh
+sudo usermod -aG kvm "$USER"
+```
+
+Desktop seat grants (`uaccess`) do not apply over SSH, so an SSH session needs the group. `abx status` still works without `/dev/kvm`. VM commands fail with `host-dependency-missing` before they create any box or engine state.
+
+## Local ext4 for state
+
+`ABX_HOME` and the smolvm state root (`ABX_SMOLVM_STATE_DIR`, or your account home when it is unset) must be on a local `ext4` filesystem.
+
+```text
+State at <path> requires local ext4. Found <type> at <dir>.
+```
+
+`btrfs`, XFS, NFS, CIFS, FUSE, overlay and `tmpfs` are refused. Point both variables at directories on a local `ext4` mount. Both must be absolute paths.
+
+Every component of those paths must be owned by root or by your account, without group or other write bits. A root-owned sticky directory such as `/tmp` can be an ancestor of a protected state directory. A symlinked ancestor, such as `/home` pointing to `/data/home`, is followed when you or root own the link and its target passes the same checks. The state directory itself must be a real directory. A failure reads:
+
+```text
+<dir> must be a directory owned by you or root and safe from other writers.
+```
+
+## Trusted executable paths
+
+On Linux, `abx` runs a tool only when it lives in a trusted location, and it refuses any path component with a group or other write bit, even when the group is private to your account. A group write bit can also come from a POSIX ACL mask. The error names the component:
+
+```text
+Unsafe executable path: <path> (...)
+```
+
+Remove the write bits from the reported component, and use `umask 022` when you create state or install tools:
+
+```sh
+chmod go-w <path>
+```
+
+If a parent directory has a default ACL, check the resulting permissions after an installation.
+
+The trusted locations depend on the kind of tool:
+
+| Kind | Examples | Trusted under |
+| --- | --- | --- |
+| Fixed system tools | `sqlite3`, `git`, coreutils, `infocmp`, `mkfs.ext4` | Root-owned paths under `/usr` (merged-`/usr` symlinks for `/bin` and `/sbin` are allowed) |
+| Secret provider tools | `pass`, `gopass`, `sops`, `op`, `secret-tool`, `systemd-creds`, `gdbus` | `/usr/bin`, `/bin` and `/usr/local`, never `~/.local` |
+| Host-login clients | `codex`, `pi`, `opencode` | `/usr`, `/bin`, `~/.local` and client-declared roots under your home (Pi uses `~/.pi`) |
+| Host-login helpers | `node`, `sqlite3` | `/usr` and `/bin` only |
+| Engine | `smolvm` | See below |
+
+Host-managed logins refuse clients installed under `nvm`, `asdf`, `nodenv`, `volta`, `fnm`, `mise` or `n/versions`. Install the pinned client in a trusted system directory or in `~/.local`. See [Host-managed login](/authentication/host-managed-login/).
+
+## Required system tools
+
+These must exist at fixed paths. `abx` never searches `PATH`.
+
+| Tool | Path | Needed for |
+| --- | --- | --- |
+| `sqlite3` | `/usr/bin/sqlite3` | Every VM open, and OpenCode host login |
+| `git` 2.39 or newer | `/usr/bin/git` | Git boxes |
+| `timeout` | `/usr/bin/timeout` | VM commands |
+| `mkfifo`, `sleep`, `rm` | `/usr/bin/mkfifo`, `/bin/sleep`, `/bin/rm` | VM commands |
+| `sha256sum` | `/usr/bin/sha256sum` | Image pack verification |
+
+Install `sqlite3` with `sudo apt install sqlite3`, `sudo dnf install sqlite` or `sudo zypper install sqlite3`, and the coreutils programs with the `coreutils` package. Optional tools: `e2fsprogs` for `mkfs.ext4`, an ncurses package for `infocmp`, `pass` for `pass://`, and `libsecret-tools` (or `libsecret`) for `secret-tool`. A missing required tool fails commands with `host-dependency-missing`.
+
+## smolvm installation
+
+On Linux, `abx` validates the smolvm launcher and its whole install tree before it runs even `smolvm --version`. The launcher must be named `smolvm` under `~/.local/bin`, `/usr/local/bin`, `~/.smolvm` or `/opt/smolvm`, and it must resolve to the unmodified smolvm 1.37.7 wrapper under `~/.smolvm` or `/opt/smolvm`. The tree must have no foreign owners or unauthorized writers. A failure reads:
+
+```text
+Unsafe or incomplete smolvm installation: <path> (...)
+```
+
+`abx status` marks the requirement `unsafe`. Repair the named path, or reinstall smolvm 1.37.7 from the release tarball into `~/.smolvm` (mode `0700`) and link `~/.local/bin/smolvm` to it. If you set `ABX_SMOLVM`, it is used alone and must still pass these checks.
+
+## Other Linux messages
+
+**`abx: Git scratch is on tmpfs. Bundles use memory. Set TMPDIR to a disk-backed directory to avoid this.`** Your `TMPDIR` (or `/tmp`) is on `tmpfs`, so Git bundle transfers use RAM. Point `TMPDIR` at a directory on disk.
+
+**`version 'GLIBC_2.xx' not found`.** Release binaries are built on Ubuntu 24.04 runners and need glibc 2.39 or newer. On an older glibc, build from source on that host. musl distributions such as Alpine are not supported.
+
+**`An unlocked desktop Secret Service is unavailable.`** A headless host has no Secret Service. Use `--from pass://...` or `--from sops://...`; see [Secret providers](/authentication/secret-providers/).
+
+For renewing host-managed logins after an SSH logout, see [Host-managed login](/authentication/host-managed-login/).

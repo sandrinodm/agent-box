@@ -1,0 +1,43 @@
+---
+title: Agents
+description: The six coding agents abx can run in a box, their launch commands and the authentication modes each one supports.
+sidebar:
+  order: 0
+  label: Overview
+---
+
+abx ships adapters for six coding agents. You start one with `abx <agent> [box]`, and the agent runs inside the box's microVM with its permission prompts turned off, because the VM is the boundary. This page lists the agents and what they have in common. Each agent has its own page for setup details.
+
+| Agent | Command | Authentication modes | Page |
+| --- | --- | --- | --- |
+| Claude Code | `abx claude` | `anthropic/api-key` (masked), `anthropic/login` (global, local) | [Claude Code](/agents/claude-code/) |
+| Codex | `abx codex` | `openai/api-key` (masked), `openai/device` (masked host login, or global and local guest login) | [Codex](/agents/codex/) |
+| OpenCode | `abx opencode` | `anthropic/api-key`, `openai/api-key`, `openai/chatgpt` (all masked) | [OpenCode](/agents/opencode/) |
+| Pi | `abx pi` | `anthropic/api-key`, `openai/api-key`, `openai/chatgpt` (all masked) | [Pi](/agents/pi/) |
+| Antigravity | `abx agy` | `google/api-key` (masked), `google/account` (global, local) | [Antigravity](/agents/antigravity/) |
+| Cursor | `abx cursor` | `cursor/login` (local) | [Cursor](/agents/cursor/) |
+
+`masked`, `global` and `local` are credential access modes. They decide what the guest can see of a credential. See [Access modes](/authentication/access-modes/). Modes that exist upstream but that a box cannot use are listed as unsupported by `abx help auth <agent>`: Claude `anthropic/oauth-token`, Codex `openai/login`, OpenCode `openai/login`, Pi `openai-codex/login`, Antigravity `google/enterprise` and Cursor `cursor/api-key`.
+
+## How an adapter works
+
+Each agent is an adapter package. An adapter controls four things:
+
+- **Installation.** The pinned agent version that `abx image build` installs into the image. In abx 0.1.0 these are Claude Code 2.1.332, Codex 0.172.0, OpenCode 2.4.3, Pi 1.7.0, Antigravity 1.5.17 and Cursor `2026.11.22-e9042b2`.
+- **Launch.** The command abx runs in the guest. Claude Code, Codex, Antigravity and OpenCode get a flag that skips their approval prompts (`--dangerously-skip-permissions`, `--dangerously-bypass-approvals-and-sandbox` or `--auto`). Cursor is launched with `--disable-auto-update`, and Pi as plain `pi`. Arguments after `--` are passed to the agent.
+- **Authentication modes.** Which providers and login methods the agent offers, which access modes each supports, and how a credential reaches the guest.
+- **Network hosts.** The hostnames the box may reach. Claude Code, Codex, OpenCode and Pi declare default hosts. Antigravity and Cursor declare none, so their boxes start with networking off until you select a login or pass `--allow`. See [Network policy](/network/policy/).
+
+## Setting up any agent
+
+The steps are the same for every agent:
+
+```sh
+abx auth set <agent>        # choose how the agent authenticates
+abx auth verify <agent>     # required before a masked credential can be used
+abx <agent> <box>           # launch in a named box
+```
+
+A masked credential can be used only after `abx auth verify` has passed for the current image. Guest logins (`global`, `local`) need no verification. For the mechanics, see [Secret providers](/authentication/secret-providers/), [Host-managed login](/authentication/host-managed-login/) and [Verification](/authentication/verification/).
+
+`abx auth status <agent>` shows the available modes, what is saved and whether each mode is verified.

@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 480" width="1440" height="480" font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif">
+  <rect width="1440" height="480" fill="#1a2230"/>
+  <!-- isometric lattice of boxes, right side -->
+  <g fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round">
+    <g transform="translate(900 20) scale(5.6)" stroke-width="1.1" stroke-opacity=".9">
+      <path d="M32 8L53 20V44L32 56L11 44V20Z" stroke-width="1.4"/><path d="M11 20L32 32L53 20"/><path d="M32 32V56"/>
+    </g>
+    <g transform="translate(1130 -30) scale(2.6)" stroke-width="1.6" stroke-opacity=".28">
+      <path d="M32 8L53 20V44L32 56L11 44V20Z"/><path d="M11 20L32 32L53 20"/><path d="M32 32V56"/>
+    </g>
+    <g transform="translate(1210 250) scale(3.2)" stroke-width="1.5" stroke-opacity=".22">
+      <path d="M32 8L53 20V44L32 56L11 44V20Z"/><path d="M11 20L32 32L53 20"/><path d="M32 32V56"/>
+    </g>
+    <g transform="translate(760 -40) scale(2.4)" stroke-width="1.6" stroke-opacity=".2">
+      <path d="M32 8L53 20V44L32 56L11 44V20Z"/><path d="M11 20L32 32L53 20"/><path d="M32 32V56"/>
+    </g>
+  </g>
+  <!-- logo + word mark -->
+  <g fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" transform="translate(88 150) scale(1.9)">
+    <path d="M32 8L53 20V44L32 56L11 44V20Z"/><path d="M11 20L32 32L53 20"/><path d="M32 32V56"/>
+  </g>
+  <text x="248" y="262" font-size="112" font-weight="700" fill="#fff" letter-spacing="-3">agent-box</text>
+  <text x="252" y="330" font-size="38" fill="#b7c2d4">Coding agents in isolated microVMs</text>
+  <text x="252" y="382" font-size="24" fill="#7f8da5" font-family="'JetBrains Mono', Menlo, monospace">abx diff  →  abx land</text>
+</svg>

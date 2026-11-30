@@ -1,0 +1,67 @@
+---
+title: Network policy
+description: How a box's network allowlist is chosen, why shells start offline, how to inspect it with abx net, and what it does not guarantee.
+sidebar:
+  order: 1
+---
+
+A box has one of two network policies. It is chosen when the box is created and never changed afterwards. This page explains how the hosts are chosen, how to inspect them and where the filter stops.
+
+| Mode | What the guest can reach |
+| --- | --- |
+| `off` | Nothing. No hosts and no credential bindings. |
+| `restricted` | The exact hostnames in the policy, over smolvm's restricted network backend. Private, loopback, link-local, multicast and other reserved IPv4 and IPv6 ranges are denied even if an allowed name resolves into them. |
+
+## Inspect a box's policy
+
+```sh
+abx net fix-auth
+abx net fix-auth --json
+```
+
+`abx net [box]` prints the mode and hosts of a box. Without `--json` and without a terminal, it prints the mode followed by the allowed hosts on one line.
+
+Before it starts, stops or renews credentials for a box, `abx` reads what smolvm reports for the machine (network flag, hosts, credential bindings, ports and host mounts, of which a box may have only its transcript share). It refuses if that differs from the policy saved in the box state.
+
+## How the hosts are chosen
+
+When a box is created, the allowed hosts are the union of:
+
+- the endpoints of each granted agent, and
+- every `--allow HOST` you pass.
+
+An agent's endpoints depend on its saved or requested login:
+
+- With a host-managed login or an API key, the agent's credential endpoint (for example `api.anthropic.com`) plus any extra hosts the mode needs.
+- With a guest login, the hosts that login needs. For Claude, that is Anthropic plus `claude.ai`, `claude.com` and `platform.claude.com`.
+- With no saved login, the agent's default hosts. Claude, Codex, OpenCode and Pi declare theirs. Cursor and Antigravity (`agy`) declare none.
+
+`--net` overrides the mode. Without it, the box is `restricted` when the host list is not empty and `off` otherwise.
+
+## Offline boxes
+
+A plain `abx shell` box has no agent and no `--allow` host, so it starts offline. So does a Cursor or Antigravity box until a login is chosen. To give such a box network access, save a login with `abx auth set` before you create the box, or pass `--access local` at launch (see [Access modes](/authentication/access-modes/)). `--allow` also gives them hosts.
+
+Because the policy can't change after creation, an offline box that needs a login has to be [removed](/git-workflow/removing-boxes/) and created again. Repeating the recorded `--net` or `--allow` values on a later launch is accepted. Anything different fails with `fixed-option`.
+
+Rules for `--net off`:
+
+- It can't be combined with `--access` or `--auth-profile`.
+- An offline box can't have `--allow` hosts.
+- An offline box ignores saved credential selections.
+
+An offline box can still run an installed agent locally:
+
+```sh
+abx codex version-check --net off -- --version
+```
+
+## Host rules
+
+Hosts are exact DNS names, normalized to lowercase. Ports, paths, wildcards and IP addresses are rejected, and a name needs at least two labels. A credential binding must name a host that is on the list. smolvm swaps the real credential in for the handle the guest holds, and only on requests to that host. See [Access modes](/authentication/access-modes/).
+
+## Limits
+
+The policy filters by name and address. In early testing on smolvm 1.37.0, a guest could reach other sites that share a CDN address with an allowed host by resolving them itself. That behavior was not re-tested for the current CLI. Treat `restricted` as a strong filter, not as proof against a guest that is trying to reach a specific CDN-hosted site.
+
+There is no command to list denied requests or to change the hosts of an existing box. See the [security model](/concepts/security-model/).

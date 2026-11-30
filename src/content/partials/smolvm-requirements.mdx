@@ -1,0 +1,11 @@
+`abx` requires exactly smolvm 1.37.7 and rejects any other version. It does not search `PATH`. Without `ABX_SMOLVM`, it looks for the `smolvm` launcher at these paths, in this order:
+
+| Order | macOS | Linux |
+| --- | --- | --- |
+| 1 | `~/.local/bin/smolvm` | `~/.local/bin/smolvm` |
+| 2 | `/opt/homebrew/bin/smolvm` | `/usr/local/bin/smolvm` |
+| 3 | `/usr/local/bin/smolvm` | `/opt/smolvm/smolvm` |
+
+Set `ABX_SMOLVM` to an absolute path to use a launcher elsewhere. When it is set, `abx` uses only that path and skips the list above. On Linux, the launcher must resolve to the unmodified smolvm 1.37.7 wrapper under `~/.smolvm` or `/opt/smolvm`, and `abx` validates the whole install tree before it runs even `smolvm --version`.
+
+Download smolvm 1.37.7 from the [smolvm release page](https://github.com/smol-machines/smolvm/releases/tag/v1.37.7).

@@ -1,0 +1,102 @@
+---
+title: Quickstart
+description: Build the base image, sign in an agent, run a box, review its commits and land them in your checkout.
+sidebar:
+  order: 3
+---
+
+This walkthrough takes a Git checkout from nothing to a reviewed, landed change made by Claude Code in a box. It assumes you have installed `abx` and smolvm 1.37.7 (see [Install](/get-started/install/)). The other agents work the same way with their own command, for example `abx codex <box>`.
+
+## Prerequisites
+
+- `abx` and smolvm 1.37.7 installed.
+- A Git checkout with at least one commit.
+- An Anthropic API key. The key is stored on your host, and `abx auth verify` makes a real model call that may incur charges.
+
+## Run it
+
+<Steps>
+  <Step title="Check host readiness">
+    ```sh
+    abx status
+    ```
+
+    `abx status` checks smolvm, the base image, agent sign-ins and your workspace, and lists what to run next. It never starts a VM. Fix anything it reports as missing before you continue.
+  </Step>
+  <Step title="Build the base image">
+    Build the template that new boxes start from. You do this once, and again after you upgrade `abx`.
+
+    ```sh
+    abx image build claude
+    ```
+
+    Name the agents to include, or omit the names to include all six. This downloads and installs the agent inside a disposable builder VM, so it takes a while.
+  </Step>
+  <Step title="Save a sign-in">
+    ```sh
+    abx auth set claude
+    ```
+
+    `abx` prompts for an API key. To read it from a secret provider instead, pass a reference such as `--from 'op://...'` or `--from 'pass://...'`. See [Secret providers](/authentication/secret-providers/).
+  </Step>
+  <Step title="Verify the sign-in">
+    ```sh
+    abx auth verify claude
+    ```
+
+    This runs a bounded live probe against the template, and may incur charges. In `masked` mode, the saved credential is not released to a box until it has been verified. See [Verification](/authentication/verification/).
+  </Step>
+  <Step title="Start a box">
+    From the checkout:
+
+    ```sh
+    cd ~/src/my-project
+    abx claude fix-auth
+    ```
+
+    `abx` creates the box `fix-auth`, seeds `/work` from `HEAD` on the branch `agent/fix-auth`, and attaches your terminal to Claude Code. Ask the agent to make a change and commit it. Uncommitted changes in the guest are not landed.
+  </Step>
+  <Step title="Detach and reattach">
+    Press `Ctrl-\` to detach. The session keeps running in the VM. Run the same command to reattach:
+
+    ```sh
+    abx claude fix-auth
+    ```
+
+    `abx ls` lists your boxes and their state. See [Sessions](/concepts/sessions/).
+  </Step>
+  <Step title="Review the commits">
+    ```sh
+    abx diff fix-auth
+    ```
+
+    The patch goes to stdout and a review summary to stderr. Add `--stat` for a diffstat.
+  </Step>
+  <Step title="Land them">
+    ```sh
+    abx land fix-auth
+    ```
+
+    `land` applies exactly what the last `diff` showed and moves your branch to the guest's tip. If either branch moved since the review, it refuses and asks you to run `abx diff` again. If the change touches a path that can run code on your host, it lists the paths and refuses until you repeat the command with `--allow-executable`. See [Review and land](/git-workflow/review-and-land/).
+  </Step>
+  <Step title="Remove the box">
+    ```sh
+    abx rm fix-auth
+    ```
+
+    This deletes the box's VM and disk and archives its record and transcripts. Without `--force`, `rm` refuses to delete a running box or one with commits that were never landed.
+  </Step>
+</Steps>
+
+<Aside type="note" title="Scratch boxes">
+Outside a Git checkout, or with `--no-git`, boxes start with an empty `/work` and have no `diff` or `land`. For example, `abx shell --no-git` opens a scratch shell.
+</Aside>
+
+## Next steps
+
+<CardGrid>
+  <LinkCard title="Boxes" description="Lifecycle, stop versus remove, and box selection." href="/concepts/boxes/" />
+  <LinkCard title="Agents" description="The six agents and how each signs in." href="/agents/" />
+  <LinkCard title="Network policy" description="How a box's allowed hosts are chosen." href="/network/policy/" />
+  <LinkCard title="Terminal UI" description="A dashboard for the current repo." href="/interfaces/tui/" />
+</CardGrid>

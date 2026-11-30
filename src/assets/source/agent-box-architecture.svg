@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 440" width="960" height="440" font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1L9 5L1 9Z" fill="#4f6f95"/></marker>
+    <marker id="g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1L9 5L1 9Z" fill="#2f7d5b"/></marker>
+  </defs>
+  <rect width="960" height="440" fill="#f4f6fa"/>
+
+  <!-- Host -->
+  <rect x="24" y="36" width="256" height="244" rx="16" fill="#e6ebf3"/>
+  <text x="44" y="64" font-size="15" font-weight="700" fill="#1a2230" letter-spacing="1.2">HOST</text>
+  <text x="260" y="64" font-size="12" fill="#5b667a" text-anchor="end">macOS or Linux</text>
+  <g font-size="15" fill="#1a2230">
+    <rect x="40" y="82" width="224" height="52" rx="10" fill="#fff"/>
+    <text x="56" y="105" font-weight="600">Your checkout</text><text x="56" y="123" font-size="12" fill="#5b667a">working tree, never edited by the box</text>
+    <rect x="40" y="146" width="224" height="52" rx="10" fill="#fff"/>
+    <text x="56" y="169" font-weight="600">abx CLI</text><text x="56" y="187" font-size="12" fill="#5b667a">starts, tracks and stops boxes</text>
+    <rect x="40" y="210" width="224" height="52" rx="10" fill="#fff"/>
+    <text x="56" y="233" font-weight="600">Credentials</text><text x="56" y="251" font-size="12" fill="#5b667a">stay here in masked mode</text>
+  </g>
+
+  <!-- Box -->
+  <rect x="376" y="36" width="256" height="244" rx="16" fill="#1a2230"/>
+  <text x="396" y="64" font-size="15" font-weight="700" fill="#fff" letter-spacing="1.2">BOX</text>
+  <text x="612" y="64" font-size="12" fill="#a9b4c6" text-anchor="end">smolvm microVM</text>
+  <g font-size="15" fill="#fff">
+    <rect x="392" y="82" width="224" height="52" rx="10" fill="#fff" fill-opacity=".1"/>
+    <text x="408" y="105" font-weight="600">Coding agent</text><text x="408" y="123" font-size="12" fill="#a9b4c6">Claude Code, Codex, OpenCode...</text>
+    <rect x="392" y="146" width="224" height="52" rx="10" fill="#fff" fill-opacity=".1"/>
+    <text x="408" y="169" font-weight="600">Own disk</text><text x="408" y="187" font-size="12" fill="#a9b4c6">shares only transcripts with the host</text>
+    <rect x="392" y="210" width="224" height="52" rx="10" fill="#fff" fill-opacity=".1"/>
+    <text x="408" y="233" font-weight="600">Guest Git branch</text><text x="408" y="251" font-size="13" font-family="'JetBrains Mono', Menlo, monospace" fill="#8fc5ff">agent/&lt;box&gt;</text>
+  </g>
+
+  <!-- Upstream -->
+  <rect x="728" y="106" width="208" height="120" rx="16" fill="#e6ebf3"/>
+  <text x="748" y="134" font-size="15" font-weight="700" fill="#1a2230" letter-spacing="1.2">UPSTREAM</text>
+  <rect x="744" y="148" width="176" height="62" rx="10" fill="#fff"/>
+  <text x="760" y="171" font-size="15" font-weight="600" fill="#1a2230">API hosts only</text>
+  <text x="760" y="189" font-size="12" fill="#5b667a">model providers on the</text>
+  <text x="760" y="203" font-size="12" fill="#5b667a">allowlist, nothing else</text>
+
+  <!-- Arrows -->
+  <path d="M280 172H372" stroke="#4f6f95" stroke-width="2.2" fill="none" marker-end="url(#a)"/>
+  <text x="326" y="160" font-size="11" font-weight="600" fill="#1a2230" text-anchor="middle" font-family="JetBrains Mono, Menlo, monospace">abx &lt;agent&gt;</text>
+  <path d="M280 236H372" stroke="#4f6f95" stroke-width="2.2" stroke-dasharray="5 4" fill="none" marker-end="url(#a)"/>
+  <text x="326" y="224" font-size="12" fill="#5b667a" text-anchor="middle">opaque handle</text>
+  <path d="M632 172H724" stroke="#4f6f95" stroke-width="2.2" fill="none" marker-end="url(#a)"/>
+  <text x="678" y="148" font-size="12" font-weight="600" fill="#1a2230" text-anchor="middle">allowlisted</text>
+  <text x="678" y="163" font-size="12" fill="#5b667a" text-anchor="middle">network</text>
+
+  <!-- Return path -->
+  <path d="M504 280V350H152V284" stroke="#2f7d5b" stroke-width="2.6" fill="none" stroke-linejoin="round" marker-end="url(#g)"/>
+  <g font-size="14" font-weight="600">
+    <rect x="480" y="330" width="170" height="40" rx="20" fill="#fff" stroke="#2f7d5b" stroke-width="1.6"/>
+    <text x="565" y="355" text-anchor="middle" fill="#1a2230"><tspan font-family="'JetBrains Mono', Menlo, monospace" fill="#2f7d5b">abx diff</tspan> · review</text>
+    <rect x="250" y="330" width="170" height="40" rx="20" fill="#fff" stroke="#2f7d5b" stroke-width="1.6"/>
+    <text x="335" y="355" text-anchor="middle" fill="#1a2230"><tspan font-family="'JetBrains Mono', Menlo, monospace" fill="#2f7d5b">abx land</tspan> · apply</text>
+  </g>
+  <text x="480" y="410" font-size="13" fill="#5b667a" text-anchor="middle">Nothing reaches your checkout until you review the branch and land it.</text>
+</svg>

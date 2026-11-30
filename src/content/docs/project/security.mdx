@@ -1,0 +1,37 @@
+---
+title: Security
+description: How to report a vulnerability in agent-box, what is in scope, and which versions receive fixes.
+sidebar:
+  order: 3
+---
+
+## Report a vulnerability
+
+Do not open a public GitHub issue for a security vulnerability. Report it privately through [GitHub Private Vulnerability Reporting](https://github.com/sandrinodm/agent-box/security/advisories/new). Include:
+
+- A clear description of the issue and the affected component: the CLI, credential handling, Git landing, network policy, image build or the native C layer.
+- Minimal reproduction steps or a proof of concept.
+- Your assessment of the impact.
+
+The maintainers aim to acknowledge reports within 72 hours and to coordinate a fix before public disclosure. The policy itself is [`SECURITY.md`](https://github.com/sandrinodm/agent-box/blob/main/SECURITY.md) in the repository.
+
+## In scope
+
+- Host filesystem escapes, symlink traversal or permission bypasses in `~/.abx`, workspace markers or `/abx/transcripts`.
+- Bypassing the Git landing checks: execution-sensitive paths, hooks, symlinks, submodules and LFS.
+- Credential leakage from host secret providers, masked bindings or renewal workers into logs, error output or unauthorized boxes.
+- Bypassing network allowlists or VM policy verification.
+- Command injection or privilege issues in host helper invocations or the native C code in `apps/cli/native/`.
+
+## Out of scope
+
+- Vulnerabilities inside third-party agent CLIs or inside upstream smolvm. Report those upstream. The maintainers welcome a heads-up if a pin update is needed.
+- Compromise of credentials that you explicitly granted to a guest with `--access local` or `--access global`. See [Access modes](/authentication/access-modes/).
+
+## Supported versions
+
+Security fixes are applied to the latest release and to the smolvm version it pins (currently 1.37.7). Older releases do not receive fixes, so [upgrade](/operate/upgrading/) to the latest release. See [Releases](/project/releases/) for how releases are made and verified.
+
+## Threat model
+
+`abx` runs coding agents in isolated smolvm microVMs with explicit network allowlists, keeps credentials on the host through `masked` bindings and host-managed logins, and applies agent work to your checkout only through a reviewed Git bundle. What that isolation covers, what it does not, and where the trust boundaries are is described in [Security model](/concepts/security-model/).

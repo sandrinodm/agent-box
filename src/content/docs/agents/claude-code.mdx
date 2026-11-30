@@ -1,0 +1,69 @@
+---
+title: Claude Code
+description: Run Claude Code in a box with a masked Anthropic API key or a login that stays in the guest.
+sidebar:
+  order: 1
+---
+
+Claude Code is Anthropic's coding agent CLI. abx installs `@anthropic-ai/claude-code` 2.1.332 from npm into the image and runs it in the box. Use this page to choose how Claude Code authenticates and to launch it.
+
+## Launch
+
+```sh
+abx claude <box>
+```
+
+abx runs `claude --dangerously-skip-permissions` in the guest. A new conversation passes `--session-id`, and an existing one passes `--resume`. Arguments after `--` go to Claude Code:
+
+```sh
+abx claude review -- auth status
+```
+
+## Authentication
+
+| Mode | Access | What it does |
+| --- | --- | --- |
+| `anthropic/api-key` | masked | A host-managed Anthropic API key. The guest gets a handle bound to `api.anthropic.com`, not the key. |
+| `anthropic/login` | global, local | You run `claude auth login` in the box, and Claude Code keeps and renews the login there. |
+| `anthropic/oauth-token` | none | Not available in a box. |
+
+Forwarding a Claude subscription in masked mode is not supported.
+
+### API key (masked)
+
+```sh
+abx auth set claude --provider anthropic --mode api-key --from 'op://Development/Anthropic/api-key'
+abx auth verify claude
+abx claude service-task
+```
+
+`--from` takes a secret provider URI. Without it, abx prompts for the key or reads the platform keyring. See [Secret providers](/authentication/secret-providers/).
+
+### Subscription login (global or local)
+
+Sign in inside the box. With `--access global`, a named profile carries the login between boxes. A shared profile holds only the Claude subscription entry (`claudeAiOauth` in `~/.claude/.credentials.json`); other saved credentials, workspace approvals, transcripts and plugins stay with the box.
+
+```sh
+abx auth set claude --provider anthropic --mode login --access global
+abx claude review --auth-profile personal -- auth login
+abx claude review
+abx stop review
+abx claude followup --auth-profile personal
+```
+
+For a login that stays on one box, use local access:
+
+```sh
+abx claude isolated --access local -- auth login
+```
+
+A guest login can be read by software in the box. See [Access modes](/authentication/access-modes/).
+
+## Verification
+
+`abx auth verify claude` checks the API key mode with one `claude --bare --print` turn on `claude-sonnet-5-5`, with tools, MCP, settings and session persistence off. It runs a real model request on your account and can incur charges. Guest logins need no verification. See [Verification](/authentication/verification/).
+
+## Notes
+
+- Claude Code's transcripts (`.claude/projects`) are kept on the host with the box. abx raises Claude's transcript retention in managed settings so the host copy is not deleted after 30 days.
+- With an API key or host login, the box may reach `api.anthropic.com`. With a guest login it may also reach `claude.ai`, `claude.com` and `platform.claude.com`. Add other hosts with `--allow`. See [Network policy](/network/policy/).

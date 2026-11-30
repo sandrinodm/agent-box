@@ -1,0 +1,82 @@
+---
+title: Glossary
+description: Definitions of the terms abx uses, with links to the pages that cover them.
+sidebar:
+  order: 8
+---
+
+Terms are in alphabetical order.
+
+**abx.** The command-line tool. It runs coding agents and shells in isolated development boxes. See [overview](/get-started/overview/).
+
+**abx home.** The host directory `$ABX_HOME` (default `~/.abx`) that holds the image, saved authentication references, login profiles, boxes, archives, locks and diagnostic logs. See [files](/reference/files/).
+
+**Access route.** How a box gets its agent credentials: `masked`, `global` or `local`. See [access modes](/authentication/access-modes/).
+
+**Agent.** A coding agent that `abx` can launch in a box: `claude` (Claude Code), `codex`, `opencode`, `pi`, `agy` (Antigravity) and `cursor`. See [agents](/agents/).
+
+**Archive.** The `archive/` directory of a workspace. `abx rm` moves a removed box's `box.json` and transcripts there instead of deleting them. See [removing boxes](/git-workflow/removing-boxes/).
+
+**Attach and detach.** Reconnecting a terminal to an interactive session and leaving it running. Detach with Ctrl-\\ and reattach by running the same command. See [sessions](/concepts/sessions/).
+
+**Base image.** Another name for the template that new boxes start from. See [images](/concepts/images/).
+
+**Box.** An isolated development environment: a smolvm microVM with its own disk, a network policy, granted agents and credential access, all fixed when it is created. A box keeps its disk until you remove it. See [boxes](/concepts/boxes/).
+
+**Box name.** The identifier of a box within its workspace. It matches `[a-z0-9][a-z0-9-]{0,39}`. Without a name, a Git box is named after the current branch unless it is `main` or `master`, and other boxes are named `task-` followed by 8 hex digits. See [CLI reference](/reference/cli/#run).
+
+**Creation options.** The options `--net`, `--allow`, `--agents`, `--access` and `--auth-profile`. They take effect only when a box is created and must match the recorded value afterwards, or the launch fails with `fixed-option`. See [error codes](/reference/error-codes/).
+
+**Execution-sensitive paths.** Paths in a reviewed change that can run code on your machine, such as Git hooks, CI workflows and executable files. `abx land` refuses them unless you pass `--allow-executable`. See [executable paths](/git-workflow/executable-paths/).
+
+**Fast-forward, merge, squash.** The three landing modes. Fast-forward is the default and moves your branch to the guest's tip, merge creates a merge commit for divergent history, and squash stages the final tree in your checkout for you to commit. Review and land must use the same mode. See [review and land](/git-workflow/review-and-land/).
+
+**Git box.** A box created from a Git checkout with at least one commit. Its `/work` starts as the current commit on a guest branch, and it supports `abx diff` and `abx land`. See [workspaces](/concepts/workspaces/).
+
+**Global access.** An access route where the vendor CLI signs in and renews inside a trusted VM, and a named profile shares the login between boxes. One box holds the profile until a clean stop. See [access modes](/authentication/access-modes/).
+
+**Guest.** The Linux microVM that a box runs, and everything inside it. The agent, its shell and its files are guest-side, and the guest is treated as untrusted by the host. See [security model](/concepts/security-model/).
+
+**Guest branch.** The branch a Git box works on, `agent/<box>`. Its commits reach your checkout only through `abx diff` and `abx land`. See [review and land](/git-workflow/review-and-land/).
+
+**Host.** The machine that runs `abx`: macOS on Apple silicon, or Linux on x86_64 or arm64 as an unprivileged user. See [install](/get-started/install/).
+
+**Host-managed login.** A ChatGPT sign-in for Codex, Pi or OpenCode that the host's native client performs and renews, stored under a named profile in `$ABX_HOME/profiles/host/`. See [host-managed login](/authentication/host-managed-login/).
+
+**Landing.** Applying a reviewed box's commits to the host checkout with `abx land`. It applies exactly what the last `abx diff` showed, and refuses if anything moved since. See [review and land](/git-workflow/review-and-land/).
+
+**Local access.** An access route where the vendor CLI signs in and renews inside the selected box, so the login survives restarts on that box's disk and a new box signs in on its own. See [access modes](/authentication/access-modes/).
+
+**Login profile.** A named login that can be reused across boxes: a host-managed profile for masked access, or a shared guest profile for global access. Select one with `--auth-profile` at creation or `--profile` in `abx auth`. See [access modes](/authentication/access-modes/).
+
+**Masked access.** An access route where the host owns the secret reference or native login and renews subscription access, and the guest only holds a per-box handle bound to one HTTPS endpoint. The real secret never enters the guest. See [access modes](/authentication/access-modes/) and [security model](/concepts/security-model/).
+
+**Network policy.** A box's `off` or `restricted` mode and its allowed exact hostnames, fixed at creation and shown by `abx net`. See [network policy](/network/policy/).
+
+**One-shot launch.** A `run` or `shell` that does not attach a terminal: a guest command after `--`, `--no-tty`, or no terminal. It exits with the guest command's status, or `125` when `abx` itself fails. See [exit codes](/reference/exit-codes/) and [headless automation](/automation/headless/).
+
+**Receipt.** The record, stored with a template, that `abx auth verify` passed for an agent on this host. A masked credential is released only when a valid receipt exists, and a new template or another host needs a new verification. See [verification](/authentication/verification/).
+
+**Review.** The recorded result of `abx diff`. `abx land` applies the reviewed changes and asks you to review again if the guest branch, your branch or the landing mode has moved. See [review and land](/git-workflow/review-and-land/).
+
+**Scratch box.** A box that belongs to a folder rather than a Git repository and starts with an empty `/work`. Host files are never copied in, and nothing is copied out automatically. Outside Git it is the default, and `--no-git` selects it inside a checkout. See [workspaces](/concepts/workspaces/).
+
+**Secret reference.** A URI such as `keyring://`, `op://`, `pass://`, `gopass://`, `sops://` or `systemd-creds://` saved with `abx auth set --from`. `abx` stores the reference, never the secret, and reads the value just before a VM starts. See [secret providers](/authentication/secret-providers/).
+
+**Session.** A named interactive terminal in a box, such as `claude` or `shell`. A session keeps running when you detach. See [sessions](/concepts/sessions/).
+
+**smolvm.** The microVM engine abx runs boxes on. This release accepts exactly smolvm 1.37.7. See [install](/get-started/install/).
+
+**Staging repository.** The host-owned Git repository `staging.git` in a box directory. The guest's commits are imported there as a bundle and checked as a tree before they are shown. See [files](/reference/files/).
+
+**Template.** The base image that new boxes start from, built by `abx image build` and recorded in `$ABX_HOME/images/`. Existing boxes keep the template they were created from. See [images](/concepts/images/).
+
+**Transcripts.** The agent conversation records of a box, kept in the box's `transcripts/` directory, which is shared with the guest at `/abx/transcripts`. It is untrusted guest output. See [files](/reference/files/) and [sessions](/concepts/sessions/).
+
+**TUI.** The interactive terminal dashboard opened by `abx tui` or bare `abx`. See [the TUI](/interfaces/tui/).
+
+**Wizard.** The menu-driven helper opened by `abx wizard`, which builds a command, shows it and optionally runs it. See [the wizard](/interfaces/wizard/).
+
+**Workspace.** The identity of a Git repository or scratch folder, kept in a marker file, that ties the folder to its boxes so moving or renaming it keeps them. Its kind is `git` or `scratch`. See [workspaces](/concepts/workspaces/).
+
+**Workspace marker.** The `workspace.json` file holding a workspace's random id: in the Git common directory (`abx/workspace.json`) for a Git workspace, or `.abx/workspace.json` in a scratch folder. It is untrusted input and can only select an id. See [files](/reference/files/).

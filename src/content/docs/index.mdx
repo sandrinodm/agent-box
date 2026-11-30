@@ -6,6 +6,70 @@ sidebar:
   label: Home
 ---
 
-`abx` runs coding agents and shells in isolated [smolvm](https://github.com/smol-machines/smolvm) microVMs. Each box gets its own disk, allowlisted network and guest Git branch, and its work returns to your checkout only after you review it with `abx diff` and apply it with `abx land`.
+`abx` runs coding agents and shells in isolated [smolvm](https://github.com/smol-machines/smolvm) microVMs on Apple silicon macOS and Linux (`x86_64`, `arm64`). Each box gets its own disk, allowlisted network and guest Git branch. Its work returns to your checkout only after you review it with `abx diff` and apply it with `abx land`.
 
-The documentation is being written. Until it is published here, see the [README on GitHub](https://github.com/sandrinodm/agent-box#readme).
+![agent-box](../../assets/agent-box-banner.webp)
+
+## Try it
+
+Install `abx`, then install [smolvm 1.37.7](https://github.com/smol-machines/smolvm/releases/tag/v1.37.7). The [install page](/get-started/install/) covers the requirements and options.
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/sandrinodm/agent-box/main/scripts/install.sh | sh
+```
+
+<div class="flex flex-wrap gap-3">
+  <LinkButton href="/get-started/quickstart/" variant="primary">Quickstart</LinkButton>
+  <LinkButton href="/get-started/overview/" variant="secondary">Overview</LinkButton>
+</div>
+
+## How it works
+
+You start an agent in a box from a Git checkout. The box runs in a smolvm microVM with its own disk, an allowlisted network and credentials that stay on the host. The agent commits to a guest branch. `abx diff` shows those commits, and `abx land` applies exactly what you reviewed to your checkout.
+
+![A Git checkout on the host starts a box with abx. The box is a smolvm microVM with a guest branch, an allowlisted network and masked credentials. abx diff shows the guest's commits, and abx land applies the reviewed commits back to the checkout.](../../assets/agent-box-architecture.webp)
+
+## Features
+
+<CardGrid>
+  <Card title="Isolated boxes" icon="ph:cube">
+    Each box is a microVM with a dedicated disk. Stop keeps the disk, and remove archives the record. [Learn more](/concepts/boxes/).
+  </Card>
+  <Card title="Six built-in agents" icon="ph:robot">
+    Claude Code, Codex, OpenCode, Pi, Antigravity and Cursor. [Learn more](/agents/).
+  </Card>
+  <Card title="Review before landing" icon="ph:git-merge">
+    Review the guest's commits with `abx diff`, then land exactly that review in fast-forward, merge or squash mode. [Learn more](/git-workflow/review-and-land/).
+  </Card>
+  <Card title="Credentials stay on the host" icon="ph:key">
+    In `masked` mode the guest gets an opaque handle scoped to one endpoint, not your key. [Learn more](/authentication/access-modes/).
+  </Card>
+  <Card title="Secret providers" icon="ph:vault">
+    Read keys from the keyring, 1Password, pass, gopass, sops or systemd-creds. [Learn more](/authentication/secret-providers/).
+  </Card>
+  <Card title="Network allowlist" icon="ph:shield-check">
+    A box reaches only the hosts its agents need, and a plain shell starts offline. [Learn more](/network/policy/).
+  </Card>
+  <Card title="Executable-path protection" icon="ph:warning-octagon">
+    Landing refuses changes to CI workflows, Git hooks and other paths that can run code on your host. [Learn more](/git-workflow/executable-paths/).
+  </Card>
+  <Card title="Terminal UI and wizard" icon="ph:terminal-window">
+    A dashboard for the current repo, and a menu-driven command builder. [Learn more](/interfaces/tui/).
+  </Card>
+  <Card title="Automation" icon="ph:gear">
+    Headless runs with `--json` and `--no-tty` for scripts and other coding agents. [Learn more](/automation/headless/).
+  </Card>
+</CardGrid>
+
+## Where to go next
+
+<CardGrid>
+  <LinkCard title="Get started" description="Install abx and run your first box." href="/get-started/quickstart/" />
+  <LinkCard title="Concepts" description="Boxes, workspaces, images, sessions and the security model." href="/concepts/boxes/" />
+  <LinkCard title="Agents" description="Setup and sign-in for each built-in agent." href="/agents/" />
+  <LinkCard title="Authentication" description="Access modes, secret providers and verification." href="/authentication/access-modes/" />
+  <LinkCard title="Git workflow" description="Review, land and remove boxes." href="/git-workflow/review-and-land/" />
+  <LinkCard title="Operate" description="Troubleshooting, Linux hosts and upgrading." href="/operate/troubleshooting/" />
+  <LinkCard title="Reference" description="CLI, JSON output, error codes and environment variables." href="/reference/cli/" />
+  <LinkCard title="Project" description="Architecture, contributing, security and releases." href="/project/architecture/" />
+</CardGrid>

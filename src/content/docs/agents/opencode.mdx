@@ -1,0 +1,60 @@
+---
+title: OpenCode
+description: Run OpenCode in a box with an Anthropic or OpenAI API key, or a ChatGPT login managed on the host.
+sidebar:
+  order: 3
+---
+
+OpenCode is an open-source coding agent CLI. abx installs the pinned 2.4.3 Linux tarball from `opencode.ai`, checked against a SHA-256 digest, and runs it in the box. Use this page to pick between API keys and a host-managed ChatGPT login.
+
+## Launch
+
+```sh
+abx opencode <box>
+```
+
+abx runs `opencode --auto` in the guest. Arguments after `--` go to OpenCode.
+
+## Authentication
+
+| Mode | Access | What it does |
+| --- | --- | --- |
+| `anthropic/api-key` | masked | A host-managed Anthropic API key. |
+| `openai/api-key` | masked | A host-managed OpenAI API key. |
+| `openai/chatgpt` | masked | OpenCode manages the ChatGPT connected-app login and renewal on the host. |
+| `openai/login` | none | Not available in a box. Use `chatgpt` for the connected-app sign-in. |
+
+OpenCode has no global or local guest login modes.
+
+### API keys (masked)
+
+```sh
+abx auth set opencode --provider anthropic --mode api-key --from 'op://Development/Anthropic/api-key'
+abx auth set opencode --provider openai --mode api-key --from 'op://Development/OpenAI/api-key'
+abx auth verify opencode
+abx opencode first-task
+```
+
+See [Secret providers](/authentication/secret-providers/).
+
+### ChatGPT login on the host (masked)
+
+Install the OpenCode CLI on the host at exactly version 2.4.3, the version abx pins. The host login also needs `/usr/bin/sqlite3`. Sign in under a profile name:
+
+```sh
+abx auth login opencode --provider openai --mode chatgpt --profile work
+abx auth verify opencode
+abx opencode first-task
+```
+
+On Linux, OpenCode must be a native ELF64 binary; npm wrappers and shell shims are refused. The install layout and trust rules are in [Host-managed login](/authentication/host-managed-login/). ChatGPT grants obtained through OpenCode belong to OpenCode and are not shared with Codex or Pi. OpenCode renews close to its native expiry, so a verification can wait for that window.
+
+## Verification
+
+Every mode has a probe that runs one turn and checks the JSON event stream for the expected reply. `abx auth verify opencode` runs a real model request and can incur charges. See [Verification](/authentication/verification/).
+
+## Notes
+
+- Each mode gets its own `XDG_DATA_HOME` in the guest home and its own `OPENCODE_CONFIG_CONTENT`, so a box with several providers keeps them apart.
+- The adapter turns off OpenCode's project config and its model-list fetch.
+- The default allowed host is `api.anthropic.com`. The credential endpoint of the selected mode is added to it. See [Network policy](/network/policy/).
