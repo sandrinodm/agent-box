@@ -88,6 +88,6 @@ export default defineConfig({
     setupFiles: ['./packages/host-platform/src/linux-mount.fixture.ts'],
     testTimeout: 30_000,
     environment: 'node',
-    include: ['apps/**/*.test.ts', 'packages/**/*.test.ts'],
+    include: ['apps/**/*.test.ts', 'packages/**/*.test.ts', 'scripts/**/*.test.ts'],
   },
 });
