@@ -71,6 +71,30 @@ Run `abx help auth <agent>` to see the routes for an agent, or `abx auth status`
 
 `abx` requires exactly `smolvm 1.37.0` and looks it up at fixed paths, never `PATH`: `~/.local/bin/smolvm` and `/usr/local/bin/smolvm`, plus `/opt/homebrew/bin/smolvm` on macOS or `/opt/smolvm/smolvm` on Linux. Set `ABX_SMOLVM` to override. On Linux, never run operational commands as `root` (only `status`, `help`, and `--version` run as `root`). Run `abx status` after installing to see distro-specific commands for anything missing.
 
+### Install script
+
+No release is published yet; until then, [build from source](#build-from-source). Once one is, install the latest release with:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/sandrinodm/agent-box/main/scripts/install.sh | sh
+```
+
+The script picks the archive for your platform from [GitHub Releases](https://github.com/sandrinodm/agent-box/releases), checks it against the release's `SHA256SUMS`, confirms that `abx --version` reports the expected release, and installs `abx` to `~/.local/bin`. It changes nothing else on your system. To read it before running it:
+
+```sh
+curl -fsSLO https://raw.githubusercontent.com/sandrinodm/agent-box/main/scripts/install.sh
+less install.sh
+sh install.sh
+```
+
+| Variable                   | Effect                                                                                                                                                   |
+| -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ABX_VERSION`              | Install this release (for example `0.1.0`) instead of the latest stable one.                                                                             |
+| `ABX_INSTALL_DIR`          | Install `abx` here instead of `~/.local/bin`.                                                                                                            |
+| `ABX_VERIFY_ATTESTATION=1` | Also verify the archive's build provenance with [`gh attestation verify`](https://cli.github.com/manual/gh_attestation_verify). Requires the GitHub CLI. |
+
+Pass them to `sh`, for example `curl -fsSL …/install.sh | ABX_VERSION=0.1.0 sh`. The script installs only `abx`; install `smolvm` separately (see the requirements above).
+
 ### Build from source
 
 Requires Node.js 24+, `pnpm` 12, and Xcode Command Line Tools on macOS (or `clang`, `build-essential`, and GNU `make` on Linux). From the repository root:
@@ -82,7 +106,7 @@ export PATH="$PWD/build:$PATH"
 abx --version
 ```
 
-`make` writes the native binary to `build/abx`, and `make install` installs it to `/usr/local/bin/abx` (override with `PREFIX=...`). Once releases are published, prebuilt `darwin-arm64`, `linux-x86_64-gnu`, and `linux-arm64-gnu` archives with `SHA256SUMS` and build provenance attestations will be available on [GitHub Releases](https://github.com/sandrinodm/agent-box/releases).
+`make` writes the native binary to `build/abx`, and `make install` installs it to `/usr/local/bin/abx` (override with `PREFIX=...`). Once releases are published, prebuilt `darwin-arm64`, `linux-x86_64-gnu`, and `linux-arm64-gnu` archives with `SHA256SUMS` and build provenance attestations will be available on [GitHub Releases](https://github.com/sandrinodm/agent-box/releases) for the [install script](#install-script) or a manual download.
 
 ## Commands
 
