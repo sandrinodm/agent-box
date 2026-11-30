@@ -20,20 +20,3 @@ Start with the [root README](../README.md) for what `abx` is and a first box.
 | [architecture.md](architecture.md)                                        | Package graph, CLI layout, box lifecycle, state and locks, image build, auth verification.                               |
 | [../CONTRIBUTING.md](../CONTRIBUTING.md)                                  | Development setup, test tiers, adding a command or an agent.                                                             |
 | [../apps/cli/README.md](../apps/cli/README.md) and `packages/*/README.md` | One README per workspace member.                                                                                         |
-
-## Design
-
-These are plans written before or during the build. They are not the current behavior. Each starts with a table of what shipped.
-
-| Document                                       | Contents                                                                                                |
-| ---------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| [design/app-design.md](design/app-design.md)   | A desktop companion app. Deferred.                                                                      |
-| [design/task-design.md](design/task-design.md) | Proposed durable agent tasks, including submission, disconnected execution, cancellation, and recovery. |
-
-## Archive
-
-Historical notes that are not maintained and use syntax that no longer exists.
-
-| Document                                                   | Contents              |
-| ---------------------------------------------------------- | --------------------- |
-| [archive/docker-in-docker.md](archive/docker-in-docker.md) | A Docker-in-box plan. |
