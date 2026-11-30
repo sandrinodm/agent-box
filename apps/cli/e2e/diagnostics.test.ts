@@ -2,6 +2,8 @@ import { parseJsonLines } from '@agent-box/agent-api';
 import { SUPPORTED_VERSION } from '@agent-box/smolvm';
 import { spawnSync } from 'node:child_process';
 import {
+  accessSync,
+  constants,
   existsSync,
   linkSync,
   mkdirSync,
@@ -30,6 +32,11 @@ const BINARY = join(import.meta.dirname, '../../../build/abx');
  * Unix permission bits excluding file type and special flags.
  */
 const MODE_BITS = 0o777;
+
+/**
+ * `abx ls` requires KVM on Linux. No-VM runners lack access, and the KVM job covers this path.
+ */
+const LINUX_WITHOUT_KVM = TARGET.os === 'linux' && !canAccessKvm();
 
 let root: string;
 let home: string;
@@ -128,53 +135,56 @@ describe('compiled diagnostic logging', () => {
     expect(content).not.toContain(root);
   });
 
-  it('writes the in-flight backend call before the child runs and records its outcome', () => {
-    initialize();
-    if (TARGET.os === 'linux') {
-      exerciseLinuxBackendLogging();
-      return;
-    }
+  it.skipIf(LINUX_WITHOUT_KVM)(
+    'writes the in-flight backend call before the child runs and records its outcome',
+    () => {
+      initialize();
+      if (TARGET.os === 'linux') {
+        exerciseLinuxBackendLogging();
+        return;
+      }
 
-    const backend = join(root, 'smolvm');
-    writeFileSync(
-      backend,
-      [
-        '#!/bin/sh',
-        `if [ "$1" = --version ]; then echo "${SUPPORTED_VERSION}"; exit 0; fi`,
-        'cat "${0%/*}"/state/logs/*.jsonl > "$0.snapshot"',
-        'if [ -f "$0.fail" ]; then echo backend-output-canary >&2; exit 23; fi',
-        'echo "[]"',
-      ].join('\n'),
-      { mode: 0o700 },
-    );
+      const backend = join(root, 'smolvm');
+      writeFileSync(
+        backend,
+        [
+          '#!/bin/sh',
+          `if [ "$1" = --version ]; then echo "${SUPPORTED_VERSION}"; exit 0; fi`,
+          'cat "${0%/*}"/state/logs/*.jsonl > "$0.snapshot"',
+          'if [ -f "$0.fail" ]; then echo backend-output-canary >&2; exit 23; fi',
+          'echo "[]"',
+        ].join('\n'),
+        { mode: 0o700 },
+      );
 
-    expect(run('ls', '--all', '--json').status).toBe(0);
-    const snapshot = parseJsonLines(readFileSync(backend + '.snapshot', 'utf8'));
-    expect(snapshot?.at(-1)).toMatchObject({ event: 'backend-start', operation: 'list' });
-    expect(parseJsonLines(readLogs())).toContainEqual(
-      expect.objectContaining({
-        event: 'backend-finish',
-        operation: 'list',
-        durationMs: expect.any(Number),
-        outcome: { machineCount: 0 },
-      }),
-    );
+      expect(run('ls', '--all', '--json').status).toBe(0);
+      const snapshot = parseJsonLines(readFileSync(backend + '.snapshot', 'utf8'));
+      expect(snapshot?.at(-1)).toMatchObject({ event: 'backend-start', operation: 'list' });
+      expect(parseJsonLines(readLogs())).toContainEqual(
+        expect.objectContaining({
+          event: 'backend-finish',
+          operation: 'list',
+          durationMs: expect.any(Number),
+          outcome: { machineCount: 0 },
+        }),
+      );
 
-    writeFileSync(backend + '.fail', '');
-    const failed = run('ls', '--all', '--json');
-    expect(failed.status).toBe(1);
-    expect(failed.stderr).toContain('backend-output-canary');
-    const content = readLogs();
-    expect(parseJsonLines(content)).toContainEqual(
-      expect.objectContaining({
-        event: 'backend-failed',
-        operation: 'list',
-        exitCode: 23,
-        durationMs: expect.any(Number),
-      }),
-    );
-    expect(content).not.toContain('canary');
-  });
+      writeFileSync(backend + '.fail', '');
+      const failed = run('ls', '--all', '--json');
+      expect(failed.status).toBe(1);
+      expect(failed.stderr).toContain('backend-output-canary');
+      const content = readLogs();
+      expect(parseJsonLines(content)).toContainEqual(
+        expect.objectContaining({
+          event: 'backend-failed',
+          operation: 'list',
+          exitCode: 23,
+          durationMs: expect.any(Number),
+        }),
+      );
+      expect(content).not.toContain('canary');
+    },
+  );
 
   it('records setup problems even when the status command succeeds', () => {
     initialize();
@@ -235,6 +245,18 @@ describe('compiled diagnostic logging', () => {
     expect(readdirSync(logs).toSorted()).toEqual([expect.stringMatching(/\.jsonl$/u), 'notes.txt']);
   });
 });
+
+/**
+ * Whether this process can open /dev/kvm for reading and writing.
+ */
+function canAccessKvm(): boolean {
+  try {
+    accessSync('/dev/kvm', constants.R_OK | constants.W_OK);
+    return true;
+  } catch {
+    return false;
+  }
+}
 
 /**
  * Exercises actual list calls with a new and a damaged Linux engine database.
