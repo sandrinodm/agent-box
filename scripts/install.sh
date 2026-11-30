@@ -174,7 +174,9 @@ main() {
   tar -xzf "$work/$archive" -C "$work/unpacked" abx ||
     fail "could not extract abx from $archive"
   binary="$work/unpacked/abx"
-  [ -f "$binary" ] && [ ! -L "$binary" ] || fail "$archive does not contain a regular abx binary"
+  if [ ! -f "$binary" ] || [ -L "$binary" ]; then
+    fail "$archive does not contain a regular abx binary"
+  fi
   chmod 0755 "$binary"
 
   reported=$("$binary" --version 2>/dev/null) ||
