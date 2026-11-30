@@ -153,6 +153,13 @@ jobs:
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: pnpm run lint
 
+      - name: Check the installer script with sh -n and ShellCheck
+        if: ${{ !cancelled() }}
+        run: |
+          sh -n scripts/install.sh
+          shellcheck --version
+          shellcheck -s sh scripts/install.sh
+
       - name: Type check
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: pnpm run check
