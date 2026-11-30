@@ -3,12 +3,13 @@
 [![CI](https://github.com/sandrinodm/agent-box/actions/workflows/ci.yml/badge.svg)](https://github.com/sandrinodm/agent-box/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/sandrinodm/agent-box)](https://github.com/sandrinodm/agent-box/releases/latest)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![Docs](https://img.shields.io/badge/docs-sandrinodm.github.io%2Fagent--box-blue)](https://sandrinodm.github.io/agent-box/)
 
 `abx` runs coding agents and shells in isolated [smolvm](https://github.com/smol-machines/smolvm) microVMs on Apple Silicon macOS and Linux (`x86_64`, `arm64`). Each box gets its own disk, allowlisted network, and guest Git branch; work returns to your checkout only after you review it with `abx diff` and apply it with `abx land`.
 
 > `0.1.0` is the first release. Expect breaking changes before `1.0`; see the [changelog](CHANGELOG.md).
 
-[Documentation](docs/README.md) · [CLI reference](docs/reference.md) · [Authentication](docs/authentication.md) · [Security](SECURITY.md)
+[Documentation](https://sandrinodm.github.io/agent-box/) · [Quickstart](https://sandrinodm.github.io/agent-box/get-started/quickstart/) · [CLI reference](https://sandrinodm.github.io/agent-box/reference/cli/) · [Authentication](https://sandrinodm.github.io/agent-box/authentication/access-modes/) · [Security](SECURITY.md)
 
 ## Quick start
 
@@ -48,7 +49,7 @@ Use `abx tui` (or plain `abx` in a terminal) for an interactive dashboard, `abx 
 ## How boxes stay isolated
 
 - Each box runs in its own smolvm microVM with a dedicated disk. `abx stop <box>` keeps the disk; `abx rm <box>` deletes the VM and archives its transcripts.
-- `abx land` applies exactly what the last `abx diff` showed and refuses changes to paths that can run code on your host, such as CI workflows or Git hook configs, until you pass `--allow-executable`. `abx rm` refuses to delete unlanded commits without `--force`. See [docs/git-workflow.md](docs/git-workflow.md).
+- `abx land` applies exactly what the last `abx diff` showed and refuses changes to paths that can run code on your host, such as CI workflows or Git hook configs, until you pass `--allow-executable`. `abx rm` refuses to delete unlanded commits without `--force`. See [Review and land](https://sandrinodm.github.io/agent-box/git-workflow/review-and-land/).
 - Boxes allow only the upstream hosts required by their agents and login mode. A plain `abx shell` box starts offline. Network rules are fixed at creation and inspected with `abx net <box>`.
 - In `masked` access mode, API keys and host-managed OAuth tokens stay on your machine and the guest receives an opaque handle scoped to one endpoint. `global` and `local` modes let the agent sign in inside the guest.
 - Host state lives under `~/.abx` (or `ABX_HOME`). Each box shares only its `transcripts` directory at `/abx/transcripts`, outside every credential and config path.
@@ -64,7 +65,7 @@ Use `abx tui` (or plain `abx` in a terminal) for an interactive dashboard, `abx 
 | Antigravity | `abx agy <box>`      | Gemini API key (`masked`), Google account login (guest)                            |
 | Cursor      | `abx cursor <box>`   | Cursor login (guest)                                                               |
 
-Run `abx help auth <agent>` to see the routes for an agent, or `abx auth status` to check saved configuration and verification state. See [docs/authentication.md](docs/authentication.md) for secret references (`keyring://` for the macOS Keychain or Linux Secret Service, `op://`, `pass://`, `gopass://`, `sops://`, `systemd-creds://`) and host-managed login setup.
+Run `abx help auth <agent>` to see the routes for an agent, or `abx auth status` to check saved configuration and verification state. See [Authentication](https://sandrinodm.github.io/agent-box/authentication/secret-providers/) for secret references (`keyring://` for the macOS Keychain or Linux Secret Service, `op://`, `pass://`, `gopass://`, `sops://`, `systemd-creds://`) and host-managed login setup.
 
 ## Install
 
@@ -136,11 +137,11 @@ abx --version
 | `abx workspace`     | Show, link, or reset the workspace that owns this folder's boxes    |
 | `abx image build`   | Build or rebuild the base VM template                               |
 
-Run `abx help <command>` for flags, or `abx help --json` for the machine-readable command schema. For headless runs and automation from another coding agent (`--no-create`, `--no-tty`, `--json`, exit code `125`), see [docs/agents.md](docs/agents.md).
+Run `abx help <command>` for flags, or `abx help --json` for the machine-readable command schema. For headless runs and automation from another coding agent (`--no-create`, `--no-tty`, `--json`, exit code `125`), see [Automation](https://sandrinodm.github.io/agent-box/automation/coding-agents/).
 
 ## Documentation
 
-The [documentation index](docs/README.md) lists every guide: authentication, Git workflow, network policy, automation, troubleshooting, the full reference and architecture.
+The [documentation site](https://sandrinodm.github.io/agent-box/) covers installation, authentication, Git workflow, network policy, automation, the full CLI reference, and architecture. Start with the [Quickstart](https://sandrinodm.github.io/agent-box/get-started/quickstart/); if something goes wrong, see [Troubleshooting](https://sandrinodm.github.io/agent-box/operate/troubleshooting/).
 
 ## Contributing
 

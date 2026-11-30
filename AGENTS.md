@@ -1,5 +1,9 @@
 # Agent Guidelines
 
+## User Documentation
+
+User documentation lives on the orphan `docs-site` branch (worktree `../agent-box-docs`) and is published to https://sandrinodm.github.io/agent-box/. The `main` branch has no `docs/` guides. User-facing behavior changes (commands, flags, errors, defaults, requirements) must be reflected there in a separate commit to `docs-site`.
+
 ## Script Management Policy
 
 **Do not write inline shell, Node.js, or awk scripts as TypeScript string arrays or template literals.**
