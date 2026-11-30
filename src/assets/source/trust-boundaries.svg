@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 340" width="960" height="340" font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1L9 5L1 9Z" fill="#2f7d5b"/></marker>
+  </defs>
+  <rect width="960" height="340" fill="#f4f6fa"/>
+
+  <!-- Untrusted -->
+  <rect x="120" y="36" width="256" height="244" rx="16" fill="#1a2230"/>
+  <text x="140" y="64" font-size="15" font-weight="700" fill="#fff" letter-spacing="1.2">UNTRUSTED</text>
+  <text x="356" y="64" font-size="12" fill="#a9b4c6" text-anchor="end">guest-controlled</text>
+  <g font-size="15" fill="#fff">
+    <rect x="136" y="82" width="224" height="52" rx="10" fill="#fff" fill-opacity=".1"/>
+    <text x="152" y="105" font-weight="600">Everything in the guest</text><text x="152" y="123" font-size="12" fill="#a9b4c6">agent, tools, repo content</text>
+    <rect x="136" y="146" width="224" height="52" rx="10" fill="#fff" fill-opacity=".1"/>
+    <text x="152" y="169" font-weight="600" font-family="'JetBrains Mono', Menlo, monospace" font-size="14">transcripts/</text><text x="152" y="187" font-size="12" fill="#a9b4c6">guest can change or fill them</text>
+    <rect x="136" y="210" width="224" height="52" rx="10" fill="#fff" fill-opacity=".1"/>
+    <text x="152" y="233" font-weight="600">Guest Git commits</text><text x="152" y="251" font-size="12" fill="#a9b4c6">bundle, checked as a tree</text>
+  </g>
+
+  <!-- Trusted -->
+  <rect x="584" y="36" width="256" height="244" rx="16" fill="#e6ebf3"/>
+  <text x="604" y="64" font-size="15" font-weight="700" fill="#1a2230" letter-spacing="1.2">TRUSTED</text>
+  <text x="820" y="64" font-size="12" fill="#5b667a" text-anchor="end">host side</text>
+  <g font-size="15" fill="#1a2230">
+    <rect x="600" y="82" width="224" height="52" rx="10" fill="#fff"/>
+    <text x="616" y="105" font-weight="600" font-family="'JetBrains Mono', Menlo, monospace" font-size="13">$ABX_HOME, config.toml</text><text x="616" y="123" font-size="12" fill="#5b667a">yours, modes 0700 and 0600</text>
+    <rect x="600" y="146" width="224" height="52" rx="10" fill="#fff"/>
+    <text x="616" y="169" font-weight="600">smolvm 1.37.7</text><text x="616" y="187" font-size="12" fill="#5b667a">plus host tools, agent CLIs</text>
+    <rect x="600" y="210" width="224" height="52" rx="10" fill="#fff"/>
+    <text x="616" y="233" font-weight="600" font-family="'JetBrains Mono', Menlo, monospace" font-size="14" fill="#2f7d5b">abx diff</text><text x="616" y="251" font-size="12" fill="#5b667a">shows the checked commits</text>
+  </g>
+
+  <!-- Checked crossing -->
+  <path d="M376 236H580" stroke="#2f7d5b" stroke-width="2.6" fill="none" marker-end="url(#g)"/>
+  <text x="478" y="224" font-size="13" font-weight="600" fill="#2f7d5b" text-anchor="middle">checked</text>
+
+  <text x="480" y="314" font-size="13" fill="#5b667a" text-anchor="middle">Guest commits arrive as a bundle and are checked as a tree before abx diff shows them.</text>
+</svg>

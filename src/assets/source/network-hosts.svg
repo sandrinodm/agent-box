@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 300" width="960" height="300" font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1L9 5L1 9Z" fill="#4f6f95"/></marker>
+  </defs>
+  <rect width="960" height="300" fill="#f4f6fa"/>
+
+  <!-- Inputs -->
+  <rect x="24" y="24" width="256" height="186" rx="16" fill="#e6ebf3"/>
+  <text x="44" y="52" font-size="15" font-weight="700" fill="#1a2230" letter-spacing="1.2">INPUTS</text>
+  <text x="260" y="52" font-size="12" fill="#5b667a" text-anchor="end">at box creation</text>
+  <g font-size="15" fill="#1a2230">
+    <rect x="40" y="66" width="224" height="64" rx="10" fill="#fff"/>
+    <text x="56" y="89" font-weight="600">Agent endpoints</text>
+    <text x="56" y="107" font-size="12" fill="#5b667a">hosts of the login in use</text>
+    <text x="56" y="121" font-size="12" fill="#5b667a">no login: default hosts</text>
+    <rect x="40" y="142" width="224" height="52" rx="10" fill="#fff"/>
+    <text x="56" y="165" font-weight="600" font-family="'JetBrains Mono', Menlo, monospace">--allow HOST</text>
+    <text x="56" y="183" font-size="12" fill="#5b667a">extra hosts you pass</text>
+  </g>
+
+  <!-- Allowed hosts -->
+  <rect x="344" y="24" width="232" height="186" rx="16" fill="#1a2230"/>
+  <text x="364" y="52" font-size="15" font-weight="700" fill="#fff" letter-spacing="1.2">ALLOWED HOSTS</text>
+  <g font-size="15" fill="#fff">
+    <rect x="360" y="66" width="200" height="64" rx="10" fill="#fff" fill-opacity=".1"/>
+    <text x="376" y="89" font-weight="600">Host list</text>
+    <text x="376" y="107" font-size="12" fill="#a9b4c6">agent endpoints + --allow</text>
+    <rect x="360" y="142" width="200" height="52" rx="10" fill="#fff" fill-opacity=".1"/>
+    <text x="376" y="165" font-size="13" font-family="'JetBrains Mono', Menlo, monospace" fill="#8fc5ff">api.anthropic.com</text>
+    <text x="376" y="183" font-size="12" fill="#a9b4c6">example entry</text>
+  </g>
+
+  <!-- Mode -->
+  <rect x="648" y="24" width="288" height="186" rx="16" fill="#e6ebf3"/>
+  <text x="668" y="52" font-size="15" font-weight="700" fill="#1a2230" letter-spacing="1.2">NETWORK MODE</text>
+  <text x="916" y="52" font-size="12" fill="#5b667a" text-anchor="end">--net overrides</text>
+  <g font-size="15" fill="#1a2230">
+    <rect x="664" y="66" width="256" height="64" rx="10" fill="#fff"/>
+    <text x="680" y="89" font-weight="600" fill="#2f7d5b" font-family="'JetBrains Mono', Menlo, monospace">restricted</text>
+    <text x="680" y="107" font-size="12" fill="#5b667a">host list is not empty</text>
+    <rect x="664" y="142" width="256" height="52" rx="10" fill="#fff"/>
+    <text x="680" y="165" font-weight="600" font-family="'JetBrains Mono', Menlo, monospace">off</text>
+    <text x="680" y="183" font-size="12" fill="#5b667a">host list is empty</text>
+  </g>
+
+  <!-- Arrows -->
+  <path d="M280 117H340" stroke="#4f6f95" stroke-width="2.2" fill="none" marker-end="url(#a)"/>
+  <path d="M576 117H644" stroke="#4f6f95" stroke-width="2.2" fill="none" marker-end="url(#a)"/>
+
+  <text x="480" y="256" font-size="13" fill="#5b667a" text-anchor="middle">A login's hosts replace the agent's default hosts; they are not added to them.</text>
+</svg>

@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 320" width="960" height="320" font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1L9 5L1 9Z" fill="#4f6f95"/></marker>
+  </defs>
+  <rect width="960" height="320" fill="#f4f6fa"/>
+
+  <!-- Fast-forward -->
+  <g transform="translate(24 24)">
+    <rect width="288" height="272" rx="16" fill="#e6ebf3"/>
+    <text x="20" y="32" font-size="15" font-weight="700" fill="#1a2230" letter-spacing="1.2">FAST-FORWARD</text>
+    <text x="20" y="52" font-size="12" fill="#5b667a" font-family="'JetBrains Mono', Menlo, monospace">abx land</text>
+    <path d="M48 138H216" stroke="#2f7d5b" stroke-width="3" fill="none"/>
+    <path d="M52 118Q132 82 208 116" stroke="#4f6f95" stroke-width="2.2" stroke-dasharray="5 4" fill="none" marker-end="url(#a)"/>
+    <text x="132" y="92" font-size="12" font-weight="600" fill="#4f6f95" text-anchor="middle">your branch</text>
+    <circle cx="48" cy="138" r="8" fill="#4f6f95"/>
+    <circle cx="132" cy="138" r="8" fill="#2f7d5b"/>
+    <circle cx="216" cy="138" r="8" fill="#2f7d5b"/>
+    <text x="174" y="172" font-size="11" fill="#2f7d5b" text-anchor="middle" font-family="'JetBrains Mono', Menlo, monospace">agent/&lt;box&gt;</text>
+    <text x="144" y="248" font-size="13" fill="#5b667a" text-anchor="middle">Your branch moves to the tip</text>
+  </g>
+
+  <!-- Merge -->
+  <g transform="translate(336 24)">
+    <rect width="288" height="272" rx="16" fill="#e6ebf3"/>
+    <text x="20" y="32" font-size="15" font-weight="700" fill="#1a2230" letter-spacing="1.2">MERGE</text>
+    <text x="20" y="52" font-size="12" fill="#5b667a" font-family="'JetBrains Mono', Menlo, monospace">abx land --merge</text>
+    <path d="M44 106H236" stroke="#4f6f95" stroke-width="3" fill="none"/>
+    <path d="M44 106L100 176H172L236 106" stroke="#2f7d5b" stroke-width="3" fill="none" stroke-linejoin="round"/>
+    <circle cx="44" cy="106" r="8" fill="#4f6f95"/>
+    <circle cx="130" cy="106" r="8" fill="#4f6f95"/>
+    <circle cx="100" cy="176" r="8" fill="#2f7d5b"/>
+    <circle cx="172" cy="176" r="8" fill="#2f7d5b"/>
+    <circle cx="236" cy="106" r="11" fill="#4f6f95" stroke="#fff" stroke-width="3"/>
+    <text x="130" y="84" font-size="12" font-weight="600" fill="#4f6f95" text-anchor="middle">your branch</text>
+    <text x="136" y="204" font-size="11" fill="#2f7d5b" text-anchor="middle" font-family="'JetBrains Mono', Menlo, monospace">agent/&lt;box&gt;</text>
+    <text x="144" y="248" font-size="13" fill="#5b667a" text-anchor="middle">A merge commit joins history</text>
+  </g>
+
+  <!-- Squash -->
+  <g transform="translate(648 24)">
+    <rect width="288" height="272" rx="16" fill="#e6ebf3"/>
+    <text x="20" y="32" font-size="15" font-weight="700" fill="#1a2230" letter-spacing="1.2">SQUASH</text>
+    <text x="20" y="52" font-size="12" fill="#5b667a" font-family="'JetBrains Mono', Menlo, monospace">abx land --squash</text>
+    <path d="M44 106H130" stroke="#4f6f95" stroke-width="3" fill="none"/>
+    <path d="M130 106H222" stroke="#4f6f95" stroke-width="2.2" stroke-dasharray="5 4" fill="none"/>
+    <path d="M44 106L100 176H172" stroke="#2f7d5b" stroke-width="3" fill="none" stroke-linejoin="round"/>
+    <path d="M172 176L230 114" stroke="#2f7d5b" stroke-width="2.2" stroke-dasharray="5 4" fill="none"/>
+    <circle cx="44" cy="106" r="8" fill="#4f6f95"/>
+    <circle cx="130" cy="106" r="8" fill="#4f6f95"/>
+    <circle cx="100" cy="176" r="8" fill="#2f7d5b"/>
+    <circle cx="172" cy="176" r="8" fill="#2f7d5b"/>
+    <circle cx="236" cy="106" r="11" fill="#fff" stroke="#4f6f95" stroke-width="2.2" stroke-dasharray="4 3"/>
+    <text x="236" y="84" font-size="12" font-weight="600" fill="#1a2230" text-anchor="middle">staged</text>
+    <text x="44" y="84" font-size="12" font-weight="600" fill="#4f6f95" text-anchor="start">your branch</text>
+    <text x="136" y="204" font-size="11" fill="#2f7d5b" text-anchor="middle" font-family="'JetBrains Mono', Menlo, monospace">agent/&lt;box&gt;</text>
+    <text x="144" y="248" font-size="13" fill="#5b667a" text-anchor="middle">You commit the staged tree</text>
+  </g>
+</svg>

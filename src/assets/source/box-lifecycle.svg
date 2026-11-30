@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 64 960 236" width="960" height="236" font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1L9 5L1 9Z" fill="#4f6f95"/></marker>
+  </defs>
+  <rect width="960" height="300" fill="#f4f6fa"/>
+
+  <!-- States -->
+  <rect x="210" y="80" width="190" height="90" rx="16" fill="#1a2230"/>
+  <text x="230" y="116" font-size="15" font-weight="700" fill="#fff" letter-spacing="1.2">RUNNING</text>
+  <text x="230" y="142" font-size="12" fill="#a9b4c6">machine started</text>
+
+  <rect x="520" y="80" width="190" height="90" rx="16" fill="#e6ebf3"/>
+  <text x="540" y="116" font-size="15" font-weight="700" fill="#1a2230" letter-spacing="1.2">STOPPED</text>
+  <text x="540" y="142" font-size="12" fill="#5b667a">machine stopped</text>
+
+  <rect x="790" y="80" width="146" height="90" rx="16" fill="#e6ebf3"/>
+  <text x="810" y="116" font-size="15" font-weight="700" fill="#1a2230" letter-spacing="1.2">ARCHIVED</text>
+  <text x="810" y="142" font-size="12" fill="#5b667a">machine deleted</text>
+
+  <!-- Arrows -->
+  <path d="M24 125H206" stroke="#4f6f95" stroke-width="2.2" fill="none" marker-end="url(#a)"/>
+  <text x="115" y="113" font-size="12" font-weight="600" fill="#1a2230" text-anchor="middle" font-family="JetBrains Mono, Menlo, monospace">abx &lt;agent&gt;</text>
+  <text x="115" y="144" font-size="12" fill="#5b667a" text-anchor="middle">creates the box</text>
+
+  <path d="M400 112H516" stroke="#4f6f95" stroke-width="2.2" fill="none" marker-end="url(#a)"/>
+  <text x="458" y="100" font-size="12" font-weight="600" fill="#1a2230" text-anchor="middle" font-family="JetBrains Mono, Menlo, monospace">abx stop</text>
+  <path d="M520 138H404" stroke="#4f6f95" stroke-width="2.2" fill="none" marker-end="url(#a)"/>
+  <text x="458" y="162" font-size="12" fill="#5b667a" text-anchor="middle">launch again</text>
+
+  <path d="M710 125H786" stroke="#4f6f95" stroke-width="2.2" fill="none" marker-end="url(#a)"/>
+  <text x="748" y="113" font-size="12" font-weight="600" fill="#1a2230" text-anchor="middle" font-family="JetBrains Mono, Menlo, monospace">abx rm</text>
+
+  <!-- Notes -->
+  <text x="615" y="196" font-size="12" fill="#5b667a" text-anchor="middle">disk kept</text>
+  <text x="936" y="196" font-size="12" fill="#5b667a" text-anchor="end">record and transcripts in archive/</text>
+
+  <text x="480" y="260" font-size="13" fill="#5b667a" text-anchor="middle">abx rm refuses a running box, or a Git box with unlanded commits, unless you pass --force.</text>
+</svg>

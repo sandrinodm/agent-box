@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 360" width="960" height="360" font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1L9 5L1 9Z" fill="#4f6f95"/></marker>
+  </defs>
+  <rect width="960" height="360" fill="#f4f6fa"/>
+
+  <text x="28" y="34" font-size="18" font-weight="700" fill="#1a2230" font-family="'JetBrains Mono', Menlo, monospace">masked</text>
+  <text x="308" y="34" font-size="12" fill="#5b667a" text-anchor="end">Host keeps the secret</text>
+  <rect x="24" y="48" width="288" height="86" rx="16" fill="#e6ebf3"/>
+  <text x="42" y="70" font-size="12" font-weight="700" fill="#1a2230" letter-spacing="1.2">HOST</text>
+  <rect x="40" y="78" width="256" height="44" rx="10" fill="#fff"/>
+  <text x="56" y="97" font-size="15" font-weight="600" fill="#1a2230">Real credential</text><text x="56" y="113" font-size="12" fill="#5b667a">stays on the host</text>
+  <rect x="24" y="186" width="288" height="86" rx="16" fill="#1a2230"/>
+  <text x="42" y="208" font-size="12" font-weight="700" fill="#fff" letter-spacing="1.2">BOX</text>
+  <rect x="40" y="216" width="256" height="44" rx="10" fill="#fff" fill-opacity=".1"/>
+  <text x="56" y="235" font-size="15" font-weight="600" fill="#fff">Per-box handle</text><text x="56" y="251" font-size="12" fill="#a9b4c6">one HTTPS endpoint, this box only</text>
+  <path d="M168 134V182" stroke="#4f6f95" stroke-width="2.2" stroke-dasharray="5 4" fill="none" marker-end="url(#a)"/>
+  <text x="178" y="164" font-size="12" fill="#5b667a">opaque handle</text>
+  <rect x="24" y="296" width="288" height="40" rx="20" fill="#fff" stroke="#2f7d5b" stroke-width="1.6"/>
+  <text x="168" y="321" font-size="14" font-weight="600" fill="#2f7d5b" text-anchor="middle">Guest never sees the login</text>
+
+  <text x="340" y="34" font-size="18" font-weight="700" fill="#1a2230" font-family="'JetBrains Mono', Menlo, monospace">global</text>
+  <text x="620" y="34" font-size="12" fill="#5b667a" text-anchor="end">Profile loaded into one box</text>
+  <rect x="336" y="48" width="288" height="86" rx="16" fill="#e6ebf3"/>
+  <text x="354" y="70" font-size="12" font-weight="700" fill="#1a2230" letter-spacing="1.2">HOST</text>
+  <rect x="352" y="78" width="256" height="44" rx="10" fill="#fff"/>
+  <text x="368" y="97" font-size="15" font-weight="600" fill="#1a2230">Named login profile</text><text x="368" y="113" font-size="12" fill="#5b667a">released on a clean stop</text>
+  <rect x="336" y="186" width="288" height="86" rx="16" fill="#1a2230"/>
+  <text x="354" y="208" font-size="12" font-weight="700" fill="#fff" letter-spacing="1.2">BOX</text>
+  <rect x="352" y="216" width="256" height="44" rx="10" fill="#fff" fill-opacity=".1"/>
+  <text x="368" y="235" font-size="15" font-weight="600" fill="#fff">Real login</text><text x="368" y="251" font-size="12" fill="#a9b4c6">held until a clean stop</text>
+  <path d="M480 134V182" stroke="#4f6f95" stroke-width="2.2" fill="none" marker-end="url(#a)"/>
+  <text x="490" y="164" font-size="12" fill="#5b667a">loaded</text>
+  <rect x="336" y="296" width="288" height="40" rx="20" fill="#fff" stroke="#b7791f" stroke-width="1.6"/>
+  <text x="480" y="321" font-size="14" font-weight="600" fill="#b7791f" text-anchor="middle">Guest can read the login</text>
+
+  <text x="652" y="34" font-size="18" font-weight="700" fill="#1a2230" font-family="'JetBrains Mono', Menlo, monospace">local</text>
+  <text x="932" y="34" font-size="12" fill="#5b667a" text-anchor="end">Login stays on one box</text>
+  <rect x="648" y="48" width="288" height="86" rx="16" fill="#e6ebf3"/>
+  <text x="666" y="70" font-size="12" font-weight="700" fill="#1a2230" letter-spacing="1.2">HOST</text>
+  <rect x="664" y="78" width="256" height="44" rx="10" fill="#fff"/>
+  <text x="680" y="97" font-size="15" font-weight="600" fill="#1a2230">Nothing shared</text><text x="680" y="113" font-size="12" fill="#5b667a">each box signs in on its own</text>
+  <rect x="648" y="186" width="288" height="86" rx="16" fill="#1a2230"/>
+  <text x="666" y="208" font-size="12" font-weight="700" fill="#fff" letter-spacing="1.2">BOX</text>
+  <rect x="664" y="216" width="256" height="44" rx="10" fill="#fff" fill-opacity=".1"/>
+  <text x="680" y="235" font-size="15" font-weight="600" fill="#fff">Real login</text><text x="680" y="251" font-size="12" fill="#a9b4c6">on this box's disk</text>
+  <rect x="648" y="296" width="288" height="40" rx="20" fill="#fff" stroke="#b7791f" stroke-width="1.6"/>
+  <text x="792" y="321" font-size="14" font-weight="600" fill="#b7791f" text-anchor="middle">Guest can read the login</text>
+</svg>
