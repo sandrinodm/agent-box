@@ -1,6 +1,7 @@
 import type { GuestArch, HostStatus } from '@agent-box/host-platform';
 import type { BackendProbe } from '@agent-box/smolvm';
 
+import { hostTarget } from '@agent-box/host-platform';
 import { installedAgents, readImageStatus } from '@agent-box/images';
 import { existsSync } from 'node:fs';
 
@@ -214,7 +215,10 @@ export const readReadiness = (sources: ReadinessSources): Readiness => {
   const { host, backend, requirements, install } = sources.platform;
   const evidence =
     compatible && image.template && image.digest
-      ? activeAuthEvidence(home, host, () => backend, { id: image.template, digest: image.digest })
+      ? activeAuthEvidence(home, hostTarget(host), () => backend, {
+          id: image.template,
+          digest: image.digest,
+        })
       : undefined;
   const agents = AGENT_NAMES.map((name): AgentReadiness => {
     const inImage = image?.agents.includes(name) ?? false;
@@ -227,8 +231,8 @@ export const readReadiness = (sources: ReadinessSources): Readiness => {
     };
   });
   const { binary, version, supported, error } = backend;
-  const summary = { binary, version, supported };
-  const readiness = {
+  const summary: BackendProbe = { binary, version, supported };
+  const readiness: Omit<Readiness, 'next'> = {
     home: { path: home, layout: exists ? homeLayout(home) : null, exists },
     host,
     backend: error === undefined ? summary : { ...summary, error },
