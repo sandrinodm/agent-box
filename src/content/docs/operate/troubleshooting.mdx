@@ -34,9 +34,9 @@ The files are private to the host user. The log stores host metadata and step la
 | macOS | `~/.local/bin/smolvm`, `/opt/homebrew/bin/smolvm`, `/usr/local/bin/smolvm` |
 | Linux | `~/.local/bin/smolvm`, `/usr/local/bin/smolvm`, `/opt/smolvm/smolvm` |
 
-Install smolvm 1.37.7 at one of them, or set `ABX_SMOLVM` to its absolute path.
+Install smolvm 1.38.2 at one of them, or set `ABX_SMOLVM` to its absolute path.
 
-**`Expected smolvm 1.37.7. Found ...`** `abx` accepts only smolvm 1.37.7. Install that version; see [Upgrading](/operate/upgrading/).
+**`Expected smolvm 1.38.2. Found ...`** `abx` accepts only smolvm 1.38.2. Install that version; see [Upgrading](/operate/upgrading/).
 
 **`ABX_SMOLVM must be an absolute executable path.`** `ABX_HOME` and `ABX_SMOLVM_STATE_DIR` must also be absolute. `abx help`, `abx auth status` and parse errors work without smolvm.
 
@@ -122,7 +122,7 @@ A Git box needs a checkout with at least one commit. Without one, use `--no-git`
 
 **`codex openai/device is available with more than one access route. Choose --access masked|global|local.`** `abx auth set` prints this when the selected mode offers several access routes. Add `--access masked`, `--access global` or `--access local`. For `masked`, also select an existing host-managed login with `--profile NAME`, or create one first with `abx auth login`. (When you launch a box, the matching option is `--auth-profile NAME`.) See [Access modes](/authentication/access-modes/).
 
-**`Install codex 0.172.0 for host authentication.`** (or `pi`, `opencode`) The host's native CLI must live in a trusted install directory and print exactly the version the adapter pins. Install that version. On Linux, see [Linux hosts](/operate/linux-hosts/#trusted-executable-paths). See [Host-managed login](/authentication/host-managed-login/).
+**`Install codex 0.173.0 for host authentication.`** (or `pi`, `opencode`) The host's native CLI must live in a trusted install directory and print exactly the version the adapter pins. Install that version. On Linux, see [Linux hosts](/operate/linux-hosts/#trusted-executable-paths). See [Host-managed login](/authentication/host-managed-login/).
 
 **`An unlocked desktop Secret Service is unavailable.`** A headless Linux host has no unlocked Secret Service to store a prompted key. Pass a reference with `--from`, for example `pass://store/entry` or `sops:///path/to/secrets.enc.json#key`. See [Secret providers](/authentication/secret-providers/).
 

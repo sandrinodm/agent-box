@@ -97,13 +97,13 @@ Install `sqlite3` with `sudo apt install sqlite3`, `sudo dnf install sqlite` or 
 
 ## smolvm installation
 
-On Linux, `abx` validates the smolvm launcher and its whole install tree before it runs even `smolvm --version`. The launcher must be named `smolvm` under `~/.local/bin`, `/usr/local/bin`, `~/.smolvm` or `/opt/smolvm`, and it must resolve to the unmodified smolvm 1.37.7 wrapper under `~/.smolvm` or `/opt/smolvm`. The tree must have no foreign owners or unauthorized writers. A failure reads:
+On Linux, `abx` validates the smolvm launcher and its whole install tree before it runs even `smolvm --version`. The launcher must be named `smolvm` under `~/.local/bin`, `/usr/local/bin`, `~/.smolvm` or `/opt/smolvm`, and it must resolve to the unmodified smolvm 1.38.2 wrapper under `~/.smolvm` or `/opt/smolvm`. The tree must have no foreign owners or unauthorized writers. A failure reads:
 
 ```text
 Unsafe or incomplete smolvm installation: <path> (...)
 ```
 
-`abx status` marks the requirement `unsafe`. Repair the named path, or reinstall smolvm 1.37.7 from the release tarball into `~/.smolvm` and link `~/.local/bin/smolvm` to it (the layout the `abx status` install hint uses when smolvm is missing). If you set `ABX_SMOLVM`, it is used alone and must still pass these checks.
+`abx status` marks the requirement `unsafe`. Repair the named path, or reinstall smolvm 1.38.2 from the release tarball into `~/.smolvm` and link `~/.local/bin/smolvm` to it (the layout the `abx status` install hint uses when smolvm is missing). If you set `ABX_SMOLVM`, it is used alone and must still pass these checks.
 
 ## Other Linux messages
 

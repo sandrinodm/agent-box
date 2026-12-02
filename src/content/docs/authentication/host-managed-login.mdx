@@ -15,7 +15,7 @@ Install the native client on the host at the exact version the adapter pins. `ab
 
 | Client | Pinned version | `--version` output |
 | --- | --- | --- |
-| Codex | `0.172.0` | `codex-cli 0.172.0` |
+| Codex | `0.173.0` | `codex-cli 0.173.0` |
 | Pi | `1.7.0` | `1.7.0` |
 | OpenCode | `2.4.3` | `2.4.3` |
 
@@ -75,7 +75,7 @@ On Linux, `abx` validates the client launcher, its package tree, ELF binaries an
 
 | Client | Accepted Linux layout | Required system helpers |
 | --- | --- | --- |
-| Codex | npm package `@openai/codex@0.172.0` (`.../node_modules/@openai/codex/bin/codex.js`), or a static or glibc Linux ELF64 `codex` | Native ELF `/usr/bin/node` for the npm launcher (a standalone ELF may use `/usr/bin/node`, `/bin/node` or `/usr/local/bin/node`), and `/usr/bin/env` |
+| Codex | npm package `@openai/codex@0.173.0` (`.../node_modules/@openai/codex/bin/codex.js`), or a static or glibc Linux ELF64 `codex` | Native ELF `/usr/bin/node` for the npm launcher (a standalone ELF may use `/usr/bin/node`, `/bin/node` or `/usr/local/bin/node`), and `/usr/bin/env` |
 | Pi | npm package `@earendil-works/pi-coding-agent@1.7.0` (`.../node_modules/@earendil-works/pi-coding-agent/dist/bundle/cli.js`), or a native Linux ELF64 under `~/.pi` or `~/.local` | Native ELF `/usr/bin/node` and `/usr/bin/env` for the npm install; none for a standalone ELF |
 | OpenCode | Native Linux ELF64 binary only. npm wrappers and shell shims are refused. | Root-owned native ELF `/usr/bin/sqlite3` |
 
@@ -85,8 +85,8 @@ These per-user installs use isolated prefixes under `~/.local` and no `npm -g`:
 umask 022
 mkdir -p ~/.local/bin ~/.local/share
 
-# Codex 0.172.0 (needs a system /usr/bin/node, for example the distro nodejs package)
-npm install --prefix ~/.local/share/codex --no-audit --no-fund @openai/codex@0.172.0
+# Codex 0.173.0 (needs a system /usr/bin/node, for example the distro nodejs package)
+npm install --prefix ~/.local/share/codex --no-audit --no-fund @openai/codex@0.173.0
 ln -sfn ../share/codex/node_modules/@openai/codex/bin/codex.js ~/.local/bin/codex
 
 # Pi 1.7.0 (the npm layout also needs a system /usr/bin/node)

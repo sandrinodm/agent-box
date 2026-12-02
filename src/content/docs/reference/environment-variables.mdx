@@ -43,7 +43,7 @@ Related behavior:
 
 | Variable | Default | Meaning |
 | --- | --- | --- |
-| `ABX_VERSION` | the latest stable release | Release to install, for example `0.1.0`. A leading `v` is accepted. |
+| `ABX_VERSION` | the latest stable release | Release to install, for example `0.2.0`. A leading `v` is accepted. |
 | `ABX_INSTALL_DIR` | `$HOME/.local/bin` | Directory that receives the `abx` binary. The script fails if neither this nor `HOME` is set. |
 | `ABX_VERIFY_ATTESTATION` | unset | Set to `1` to also verify the archive's GitHub build provenance with `gh attestation verify`. It requires the GitHub CLI (`gh`). |
 | `ABX_RELEASES_URL` | `https://github.com/sandrinodm/agent-box/releases` | Releases base URL, for mirrors and tests. It must be an `https://` or `http://` URL. |
@@ -51,5 +51,5 @@ Related behavior:
 The script always checks the archive against the release's `SHA256SUMS` before installing anything, and checks that the downloaded binary reports `abx <version>`.
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/sandrinodm/agent-box/main/scripts/install.sh | ABX_VERSION=0.1.0 ABX_VERIFY_ATTESTATION=1 sh
+curl -fsSL https://raw.githubusercontent.com/sandrinodm/agent-box/main/scripts/install.sh | ABX_VERSION=0.2.0 ABX_VERIFY_ATTESTATION=1 sh
 ```
