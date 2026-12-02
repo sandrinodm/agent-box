@@ -171,7 +171,7 @@ abx net fix-auth --json
 ## stop
 
 ```text
-abx stop [box | --all] [--force] [--if-exists] [--json]
+abx stop [box | --all] [--workspace WORKSPACE] [--force] [--if-exists] [--json]
 ```
 
 Stop a box and keep its disk. Use [`abx rm`](#rm) to delete a box and its disk. Stopping a stopped box succeeds.
@@ -183,11 +183,12 @@ Stop a box and keep its disk. Use [`abx rm`](#rm) to delete a box and its disk. 
 | Option | Value | Default | Description |
 | --- | --- | --- | --- |
 | `-a`, `--all` | | | Stop managed boxes across all repositories and scratch directories. Works from any directory. |
+| `--workspace` | `WORKSPACE` | | Stop a box in a registered workspace by id, short id, name, or path without relinking. Cannot be combined with `--all` or `--no-git`. |
 | `--force` | | | Override the safety checks: stop a box with active guest processes, or force-stop one whose policy cannot be verified. Unflushed guest writes may be lost. |
 | `--if-exists` | | | Succeed for a named box that does not exist, reporting it as `absent`. |
 | `--json` | | | Print machine-readable JSON on stdout. |
 
-Stop a box in the current workspace, or another one with `-C DIR`. With `--if-exists`, stopping a box that does not exist succeeds, so `stop` can be repeated. With `--all` and a failure, the JSON document is still printed on stdout and `abx` exits `1` without an error envelope; each failed entry carries its own error. JSON shape: [`stop`](/reference/json-output/#stop).
+Stop a box in the current workspace, another one with `-C DIR`, or an unlinked workspace with `--workspace WORKSPACE`. With `--if-exists`, stopping a box that does not exist succeeds, so `stop` can be repeated. With `--all` and a failure, the JSON document is still printed on stdout and `abx` exits `1` without an error envelope; each failed entry carries its own error. JSON shape: [`stop`](/reference/json-output/#stop).
 
 ```sh
 abx stop fix-auth
@@ -198,7 +199,7 @@ abx stop fix-auth --if-exists --json
 ## rm
 
 ```text
-abx rm <box>... [--force] [--if-exists] [--json]
+abx rm <box>... [--workspace WORKSPACE] [--force] [--if-exists] [--json]
 ```
 
 Delete each box's machine and its Git staging repository, then move the box directory, with its `box.json` and agent transcripts, into the `archive/` directory of its workspace under `$ABX_HOME/workspaces`. Transcripts are never deleted by `rm`. See [removing boxes](/git-workflow/removing-boxes/).
@@ -209,15 +210,17 @@ Delete each box's machine and its Git staging repository, then move the box dire
 
 | Option | Value | Default | Description |
 | --- | --- | --- | --- |
+| `--workspace` | `WORKSPACE` | | Delete boxes from a registered workspace by id, short id, name, or path without relinking. Cannot be combined with `--no-git`. |
 | `--force` | | | Stop a running box first, and delete guest commits that were never landed. Also archives a box whose machine is missing unless it holds a shared guest login profile. |
 | `--if-exists` | | | Succeed for a box that does not exist, and list it as `absent`. |
 | `--json` | | | Print machine-readable JSON on stdout. |
 
-Without `--force`, `rm` refuses a running box (`box-running`) and a Git box with commits that `abx land` never landed (`unlanded-commits`). Checking a stopped Git box starts it briefly. Uncommitted guest changes and scratch box files are not checked. With several boxes and a failure, the JSON document is still printed on stdout and `abx` exits `1` without an error envelope. Run it from the workspace that owns the box, or pass `-C DIR`. `startsBox`: true. JSON shape: [`rm`](/reference/json-output/#rm).
+Without `--force`, `rm` refuses a running box (`box-running`) and a Git box with commits that `abx land` never landed (`unlanded-commits`). Checking a stopped Git box starts it briefly. Uncommitted guest changes and scratch box files are not checked. With several boxes and a failure, the JSON document is still printed on stdout and `abx` exits `1` without an error envelope. Run it from the workspace that owns the box, pass `-C DIR`, or pass `--workspace WORKSPACE` to target an unlinked or missing-folder workspace directly. `startsBox`: true. JSON shape: [`rm`](/reference/json-output/#rm).
 
 ```sh
 abx rm fix-auth
 abx rm old-task spike --force
+abx rm old-task --workspace c9e7bfe9 --force
 abx rm fix-auth --if-exists --json
 ```
 

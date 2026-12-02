@@ -10,6 +10,7 @@ sidebar:
 ```sh
 abx rm fix-auth
 abx rm old-task spike --force
+abx rm old-task --workspace c9e7bfe9 --force
 abx rm fix-auth --if-exists --json
 ```
 
@@ -29,6 +30,7 @@ Without `--force`, `rm` refuses:
 
 | Option | Effect |
 | --- | --- |
+| `--workspace WORKSPACE` | Targets a registered workspace by id, short id, name, or path without relinking a host folder. Useful for cleaning up boxes in `missing folder` or `id differs` workspaces. Cannot be combined with `--no-git`. |
 | `--force` | Stops a running box first and deletes guest commits that were never landed. Also archives a box whose machine is missing, unless it holds a shared guest login profile. |
 | `--if-exists` | Succeeds for a box that does not exist and lists it as absent, so the command can be repeated. |
 | `--json` | Prints machine-readable JSON on stdout. |
@@ -43,4 +45,4 @@ Without `--if-exists`, a missing box is an error.
 Archived transcripts are untrusted guest output, like any other `transcripts/` directory. Read them without following symlinks.
 </Aside>
 
-See [Boxes](/concepts/boxes/) for the lifecycle and [Files](/reference/files/) for the directory layout. Run `rm` from the workspace that owns the box, or pass `-C DIR`.
+See [Boxes](/concepts/boxes/) for the lifecycle and [Files](/reference/files/) for the directory layout. Run `rm` from the workspace that owns the box, pass `-C DIR`, or pass `--workspace WORKSPACE` to target an unlinked or missing-folder workspace directly.
