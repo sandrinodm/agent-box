@@ -147,6 +147,11 @@ export const agy: AgentAdapter = {
   ],
 
   /**
+   * `abx auth set agy` saves an API key unless `--mode` says otherwise.
+   */
+  defaultAuthMode: 'api-key',
+
+  /**
    * Builds the `agy` guest command vector, skipping permission prompts and passing `--conversation`
    * when resuming an existing conversation ID.
    */

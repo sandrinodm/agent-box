@@ -51,7 +51,7 @@ const BOX_HOME = '/home/agent';
 const OWNERSHIP = 'agent-box.auth-verification';
 const SOURCE = 'host-login://codex/work/account-one';
 const ENTRY = { agent: 'codex' as const, provider: 'openai', mode: 'device', from: SOURCE };
-const CONFIG = { agents: [ENTRY], github: [] };
+const CONFIG = { agents: [ENTRY], github: [], connectors: [] };
 const CODEX = getAgent('codex')!;
 const MODE = selectedMode(ENTRY, CODEX);
 if (!bindsCredential(MODE)) {
@@ -489,7 +489,7 @@ const CLAUDE_ENTRY = {
   mode: 'api-key',
   from: 'pass://test/claude',
 };
-const CLAUDE_CONFIG = { agents: [CLAUDE_ENTRY], github: [] };
+const CLAUDE_CONFIG = { agents: [CLAUDE_ENTRY], github: [], connectors: [] };
 const CLAUDE_MODE = selectedMode(CLAUDE_ENTRY, CLAUDE);
 if (!bindsCredential(CLAUDE_MODE)) {
   throw new Error('The Claude fixture must select a host credential mode.');

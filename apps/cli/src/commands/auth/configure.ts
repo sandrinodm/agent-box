@@ -28,15 +28,10 @@ import {
   writeAuthConfig,
 } from '../../auth/config.ts';
 import { loginHostProfile, selectHostProfile } from '../../auth/host-login/profiles.ts';
-import { printResult } from '../../output/terminal.ts';
+import { notice, printResult } from '../../output/terminal.ts';
 import { UsageError } from '../usage-error.ts';
 import { AUTH_FLAG_NAMES } from './auth-flags.ts';
 import { showGitHubStatus } from './status.ts';
-
-/**
- * Fallback authentication mode selected when `--mode` is omitted on `abx auth set` or `login`.
- */
-const DEFAULT_MODE = 'api-key';
 
 /**
  * Host-managed login profile name used by `abx auth login` when `--profile` is omitted.
@@ -68,9 +63,9 @@ type Selection = {
   provider: string | undefined;
 
   /**
-   * Requested mode name from `--mode`, defaulting to `DEFAULT_MODE`.
+   * Requested mode name from `--mode`, or undefined to use the agent's `defaultAuthMode`.
    */
-  mode: string;
+  mode: string | undefined;
 
   /**
    * Validated access route from `--access`, or undefined to leave access unconstrained.
@@ -142,6 +137,29 @@ export const runAuthLogin = (
 };
 
 /**
+ * Turns an agent's account connectors on or off for new boxes (`abx auth connectors`). Throws a
+ * usage error for an agent without connectors.
+ */
+export const runAuthConnectors = (agent: AgentAdapter, enabled: boolean, lock: Lock): void => {
+  const { connectors } = agent;
+  if (connectors === undefined) {
+    throw new UsageError(`${agent.id} has no account connectors.`);
+  }
+
+  withAuthConfigLock(lock, () => {
+    const config = readAuthConfig();
+    const others = config.connectors.filter((name) => name !== agent.id);
+    writeAuthConfig({ ...config, connectors: enabled ? [...others, agent.id] : others });
+  });
+
+  const state = enabled ? 'on' : 'off';
+  printResult('Authentication', `Turned ${agent.id} connectors ${state} for new boxes.`);
+  if (enabled) {
+    notice(connectors.detail);
+  }
+};
+
+/**
  * Why a mode is being selected: `set` saves any mode, `login` signs into a host-managed login and
  * `profile` selects an existing one. The last two consider only host-managed logins.
  */
@@ -156,7 +174,8 @@ export const selectMode = (
   selection: Selection,
   purpose: Purpose,
 ): AgentAuthMode => {
-  const { provider, mode, access } = selection;
+  const { provider, access } = selection;
+  const mode = selection.mode ?? agent.defaultAuthMode;
   const candidates = agent.authModes.filter(
     (candidate) =>
       candidate.kind !== 'unsupported' &&
@@ -196,7 +215,7 @@ function readSelection(args: ParsedArgs): Selection {
   const requested = args.value(AUTH_FLAG_NAMES.access);
   return {
     provider: args.value(AUTH_FLAG_NAMES.provider),
-    mode: args.value(AUTH_FLAG_NAMES.mode) ?? DEFAULT_MODE,
+    mode: args.value(AUTH_FLAG_NAMES.mode),
     access: requested === undefined ? undefined : parseAccess(requested),
   };
 }
@@ -274,7 +293,7 @@ function saveSelection(
 ): void {
   const agents = config.agents.filter((entry) => entry.agent !== agent.id);
   agents.push({ agent: agent.id, provider: selected.provider, mode: selected.mode, from });
-  writeAuthConfig({ agents, github: config.github });
+  writeAuthConfig({ ...config, agents });
   printResult('Authentication', `Saved ${agent.id} ${selected.provider} ${selected.mode}.`);
 }
 
@@ -308,6 +327,9 @@ function configureSecret(
       );
     }
 
+    notice(
+      `Enter the ${selected.provider}/${selected.mode} secret for ${agent.id}. ${selected.detail}`,
+    );
     storeKeyringSecret(account, providerRuntime(target));
   }
 
@@ -333,8 +355,8 @@ function configureGitHub(config: AuthConfig, args: ParsedArgs): void {
 
   const github = config.github.filter((previous) => previous.repo !== entry.repo);
   github.push(entry);
-  writeAuthConfig({ agents: config.agents, github });
-  showGitHubStatus({ agents: config.agents, github });
+  writeAuthConfig({ ...config, github });
+  showGitHubStatus({ ...config, github });
 }
 
 /**

@@ -6,7 +6,7 @@ import type { AuthConfig } from '../../auth/config.ts';
 import { AGENT_NAMES, requireAgent } from '../../agents.ts';
 import { authStatusJson, printAuthStatus, showGitHubStatus } from './status.ts';
 
-const NO_CONFIG: AuthConfig = { agents: [], github: [] };
+const NO_CONFIG: AuthConfig = { agents: [], github: [], connectors: [] };
 const codex = requireAgent('codex');
 const claude = requireAgent('claude');
 const cursor = requireAgent('cursor');
@@ -44,6 +44,7 @@ describe('authStatusJson', () => {
         { repo: 'o/a', checkout: '/work/a', from: 'op://v/i/f' },
         { repo: 'o/b', checkout: '/work/b', from: 'op://v/i/g' },
       ],
+      connectors: [],
     };
     expect(statusOf(config, 'github')).toEqual({
       agents: [],
@@ -52,7 +53,7 @@ describe('authStatusJson', () => {
   });
 
   it('reports an unsupported mode as one row without access', () => {
-    const { modes } = statusOf(NO_CONFIG, claude).agents[0] ?? { modes: [] };
+    const { modes } = statusOf(NO_CONFIG, codex).agents[0] ?? { modes: [] };
     const unsupported = modes.filter((mode) => mode.kind === 'unsupported');
     expect(unsupported.length).toBeGreaterThan(0);
     for (const mode of unsupported) {
@@ -116,6 +117,7 @@ describe('authStatusJson', () => {
         { agent: 'cursor' as const, provider: 'cursor', mode: 'login', from: 'native://guest' },
       ],
       github: [],
+      connectors: [],
     };
     const [agent] = statusOf(config, cursor).agents;
     expect(agent?.configured).toEqual({
@@ -134,6 +136,7 @@ describe('authStatusJson', () => {
         { agent: 'codex' as const, provider: 'openai', mode: 'device', from: 'native://guest' },
       ],
       github: [],
+      connectors: [],
     };
     expect(statusOf(config, codex).agents[0]?.configured).toEqual({
       provider: 'openai',
@@ -149,6 +152,7 @@ describe('authStatusJson', () => {
         { agent: 'codex' as const, provider: 'openai', mode: 'device', from: hostLogin('work') },
       ],
       github: [],
+      connectors: [],
     };
     const [agent] = statusOf(config, codex).agents;
     expect(agent?.configured).toEqual({
@@ -167,6 +171,7 @@ describe('authStatusJson', () => {
         { agent: 'claude' as const, provider: 'anthropic', mode: 'api-key', from: 'op://v/i/f' },
       ],
       github: [],
+      connectors: [],
     };
     expect(statusOf(config, codex).agents[0]?.configured).toBeNull();
     expect(statusOf(config, claude).agents[0]?.configured?.access).toBe('masked');
@@ -211,6 +216,7 @@ describe('printAuthStatus', () => {
     const config = {
       agents: [],
       github: [{ repo: 'o/a', checkout: '/work/a', from: 'op://v/i/f' }],
+      connectors: [],
     };
     printAuthStatus(config, 'github', undefined);
     expect(printed()).toMatch(/1 explicit repository mapping/u);
@@ -223,13 +229,14 @@ describe('printAuthStatus', () => {
         { agent: 'codex' as const, provider: 'openai', mode: 'device', from: hostLogin('work') },
       ],
       github: [],
+      connectors: [],
     };
     printAuthStatus(config, codex, undefined);
     expect(printed()).toContain('(configured, host profile work)');
   });
 
   it('shows the same count wording for the GitHub page', () => {
-    showGitHubStatus({ agents: [], github: [] });
+    showGitHubStatus(NO_CONFIG);
     expect(printed()).toMatch(/0 explicit repository mapping/u);
   });
 });

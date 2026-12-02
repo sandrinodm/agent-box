@@ -18,7 +18,7 @@ describe('authChoices', () => {
           requireAgent(agent),
           {
             provider: option('--provider'),
-            mode: option('--mode') ?? 'api-key',
+            mode: option('--mode'),
             access:
               access === 'masked' || access === 'global' || access === 'local' ? access : undefined,
           },

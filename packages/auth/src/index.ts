@@ -8,6 +8,7 @@ export { storeKeyringSecret } from './providers.ts';
 export { parseSecretReference } from './references.ts';
 export type { SecretReference } from './references.ts';
 export {
+  baseEnvironment,
   guestEnvironment,
   loginReference,
   parseAccess,

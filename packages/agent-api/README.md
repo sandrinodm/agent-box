@@ -26,6 +26,8 @@ That builds the guest `merge-json` argv. The CLI links the real adapters in `app
 | `launch(args, conversation?)` | Guest command line. Returns `string[]`.                                                                               |
 | `conversationProbe(id)`       | Optional guest command. Exit 0 means saved dialogue, 1 means no file, 3 means an unused transcript.                   |
 | `authModes`                   | One entry per provider and login method.                                                                              |
+| `defaultAuthMode`             | Optional `mode` that `abx auth set` picks without `--mode`. Without it, `--mode` is required.                         |
+| `connectors`                  | Optional account connectors: the modes that can load them, the extra hosts, and the environment that keeps them off.  |
 
 | `kind`         | Who holds the login                                                                 |
 | -------------- | ----------------------------------------------------------------------------------- |
@@ -40,7 +42,7 @@ A mode may also declare `hosts`, `environment`, `guestArgs`, and `prepareGuest`.
 
 A `HostLoginClient` names its `agent`, login arguments, environment, pinned `--version` output, optional extra `trustedRoots` below the user's home, and how it reads a grant. It receives `capture`, `captureProgram`, `readDatabase`, `readPrivateJson`, and `assertPrivateDatabase` from the CLI. A client does not read files or spawn processes itself. An agent has at most one host-login mode.
 
-`guestJsonSetup` builds the guest command that merges a JSON file. `GUEST_HOME`, `ANTHROPIC_HOST`, `OPENAI_HOST`, and `bindsCredential` are the values several adapters repeat. `@agent-box/agent-api/testing` exports `runGuestScript`.
+`guestJsonSetup` builds the guest command that merges a JSON file. `GUEST_HOME`, `ANTHROPIC_HOST`, `OPENAI_HOST`, `bindsCredential`, and `connectorsActive` are the values several adapters repeat. `@agent-box/agent-api/testing` exports `runGuestScript`.
 
 ## Adding an agent
 

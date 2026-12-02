@@ -107,13 +107,14 @@ export function describeAuthSubject(name: string): HelpPage {
 /**
  * Builds the subject-specific help page for a built-in agent from its declared auth modes.
  */
-function describeAgentAuth({ id, authModes }: AgentAdapter): HelpPage {
+function describeAgentAuth(agent: AgentAdapter): HelpPage {
+  const { id, authModes } = agent;
   const available = authModes.filter((mode) => mode.kind !== 'unsupported');
   const status = `abx auth status ${id}`;
   const usage = [`${status} [--json]`];
   const flags: Array<Flag> = [];
   if (available.length > 0) {
-    const selection = describeAgentSelection(id, available);
+    const selection = describeAgentSelection(agent, available);
     usage.push(selection.usage);
     flags.push(...selection.flags);
   }
@@ -135,6 +136,10 @@ function describeAgentAuth({ id, authModes }: AgentAdapter): HelpPage {
     usage.push(`abx auth refresh <box> ${id}`, `abx auth revoke <box> ${id}`);
   }
 
+  if (agent.connectors !== undefined) {
+    usage.push(`abx auth connectors ${id} on|off`);
+  }
+
   return {
     summary: `Inspect and configure credentials for ${id}.`,
     usage,
@@ -145,6 +150,7 @@ function describeAgentAuth({ id, authModes }: AgentAdapter): HelpPage {
       'Authentication modes',
       ...authModes.map(describeMode),
       '',
+      ...describeConnectors(agent),
     ],
     examples: [status, ...available.map((mode) => configurationExample(id, mode))],
   };
@@ -154,15 +160,15 @@ function describeAgentAuth({ id, authModes }: AgentAdapter): HelpPage {
  * Builds the `abx auth set` usage synopsis and flag list tailored to an agent's supported modes.
  */
 function describeAgentSelection(
-  id: string,
+  { id, defaultAuthMode }: AgentAdapter,
   available: ReadonlyArray<AgentAuthMode>,
 ): AgentSelectionHelp {
   const modes = [...new Set(available.map((mode) => mode.mode))];
-  const apiKeyDefault = modes.includes(MODE_FLAG.default ?? '');
+  const defaultMode = modes.find((mode) => mode === defaultAuthMode);
   const onlyMode = modes.length === 1 ? modes[0] : undefined;
-  const modeUsage = apiKeyDefault ? '[--mode MODE]' : `--mode ${onlyMode ?? 'MODE'}`;
-  const modeFlag = apiKeyDefault
-    ? MODE_FLAG
+  const modeUsage = defaultMode ? '[--mode MODE]' : `--mode ${onlyMode ?? 'MODE'}`;
+  const modeFlag = defaultMode
+    ? flag(MODE_FLAG.name, MODE_FLAG.description, { value: 'MODE', default: defaultMode })
     : flag(MODE_FLAG.name, 'Choose an available login method.', {
         value: onlyMode ?? 'MODE',
       });
@@ -183,6 +189,22 @@ function describeAgentSelection(
   }
 
   return { usage: parts.join(' '), flags };
+}
+
+/**
+ * Builds the "Account connectors" note section for an agent that offers connectors, or nothing.
+ */
+function describeConnectors({ id, connectors }: AgentAdapter): Array<string> {
+  if (connectors === undefined) {
+    return [];
+  }
+
+  return [
+    'Account connectors (off by default)',
+    `  ${connectors.detail}`,
+    `  Turn them on with abx auth connectors ${id} on, or per box with --connectors.`,
+    '',
+  ];
 }
 
 /**
@@ -215,7 +237,7 @@ function configurationExample(id: string, mode: AgentAuthMode): string {
   }
 
   if (mode.kind === 'credential') {
-    return `abx auth set ${id} ${selection} --from 'op://Development/${mode.provider}/api-key'`;
+    return `abx auth set ${id} ${selection} --from 'op://Development/${mode.provider}/${mode.mode}'`;
   }
 
   return `abx auth set ${id} ${selection}`;

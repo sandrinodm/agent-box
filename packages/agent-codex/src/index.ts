@@ -121,6 +121,11 @@ export const codex: AgentAdapter = {
   ],
 
   /**
+   * `abx auth set codex` saves an API key unless `--mode` says otherwise.
+   */
+  defaultAuthMode: 'api-key',
+
+  /**
    * Builds the guest command vector with approval and sandbox prompts bypassed inside the VM.
    */
   launch: (args) => ['codex', '--dangerously-bypass-approvals-and-sandbox'].concat(args),

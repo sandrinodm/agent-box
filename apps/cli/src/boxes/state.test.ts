@@ -99,6 +99,27 @@ describe('readBox', () => {
     });
   });
 
+  it('round-trips account connectors and rejects agents the box lacks or that have none', () => {
+    withHome((home) => {
+      const box = storeBox(home, {
+        ...incompleteBox(),
+        agents: ['claude'],
+        connectors: ['claude'],
+      });
+      expect(readBox(home, box.workspaceId, box.name)?.connectors).toEqual(['claude']);
+
+      for (const connectors of [['codex'], ['claude', 'claude'], 'claude']) {
+        writeFileSync(
+          join(boxDirectory(home, box), 'box.json'),
+          JSON.stringify({ ...box, connectors }),
+        );
+        expect(() => readBox(home, box.workspaceId, box.name)).toThrow(
+          /Invalid (account connectors|string list) on disk/u,
+        );
+      }
+    });
+  });
+
   it('rejects a record written with state version 1', () => {
     withHome((home) => {
       const box = storeBox(home, incompleteBox());

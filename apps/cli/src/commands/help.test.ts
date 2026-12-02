@@ -195,6 +195,8 @@ describe('option metadata in the reference', () => {
       '--agents',
       '--access',
       '--auth-profile',
+      '--connectors',
+      '--no-connectors',
     ]);
     expect(options.find((option) => option.name === '--no-create')?.appliesAt).toBeNull();
     const agentMode = globalOptions.find((option) => option.name === '--agent-mode');
