@@ -81,7 +81,7 @@ describe('renewable provider verification', () => {
   it('requires live replacement, separate revocation and success on the sibling box', () => {
     const f = fixture();
     const linux = { ...f.host, target: detectHostTarget('linux', 'arm64') };
-    // A version-one record has no artifact digest, so no current pin can accept it.
+    // Only Darwin ever read version-one records, so a Linux host refuses this one.
     writeFileSync(
       join(home, 'images/current.json'),
       JSON.stringify({

@@ -7,7 +7,7 @@
 
 `abx` runs coding agents and shells in isolated [smolvm](https://github.com/smol-machines/smolvm) microVMs on Apple Silicon macOS and Linux (`x86_64`, `arm64`). Each box gets its own disk, allowlisted network, and guest Git branch; work returns to your checkout only after you review it with `abx diff` and apply it with `abx land`.
 
-> `0.1.0` is the first release. Expect breaking changes before `1.0`; see the [changelog](CHANGELOG.md).
+> `abx` is before `1.0`, so expect breaking changes between releases; see the [changelog](CHANGELOG.md).
 
 [Documentation](https://sandrinodm.github.io/agent-box/) · [Quickstart](https://sandrinodm.github.io/agent-box/get-started/quickstart/) · [CLI reference](https://sandrinodm.github.io/agent-box/reference/cli/) · [Authentication](https://sandrinodm.github.io/agent-box/authentication/access-modes/) · [Security](SECURITY.md)
 

@@ -6,6 +6,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-02
+
 ### Changed
 
 - Require `smolvm 1.38.2` instead of `1.37.7`. Install it and rerun `abx auth verify`, because the smolvm version is part of each verification result.

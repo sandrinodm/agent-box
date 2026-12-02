@@ -90,10 +90,10 @@ export const agy: AgentAdapter = {
       detail:
         "Warning: Antigravity's terms allow the unmodified agy CLI to run under another tool, but " +
         'forbid using Antigravity credentials such as OAuth tokens in third-party software, and ' +
-        'Google support has called wrapping agy unsupported on consumer plans. A violation can ' +
-        'suspend Antigravity access (not the Google account), with an appeal. Prefer ' +
-        'google/api-key. If you continue, sign in with agy inside the box; the guest stores the ' +
-        'credential. A named profile copies that login file between boxes.',
+        'Google staff on its developer forum have called wrapping agy unsupported on consumer ' +
+        'plans. A violation can suspend Antigravity access (not the Google account), with an ' +
+        'appeal. Prefer google/api-key. If you continue, sign in with agy inside the box; the ' +
+        'guest stores the credential. A named profile copies that login file between boxes.',
       guestProfile: {
         directory: '.gemini/antigravity-cli',
         file: 'antigravity-oauth-token',
