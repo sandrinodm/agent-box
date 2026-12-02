@@ -9,7 +9,7 @@ This page explains how `abx` is versioned and released, what each release contai
 
 ## Versioning
 
-`abx` follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html), and the changelog follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). The current release is 0.2.1. Before 1.0, expect breaking changes between releases. Read the [changelog](https://github.com/sandrinodm/agent-box/blob/main/CHANGELOG.md) before you upgrade, and see [Upgrading](/operate/upgrading/) for what to do afterward. Release notes and downloads are on the [GitHub Releases page](https://github.com/sandrinodm/agent-box/releases).
+`abx` follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html), and the changelog follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). The current release is 0.3.0. Before 1.0, expect breaking changes between releases. Read the [changelog](https://github.com/sandrinodm/agent-box/blob/main/CHANGELOG.md) before you upgrade, and see [Upgrading](/operate/upgrading/) for what to do afterward. Release notes and downloads are on the [GitHub Releases page](https://github.com/sandrinodm/agent-box/releases).
 
 ## How a release is made
 
@@ -35,13 +35,13 @@ If the version carries SemVer build metadata, archive filenames use `_` in place
 
 ## Assets
 
-Each release has four assets. For 0.2.1 they are:
+Each release has four assets. For 0.3.0 they are:
 
 | Asset | Platform |
 | --- | --- |
-| `abx-0.2.1-darwin-arm64.tar.gz` | macOS on Apple Silicon |
-| `abx-0.2.1-linux-x86_64-gnu.tar.gz` | Linux `x86_64`, glibc |
-| `abx-0.2.1-linux-arm64-gnu.tar.gz` | Linux `arm64`, glibc |
+| `abx-0.3.0-darwin-arm64.tar.gz` | macOS on Apple Silicon |
+| `abx-0.3.0-linux-x86_64-gnu.tar.gz` | Linux `x86_64`, glibc |
+| `abx-0.3.0-linux-arm64-gnu.tar.gz` | Linux `arm64`, glibc |
 | `SHA256SUMS` | Checksums of the three archives |
 
 Each archive holds the `abx` binary, `LICENSE`, `README.md`, `THIRD-PARTY-NOTICES.md` and a `licenses` directory. The release notes list the minimum glibc version measured for the Linux archives: `GLIBC_2.38` for both in 0.1.0. Releases are immutable once published, so a correction ships as a new version.
@@ -53,7 +53,7 @@ The install script verifies the archive against `SHA256SUMS` every time. It also
 ```sh
 sha256sum --check --ignore-missing SHA256SUMS      # Linux
 shasum -a 256 --check --ignore-missing SHA256SUMS  # macOS
-gh attestation verify abx-0.2.1-darwin-arm64.tar.gz --repo sandrinodm/agent-box
+gh attestation verify abx-0.3.0-darwin-arm64.tar.gz --repo sandrinodm/agent-box
 ```
 
 The checksum check confirms the archive matches the published list. The attestation check confirms that GitHub built the archive in this repository's release workflow. Use the archive name for your platform.
