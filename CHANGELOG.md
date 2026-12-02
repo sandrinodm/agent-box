@@ -6,10 +6,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-02
+
 ### Added
 
 - Claude `anthropic/oauth-token`: a host-managed Claude subscription token from `claude setup-token`, delivered as `CLAUDE_CODE_OAUTH_TOKEN`. The token stays on the host and is substituted only on requests to `api.anthropic.com`, like an API key. Run `abx auth set claude` and `abx auth verify claude`.
 - `abx auth connectors <agent> on|off`, plus `--connectors` and `--no-connectors` on the launch that creates a box, to load the claude.ai connectors of the signed-in account. They are off by default and only `anthropic/login` can use them, because setup-token tokens and API keys lack the scope. With them on, the box also allows `mcp-proxy.anthropic.com`. `abx auth status --json` reports `connectors` per agent and `abx ls --json` per box.
+- `--workspace <WORKSPACE>` on `abx rm` and `abx stop` to target a registered workspace by id, short id, name, or path without relinking a host folder. Useful for stopping or removing boxes in `id-differs` and `missing-folder` workspaces. Cannot be combined with `--no-git` (or `--all` on `stop`).
 
 ### Changed
 
