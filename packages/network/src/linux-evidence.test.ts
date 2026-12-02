@@ -136,7 +136,7 @@ function createEvidenceHarness(os: 'linux' | 'darwin', name: string) {
     [
       '#!/bin/sh',
       'case "$1:$2" in',
-      '  --version:) echo "smolvm 1.37.7";;',
+      '  --version:) echo "smolvm 1.38.2";;',
       '  machine:status) cat "$4/status";;',
       `  machine:data-dir) echo "$4/${linux ? '.cache' : 'Library/Caches'}/smolvm/vms/one";;`,
       '  *) exit 1;;',
@@ -462,7 +462,7 @@ describe('Linux evidence fixtures through the production verifier', () => {
       bindings: [RESTRICTED_BINDING],
       mounts: [TRANSCRIPT_MOUNT],
     };
-    // smolvm 1.37.7 writes one /32 or /128 per resolved allowed-host address.
+    // smolvm 1.38.2 writes one /32 or /128 per resolved allowed-host address.
     const vm = loadScenario('linux', 'restricted-binding', 'abx-restricted');
     vm.writeLaunch(
       patchLaunchResources('restricted-binding', {

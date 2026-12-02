@@ -35,6 +35,12 @@ const agent: AgentAdapter = {
   },
 };
 const darwin = detectHostTarget('darwin', 'arm64');
+
+/**
+ * Codex at the 0.172.0 pin that version-one Darwin packs recorded. No current adapter still matches
+ * a legacy pin, so the legacy read path is exercised with this historical one.
+ */
+const legacyCodex: AgentAdapter = { ...codex, install: { ...codex.install, version: '0.172.0' } };
 const amd64 = detectHostTarget('linux', 'x64');
 const pack = 'test pack bytes';
 const digest = createHash('sha256').update(pack).digest('hex');
@@ -50,8 +56,8 @@ afterEach(() => {
 
 describe('native image reuse', () => {
   it.each([
-    [darwin, 'd393f7985f01c416b0c908241854d4ca5bba46e6d0ecf1f0a4cd99cb1f10d865'],
-    [amd64, 'fb16df28334ca7141b4ed8a220eb94b9130d834b3cd3c4474aa433b546023d55'],
+    [darwin, '04c714c21b3ad3d55a7b8c55e875460ccef35ce73d358e6f313b8326f3bc45a6'],
+    [amd64, 'fb8336d61ec1c642811bbc5200a38958f52c21d426b80271a6b4fb90c14d3ea5'],
   ] as const)(
     'selects the reviewed base and six-agent catalog for $guestArch',
     (target, expected) => {
@@ -136,24 +142,24 @@ describe('native image reuse', () => {
     mkdirSync(images);
     const image = stageImage(images);
     writeFileSync(image.sidecar, pack);
-    const recipe = selectRecipe(darwin, [codex]);
+    const recipe = selectRecipe(darwin, [legacyCodex]);
     const path = join(images, 'current.json');
     const bytes =
       JSON.stringify({ version: 1, directory: image.id, selection: recipe.selection, digest }) +
       '\n';
     writeFileSync(path, bytes);
-    expect(readImage(directory, [codex], darwin)).toBe(image.sidecar);
+    expect(readImage(directory, [legacyCodex], darwin)).toBe(image.sidecar);
     expect(readReusableImage(images, recipe)).toBe(image.sidecar);
-    expect(() => readImage(directory, [codex], amd64)).toThrow('architecture does not match');
-    expect(() => readImage(directory, [codex], detectHostTarget('linux', 'arm64'))).toThrow(
+    expect(() => readImage(directory, [legacyCodex], amd64)).toThrow('architecture does not match');
+    expect(() => readImage(directory, [legacyCodex], detectHostTarget('linux', 'arm64'))).toThrow(
       'pinned guest artifacts',
     );
-    expect(() => readReusableImage(images, selectRecipe(darwin, [codex], bases))).toThrow(
+    expect(() => readReusableImage(images, selectRecipe(darwin, [legacyCodex], bases))).toThrow(
       'pinned guest artifacts',
     );
     writeFileSync(image.sidecar, 'other contents');
     expect(() => readReusableImage(images, recipe)).toThrow('template digest changed');
-    expect(() => readImage(directory, [codex], darwin)).toThrow('template digest changed');
+    expect(() => readImage(directory, [legacyCodex], darwin)).toThrow('template digest changed');
     expect(readFileSync(path, 'utf8')).toBe(bytes);
   });
 });

@@ -46,7 +46,7 @@ const success = (output: string): boolean => {
  */
 export const claudeAuthProbe: AuthProbe = {
   /**
-   * The flags are pinned to what Claude Code 2.1.332 accepts; change them with the pinned version.
+   * The flags are pinned to what Claude Code 2.1.334 accepts; change them with the pinned version.
    */
   args: [
     '--bare',

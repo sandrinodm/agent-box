@@ -6,7 +6,7 @@ Adapter for Antigravity (`agy`). The contract is in [agent-api](../agent-api/REA
 import { agy } from '@agent-box/agent-agy';
 ```
 
-Installs the pinned 1.5.17 Linux arm64 tarball from `storage.googleapis.com`, checked against a SHA-512 digest, and launches `agy --dangerously-skip-permissions`. A resumed conversation adds `--conversation <id>`.
+Installs the pinned 1.5.21 Linux arm64 tarball from `storage.googleapis.com`, checked against a SHA-512 digest, and launches `agy --dangerously-skip-permissions`. A resumed conversation adds `--conversation <id>`.
 
 `hosts` is empty. A box with no `google/account` or `google/api-key` selection starts with networking off, unless you pass `--allow`.
 

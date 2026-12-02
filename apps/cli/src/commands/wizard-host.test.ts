@@ -82,7 +82,7 @@ describe('readWizardHost', () => {
       backend: () => ({ binary: null, version: null, supported: false, error: 'missing smolvm' }),
     });
     const reading = readWizardHost({ ...context(failingList), platform }, 'forced-scratch');
-    expect(reading.dependencyHint).toContain(`smolvm-1.37.7-linux-${arch}.tar.gz`);
+    expect(reading.dependencyHint).toContain(`smolvm-1.38.2-linux-${arch}.tar.gz`);
     expect(reading.boxes).toEqual([]);
     expect(existsSync(home)).toBe(false);
     expect(readdirSync(here)).toEqual([]);

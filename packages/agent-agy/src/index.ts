@@ -51,18 +51,17 @@ export const agy: AgentAdapter = {
    * Pinned Antigravity CLI release tarballs and SHA-512 digests for amd64 and arm64 Linux guests.
    */
   install: {
-    version: '1.5.17',
+    version: '1.5.21',
     amd64: {
       kind: 'tarball',
       host: 'storage.googleapis.com',
       url:
-        'https://storage.googleapis.com/download/storage/v1/b/antigravity-public/o/' +
-        'antigravity-cli%2F1.5.17-4823843970351104%2Flinux-x64%2Fcli_linux_x64.tar.gz' +
-        '?generation=1795576152867675&alt=media',
+        'https://storage.googleapis.com/antigravity-public/antigravity-cli/' +
+        '1.5.21-6662629461196800/linux-x64/cli_linux_x64.tar.gz',
       hash: 'sha512',
       digest:
-        '71a967aa16e0ab5d87196bcd6772130bdab55b2fd768cd24d21b1da401ff9f602' +
-        '80b976cad3dc14a2d646233b0eaf8caf87c490eed73044d54550cbb3d8d67d2',
+        'bc704c0539f15dcf6f9b0661a68a2a5c18d63ef5e87061b677200e0c2f44cb93ab89' +
+        '20fd3db609cd54b061559620734955112fdc64900ddaa7c48ad621dc06ae',
       member: 'antigravity',
     },
     arm64: {
@@ -71,11 +70,11 @@ export const agy: AgentAdapter = {
       host: 'storage.googleapis.com',
       url:
         'https://storage.googleapis.com/antigravity-public/antigravity-cli/' +
-        '1.5.17-4823843970351104/linux-arm/cli_linux_arm64.tar.gz',
+        '1.5.21-6662629461196800/linux-arm/cli_linux_arm64.tar.gz',
       hash: 'sha512',
       digest:
-        'e4f086d0730b325cfd438ea90396ee78eb23a3110ef7f792824c8817b8d0432462b7' +
-        'b5f91b3d933fc1932a6f4ba73de505e2e96f44448c9fb2427292ead716f7',
+        '1a8bba2c2a1397b614be1df2101c5dad3f238a56332831ff464079ddafa1e893f6b5' +
+        'a68fb05a0f316e50ae4b5297acba93c1ddef230bcfe1192d23c14c49623d',
       member: 'antigravity',
     },
   },

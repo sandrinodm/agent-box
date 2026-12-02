@@ -134,7 +134,7 @@ jobs:
           make all test-native test-native-pty
           SCRIPTC_LINKER=clang python3 apps/cli/e2e/native/installed-host.py
 
-      - name: Install verified smolvm 1.37.7 for no-VM backend checks
+      - name: Install verified smolvm 1.38.2 for no-VM backend checks
         id: engine
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: sh .github/scripts/install-smolvm.sh
@@ -227,7 +227,7 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
 
-      - name: Install verified smolvm 1.37.7 for Linux x64
+      - name: Install verified smolvm 1.38.2 for Linux x64
         id: engine
         run: sh .github/scripts/install-smolvm.sh
 

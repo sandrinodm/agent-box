@@ -6,6 +6,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Changed
+
+- Require `smolvm 1.38.2` instead of `1.37.7`. Install it and rerun `abx auth verify`, because the smolvm version is part of each verification result.
+- Bump the pinned agents: Claude Code 2.1.334, Codex 0.173.0, Cursor CLI `2026.12.02-5c6ebdc`, and Antigravity 1.5.21. Host-managed Codex login now needs the host `codex` CLI at exactly 0.173.0. The new pins change the image recipe, so run `abx image build` to build an image with them.
+
 ## [0.1.0] - 2026-11-30
 
 ### Added

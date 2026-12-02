@@ -79,7 +79,7 @@ function makeSnapshot(): TuiSnapshot {
       homePath: '/Users/me/.abx',
       homeLayout: 2,
       homeExists: true,
-      backendVersion: 'smolvm 1.37.7',
+      backendVersion: 'smolvm 1.38.2',
       backendSupported: true,
       backendError: null,
       requirements: [],

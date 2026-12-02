@@ -78,19 +78,19 @@ export const claude: AgentAdapter = {
    * Pinned `@anthropic-ai/claude-code` npm package and native amd64 tarball metadata.
    */
   install: {
-    version: '2.1.332',
+    version: '2.1.334',
     amd64: {
       kind: 'npm',
       packageName: '@anthropic-ai/claude-code',
       tarball: {
-        url: 'https://registry.npmjs.org/@anthropic-ai/claude-code/-/claude-code-2.1.332.tgz',
+        url: 'https://registry.npmjs.org/@anthropic-ai/claude-code/-/claude-code-2.1.334.tgz',
         integrity:
-          'sha512-tvSh6bLvEbd97APD31AnojOrRC3AmcRj5R8sF8QIQitu3x2ucOb1kKmTkGDw41kjva+CGJfpkt+wYouk6yv56Q==',
+          'sha512-yMCkuvXBNicF9La9cXZyo2J1Szz1tbiihk5Bu9bGf5+QkC+xvd7ECx5UEuHVFY/f8w+pVN90HRKyWYtyMZuHRw==',
         native: {
           packageName: '@anthropic-ai/claude-code-linux-x64',
-          url: 'https://registry.npmjs.org/@anthropic-ai/claude-code-linux-x64/-/claude-code-linux-x64-2.1.332.tgz',
+          url: 'https://registry.npmjs.org/@anthropic-ai/claude-code-linux-x64/-/claude-code-linux-x64-2.1.334.tgz',
           integrity:
-            'sha512-f4JWhzwYutJIHScC7/dYOPX6s28tt7ZADhsOi8zwOHq5fFPEuUeChh2NMfinSg0GrUckYxaeebC4h0DqiKzLcw==',
+            'sha512-yTE0god52MSUmvLiIasNaY2H3ZRaeP5Utdke0WhmmrZA4QrekCh8ZvzYCDRaYSBNFCwbsAOtz4i7cWrbQH5EHw==',
           executable: 'claude',
           launcher: 'bin/claude.exe',
         },

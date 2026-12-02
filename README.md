@@ -13,7 +13,7 @@
 
 ## Quick start
 
-Install `abx`, then install [smolvm 1.37.7](https://github.com/smol-machines/smolvm/releases/tag/v1.37.7) (see [Install](#install) for the requirements and other options):
+Install `abx`, then install [smolvm 1.38.2](https://github.com/smol-machines/smolvm/releases/tag/v1.38.2) (see [Install](#install) for the requirements and other options):
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/sandrinodm/agent-box/main/scripts/install.sh | sh
@@ -73,11 +73,11 @@ Run `abx help auth <agent>` to see the routes for an agent, or `abx auth status`
 
 | Host platform          | Guest arch | Host requirements                                                                                                                                                              |
 | ---------------------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| macOS `arm64`          | `arm64`    | Apple Silicon, Git 2.39+ (Xcode Command Line Tools), [smolvm 1.37.7](https://github.com/smol-machines/smolvm/releases/tag/v1.37.7)                                             |
-| Linux `x86_64` (glibc) | `amd64`    | Unprivileged user with `/dev/kvm` access, local `ext4` for state, `/usr/bin/sqlite3`, Git 2.39+, [smolvm 1.37.7](https://github.com/smol-machines/smolvm/releases/tag/v1.37.7) |
+| macOS `arm64`          | `arm64`    | Apple Silicon, Git 2.39+ (Xcode Command Line Tools), [smolvm 1.38.2](https://github.com/smol-machines/smolvm/releases/tag/v1.38.2)                                             |
+| Linux `x86_64` (glibc) | `amd64`    | Unprivileged user with `/dev/kvm` access, local `ext4` for state, `/usr/bin/sqlite3`, Git 2.39+, [smolvm 1.38.2](https://github.com/smol-machines/smolvm/releases/tag/v1.38.2) |
 | Linux `arm64` (glibc)  | `arm64`    | Same as Linux `x86_64`                                                                                                                                                         |
 
-`abx` requires exactly `smolvm 1.37.7` and looks it up at fixed paths, never `PATH`: `~/.local/bin/smolvm` and `/usr/local/bin/smolvm`, plus `/opt/homebrew/bin/smolvm` on macOS or `/opt/smolvm/smolvm` on Linux. Set `ABX_SMOLVM` to override. On Linux, never run operational commands as `root` (only `status`, `help`, and `--version` run as `root`). Run `abx status` after installing to see distro-specific commands for anything missing.
+`abx` requires exactly `smolvm 1.38.2` and looks it up at fixed paths, never `PATH`: `~/.local/bin/smolvm` and `/usr/local/bin/smolvm`, plus `/opt/homebrew/bin/smolvm` on macOS or `/opt/smolvm/smolvm` on Linux. Set `ABX_SMOLVM` to override. On Linux, never run operational commands as `root` (only `status`, `help`, and `--version` run as `root`). Run `abx status` after installing to see distro-specific commands for anything missing.
 
 ### Install script
 

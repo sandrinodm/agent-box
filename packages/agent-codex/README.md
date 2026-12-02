@@ -6,7 +6,7 @@ Adapter for Codex. The contract is in [agent-api](../agent-api/README.md).
 import { codex } from '@agent-box/agent-codex';
 ```
 
-Installs `@openai/codex` 0.172.0 from npm and launches `codex --dangerously-bypass-approvals-and-sandbox`. That pin is also the version the Mac `codex` CLI must report for a host-managed login. The CLI compares the two exactly.
+Installs `@openai/codex` 0.173.0 from npm and launches `codex --dangerously-bypass-approvals-and-sandbox`. That pin is also the version the Mac `codex` CLI must report for a host-managed login. The CLI compares the two exactly.
 
 | Mode             | Kind           | What it does                                                                                        |
 | ---------------- | -------------- | --------------------------------------------------------------------------------------------------- |

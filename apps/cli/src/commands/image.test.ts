@@ -129,7 +129,15 @@ describe('imageCommand', () => {
       writeFileSync(join(directory, 'base.smolmachine'), pack);
       const digest = createHash('sha256').update(pack).digest('hex');
       const selection = currentCodexInstall();
-      const metadata = { version: 1, directory: 'template-abc123', digest, selection };
+      const artifactDigest = 'b883a8cdb10a1791208c36c9db2dbc6dd72b604b5f7aae40b54c736eb8748222';
+      const metadata = {
+        version: 2,
+        directory: 'template-abc123',
+        digest,
+        selection,
+        guestArch: 'arm64',
+        artifactDigest,
+      };
       writeFileSync(join(home, 'images', 'current.json'), JSON.stringify(metadata));
       const context: CommandContext = {
         ...CONTEXT,
@@ -157,8 +165,8 @@ describe('imageCommand', () => {
           agents: ['codex'],
           reused: true,
           guestArch: 'arm64',
-          metadataVersion: 1,
-          artifactDigest: null,
+          metadataVersion: 2,
+          artifactDigest,
         });
       } finally {
         error.mockRestore();

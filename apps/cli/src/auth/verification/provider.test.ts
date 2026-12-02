@@ -73,15 +73,7 @@ beforeEach(() => {
   mkdirSync(join(root, TEMPLATE), { recursive: true });
   const content = 'offline template for a mock test';
   writeFileSync(join(root, TEMPLATE, 'base.smolmachine'), content);
-  writeFileSync(
-    join(root, 'current.json'),
-    JSON.stringify({
-      version: 1,
-      directory: TEMPLATE,
-      digest: createHash('sha256').update(content).digest('hex'),
-      selection: '@openai/codex@0.172.0',
-    }),
-  );
+  nativeImage(home, MAC);
 });
 afterEach(() => rmSync(home, { recursive: true, force: true }));
 
@@ -89,10 +81,21 @@ describe('renewable provider verification', () => {
   it('requires live replacement, separate revocation and success on the sibling box', () => {
     const f = fixture();
     const linux = { ...f.host, target: detectHostTarget('linux', 'arm64') };
+    // A version-one record has no artifact digest, so no current pin can accept it.
+    writeFileSync(
+      join(home, 'images/current.json'),
+      JSON.stringify({
+        version: 1,
+        directory: TEMPLATE,
+        digest: DIGEST,
+        selection: '@openai/codex@0.173.0',
+      }),
+    );
     expect(() => verifyProvider(linux, CODEX, { config: CONFIG, resolve: f.resolve })).toThrow(
       'does not match the pinned guest artifacts',
     );
     expect(f.resolves).toEqual([]);
+    nativeImage(home, MAC);
 
     verifyProvider(f.host, CODEX, { config: CONFIG, resolve: f.resolve });
     expect(f.resolves).toEqual([false, true]);
@@ -111,8 +114,8 @@ describe('renewable provider verification', () => {
   });
 
   it.each([
-    ['arm64', 'b1df939e4204017e3d8c3bf86ba6e0f3ec835188542a6ba7a7af409ece3503a2'],
-    ['x64', 'dea238d7141aa6672051d2f2481726ffdef47d703c9d1ff8594de3c0e13cb91c'],
+    ['arm64', 'b883a8cdb10a1791208c36c9db2dbc6dd72b604b5f7aae40b54c736eb8748222'],
+    ['x64', '033ffd2a8a538a715ceaeff5d2b8b52e00537aa0cce0f5e53aadb41ba3a6f4ad'],
   ])('resolves both private grants for a matching Linux %s template', (arch, artifactDigest) => {
     const target = detectHostTarget('linux', arch);
     const fixtureHost = fixture();
@@ -123,7 +126,7 @@ describe('renewable provider verification', () => {
         version: 2,
         directory: TEMPLATE,
         digest,
-        selection: '@openai/codex@0.172.0',
+        selection: '@openai/codex@0.173.0',
         guestArch: target.guestArch,
         artifactDigest,
       }),
@@ -226,15 +229,15 @@ const LEGACY_RECEIPT =
 function nativeImage(directory: string, target = LINUX_ARM, id = TEMPLATE): void {
   const artifactDigest =
     target.arch === 'arm64'
-      ? 'b1df939e4204017e3d8c3bf86ba6e0f3ec835188542a6ba7a7af409ece3503a2'
-      : 'dea238d7141aa6672051d2f2481726ffdef47d703c9d1ff8594de3c0e13cb91c';
+      ? 'b883a8cdb10a1791208c36c9db2dbc6dd72b604b5f7aae40b54c736eb8748222'
+      : '033ffd2a8a538a715ceaeff5d2b8b52e00537aa0cce0f5e53aadb41ba3a6f4ad';
   writeFileSync(
     join(directory, 'images/current.json'),
     JSON.stringify({
       version: 2,
       directory: id,
       digest: DIGEST,
-      selection: '@openai/codex@0.172.0',
+      selection: '@openai/codex@0.173.0',
       guestArch: target.guestArch,
       artifactDigest,
     }),
@@ -420,7 +423,7 @@ describe('auth commands on scoped verification evidence', () => {
       'linux',
       'arm64',
       'smolvm',
-      'smolvm 1.37.7',
+      'smolvm 1.38.2',
       'virtio-net',
       TEMPLATE,
       policy,
@@ -448,7 +451,7 @@ describe('auth commands on scoped verification evidence', () => {
       valid.replace('arm64', 'x64'),
       valid.replace('virtio-net', 'other'),
       valid.replace(TEMPLATE, 'template-Other1'),
-      valid.replace('smolvm 1.37.7', 'smolvm 1.38.0'),
+      valid.replace('smolvm 1.38.2', 'smolvm 1.38.0'),
       valid.replace('linux\n', ''),
       valid.replace('linux', 'extra\nlinux'),
       valid + '\n',
@@ -662,7 +665,7 @@ const claudeFixture = (options: ClaudeFixtureOptions = {}) => {
 
         if (args.at(-1) === '--version') {
           events.push('version');
-          return { code: 0, stdout: options.version ?? '2.1.332 (Claude Code)\n', stderr: '' };
+          return { code: 0, stdout: options.version ?? '2.1.334 (Claude Code)\n', stderr: '' };
         }
 
         if (args.includes('verify-egress')) {
@@ -775,7 +778,7 @@ const fixture = (failure = '401') => {
         }
 
         if (args.includes('--version')) {
-          return { code: 0, stdout: 'codex-cli 0.172.0', stderr: '' };
+          return { code: 0, stdout: 'codex-cli 0.173.0', stderr: '' };
         }
 
         if (args[0] !== 'timeout' || args === MODE.prepareGuest || args.includes('verify-egress')) {
