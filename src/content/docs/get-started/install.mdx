@@ -1,6 +1,6 @@
 ---
 title: Install
-description: Install abx 0.2.0 with the install script, add smolvm 1.38.2, and check what your host needs.
+description: Install abx 0.2.1 with the install script, add smolvm 1.38.2, and check what your host needs.
 sidebar:
   order: 2
 ---
@@ -49,16 +49,16 @@ Set these as environment variables for `sh`:
 
 | Variable | Effect |
 | --- | --- |
-| `ABX_VERSION` | Install this release, for example `0.2.0`, instead of the latest stable one. A leading `v` is accepted. |
+| `ABX_VERSION` | Install this release, for example `0.2.1`, instead of the latest stable one. A leading `v` is accepted. |
 | `ABX_INSTALL_DIR` | Install `abx` into this directory instead of `~/.local/bin`. |
 | `ABX_VERIFY_ATTESTATION` | Set to `1` to also run [`gh attestation verify`](https://cli.github.com/manual/gh_attestation_verify) on the archive. Requires the GitHub CLI. |
 | `ABX_RELEASES_URL` | Base URL of the releases to download from, for mirrors and tests. Defaults to `https://github.com/sandrinodm/agent-box/releases`. Plain `http://` is accepted only when you set it explicitly. |
 
-For example, to install `0.2.0` and verify its provenance:
+For example, to install `0.2.1` and verify its provenance:
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/sandrinodm/agent-box/main/scripts/install.sh \
-  | ABX_VERSION=0.2.0 ABX_VERIFY_ATTESTATION=1 sh
+  | ABX_VERSION=0.2.1 ABX_VERIFY_ATTESTATION=1 sh
 ```
 
 ### macOS binary is unsigned
@@ -102,7 +102,7 @@ abx --version
 abx status
 ```
 
-`abx --version` prints `abx 0.2.0`. `abx status` never starts a VM or creates `~/.abx`, so it is safe to run on a fresh host. If it reports problems, fix them in the order it lists, then continue with the [quickstart](/get-started/quickstart/).
+`abx --version` prints `abx 0.2.1`. `abx status` never starts a VM or creates `~/.abx`, so it is safe to run on a fresh host. If it reports problems, fix them in the order it lists, then continue with the [quickstart](/get-started/quickstart/).
 
 ## Build from source
 

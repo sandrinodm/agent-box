@@ -18,7 +18,7 @@ curl -fsSL https://raw.githubusercontent.com/sandrinodm/agent-box/main/scripts/i
 To install a specific release, or to go back to one, set `ABX_VERSION`. A leading `v` is accepted.
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/sandrinodm/agent-box/main/scripts/install.sh | ABX_VERSION=0.2.0 sh
+curl -fsSL https://raw.githubusercontent.com/sandrinodm/agent-box/main/scripts/install.sh | ABX_VERSION=0.2.1 sh
 ```
 
 The script checks the archive against the release's `SHA256SUMS`, runs the downloaded binary to confirm that it reports `abx <version>`, and then replaces `abx` in `~/.local/bin` (or in `ABX_INSTALL_DIR`). Set `ABX_VERIFY_ATTESTATION=1` to also verify the build provenance with the GitHub CLI. See [Install](/get-started/install/) for all options.
@@ -34,7 +34,7 @@ Your boxes, workspaces and saved authentication live in `ABX_HOME` and are not t
 
 ## Upgrade smolvm
 
-Each `abx` release accepts exactly one smolvm version, which is 1.38.2 for `abx` 0.2.0. A different version fails with `Expected smolvm 1.38.2. Found ...`. Upgrade smolvm only to the version a newer `abx` release names, and upgrade `abx` first, since the older binary will not accept the newer smolvm.
+Each `abx` release accepts exactly one smolvm version, which is 1.38.2 for `abx` 0.2.1. A different version fails with `Expected smolvm 1.38.2. Found ...`. Upgrade smolvm only to the version a newer `abx` release names, and upgrade `abx` first, since the older binary will not accept the newer smolvm.
 
 <Steps>
 <Step title="Install the pinned version">
