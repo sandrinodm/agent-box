@@ -18,4 +18,4 @@ const repo = findRepository(process.cwd());
 
 Git runs at `/usr/bin/git`. Scratch directories are mode `0700` under the OS temporary directory. On Linux, a tmpfs scratch directory means the bundle is eating memory. Set `TMPDIR` to a disk-backed directory to avoid that. The CLI wires this up in `apps/cli/src/boxes/git.ts` and `landing.ts`.
 
-Depends on [`host-platform`](../host-platform/README.md). The user-facing rules are in [docs/git-workflow.md](../../docs/git-workflow.md).
+Depends on [`host-platform`](../host-platform/README.md). The user-facing rules are in [Review and land](https://sandrinodm.github.io/agent-box/git-workflow/review-and-land/).

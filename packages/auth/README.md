@@ -27,4 +27,4 @@ Access routes are `masked`, `global`, and `local`. `parseAccess`, `selectionAcce
 
 `AuthError` carries a `code`.
 
-Depends on [`agent-api`](../agent-api/README.md) and [`network`](../network/README.md). The user guide is [docs/authentication.md](../../docs/authentication.md).
+Depends on [`agent-api`](../agent-api/README.md) and [`network`](../network/README.md). The user guide is [Authentication](https://sandrinodm.github.io/agent-box/authentication/access-modes/).

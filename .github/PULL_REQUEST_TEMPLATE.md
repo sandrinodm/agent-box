@@ -9,4 +9,4 @@
 - [ ] `pnpm run lint` passes
 - [ ] `pnpm run test` passes
 - [ ] `pnpm run test:e2e:novm` passes
-- [ ] Updated docs (and `docs/reference.md` if CLI commands or flags changed)
+- [ ] Updated the [docs site](https://sandrinodm.github.io/agent-box/) (`docs-site` branch), including the [CLI reference](https://sandrinodm.github.io/agent-box/reference/cli/) if commands or flags changed

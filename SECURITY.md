@@ -27,7 +27,7 @@ Areas in scope for security reports:
 Out of scope:
 
 - Vulnerabilities inside third-party agent CLIs or upstream `smolvm` itself (please report those upstream, though we welcome a heads-up if a pin update is needed).
-- Compromising credentials explicitly granted to a guest via `--access local` or `--access global` (see [docs/authentication.md](docs/authentication.md)).
+- Compromising credentials explicitly granted to a guest via `--access local` or `--access global` (see [Access modes](https://sandrinodm.github.io/agent-box/authentication/access-modes/)).
 
 ## Supported Versions
 

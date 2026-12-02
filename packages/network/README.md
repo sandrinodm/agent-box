@@ -17,6 +17,6 @@ const policy = networkPolicy('restricted', ['api.anthropic.com']);
 
 `verifyNetwork(backend, status, policy, bindings, mounts)` compares the machine smolvm reports with the recorded policy and throws on any difference. `mounts` is the read-write host share the box expects, which is its `transcripts/` directory. Anything else shared with the host fails. `assertBindings` is the binding half of that check.
 
-The CLI calls `verifyNetwork` when it opens, stops, or renews a box, and when it verifies a credential. What the modes mean for a user is in [docs/network.md](../../docs/network.md).
+The CLI calls `verifyNetwork` when it opens, stops, or renews a box, and when it verifies a credential. What the modes mean for a user is in [Network policy](https://sandrinodm.github.io/agent-box/network/policy/).
 
 Depends on [`smolvm`](../smolvm/README.md). Used by [`auth`](../auth/README.md), [`images`](../images/README.md), and the CLI. `@agent-box/network/testing` exports `expectedNetEvidence`.

@@ -11,7 +11,7 @@ pnpm install --frozen-lockfile
 make
 ```
 
-`scriptc` compiles `src/native-main.ts` to a native binary for Apple Silicon macOS (`darwin-arm64`) or glibc Linux (`linux-x86_64`, `linux-arm64`). `musl` is out of scope. On Linux, `Makefile` sets `SCRIPTC_LINKER=clang`. `gcc` does not work. Release binaries are built on Ubuntu 24.04 and need glibc 2.39 or newer.
+`scriptc` compiles `src/native-main.ts` to a native binary for Apple Silicon macOS (`darwin-arm64`) or glibc Linux (`linux-x86_64`, `linux-arm64`). `musl` is out of scope. On Linux, `Makefile` sets `SCRIPTC_LINKER=clang`. `gcc` does not work. Release binaries are built on Ubuntu 24.04 and need the glibc version the release workflow measures for each archive (`GLIBC_2.38` for 0.1.0); the release notes record it.
 
 `make` writes `build/<os>-<arch>/abx` and publishes `build/abx`. `scriptc`, not `tsc`, decides whether the code builds.
 
