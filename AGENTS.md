@@ -61,7 +61,7 @@ Short, declarative SQLite queries (such as `packages/smolvm/src/machine-network.
    # or: pnpm run build:scripts / make scripts
    ```
    `scripts/build-embedded.mjs` uses Rolldown (`vite-plus/pack`) to bundle TypeScript entrypoints to deterministic Node 24 CJS strings and emits the `*.gen.ts` files along with their SHA-256 digests.
-3. **Update recipe digests if guest bundles changed**: `packages/images/src/recipe.test.ts`, `apps/cli/src/auth/verification/provider.test.ts`, and `apps/cli/src/status/readiness.test.ts` pin expected `artifactDigest` values that include `GUEST_CLI_DIGEST` and `GUEST_SESSION_DIGEST`.
+3. **Update recipe digests if guest bundles changed**: `packages/images/src/recipe.test.ts`, `apps/cli/src/auth/verification/provider.test.ts`, `apps/cli/src/status/readiness.test.ts`, and `apps/cli/src/boxes/lifecycle.test.ts` pin expected `artifactDigest` values that include `GUEST_CLI_DIGEST` and `GUEST_SESSION_DIGEST`.
 4. **Test**:
    - Unit-test guest command functions directly in `packages/guest/src/**/*.test.ts`.
    - Test host-built `guestCommand(...)` argv arrays end-to-end on macOS or Linux using `runGuestCommand` / `resolveGuestTestCommand` from `@agent-box/guest/testing` (which strips `timeout` and maps `/usr/local/libexec/abx-guest` to a cached `.cjs` copy of the generated bundle).

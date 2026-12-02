@@ -31,7 +31,7 @@ export type ImageReadiness = {
   /**
    * Publication schema version of the stored descriptor.
    */
-  metadataVersion: 1 | 2 | null;
+  metadataVersion: 2 | null;
 
   /**
    * SHA-256 of the reviewed build inputs for a version-two image.
@@ -209,9 +209,7 @@ export const readReadiness = (sources: ReadinessSources): Readiness => {
   const image = tryImage(home);
   // Verification evidence is keyed by the image, so a damaged image has none to read.
   const config = readAuthConfig(configPath(home));
-  const compatible =
-    image?.guestArch === sources.platform.host.guestArch &&
-    (image.metadataVersion !== 1 || sources.platform.host.os === 'darwin');
+  const compatible = image?.guestArch === sources.platform.host.guestArch;
   const { host, backend, requirements, install } = sources.platform;
   const evidence =
     compatible && image.template && image.digest
@@ -315,7 +313,7 @@ const nextSteps = (
       {
         argv: ['abx', 'image', 'build', '--rebuild'],
         needsTerminal: false,
-        reason: 'The base image metadata is damaged; rebuild the image.',
+        reason: 'The base image metadata is damaged or too old; rebuild the image.',
       },
     ];
   }
@@ -330,7 +328,7 @@ const nextSteps = (
     ];
   }
 
-  if (image.guestArch !== host.guestArch || (image.metadataVersion === 1 && host.os !== 'darwin')) {
+  if (image.guestArch !== host.guestArch) {
     return [
       {
         argv: ['abx', 'image', 'build', '--rebuild'],

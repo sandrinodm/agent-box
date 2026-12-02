@@ -20,9 +20,13 @@ const HOSTS = [
   {
     system: 'darwin',
     binary: '/opt/homebrew/bin/smolvm',
-    metadata: { version: 1 },
+    metadata: {
+      version: 2,
+      guestArch: 'arm64',
+      artifactDigest: ARM64_ARTIFACT,
+    },
     installHint: 'smolvm 1.38.2',
-    artifactDigest: null,
+    artifactDigest: ARM64_ARTIFACT,
   },
   {
     system: 'linux',

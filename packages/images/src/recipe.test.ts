@@ -9,14 +9,14 @@ import { pi } from '@agent-box/agent-pi';
 import { GUEST_CLI_DIGEST, GUEST_SESSION_DIGEST } from '@agent-box/guest';
 import { detectHostTarget } from '@agent-box/host-platform';
 import { createHash } from 'node:crypto';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vite-plus/test';
 
 import { readMetadata } from './metadata.ts';
 import { selectRecipe } from './recipe.ts';
-import { publishImage, readImage, readReusableImage, stageImage } from './store.ts';
+import { publishImage, readReusableImage, stageImage } from './store.ts';
 
 /**
  * Synthetic catalogs exercise cache admission for both native architectures.
@@ -36,11 +36,6 @@ const agent: AgentAdapter = {
 };
 const darwin = detectHostTarget('darwin', 'arm64');
 
-/**
- * Codex at the 0.172.0 pin that version-one Darwin packs recorded. No current adapter still matches
- * a legacy pin, so the legacy read path is exercised with this historical one.
- */
-const legacyCodex: AgentAdapter = { ...codex, install: { ...codex.install, version: '0.172.0' } };
 const amd64 = detectHostTarget('linux', 'x64');
 const pack = 'test pack bytes';
 const digest = createHash('sha256').update(pack).digest('hex');
@@ -63,7 +58,6 @@ describe('native image reuse', () => {
     (target, expected) => {
       const recipe = selectRecipe(target, [agy, claude, codex, cursor, opencode, pi]);
       expect(recipe.artifactDigest).toBe(expected);
-      expect(recipe.acceptsLegacy).toBe(false);
     },
   );
 
@@ -135,31 +129,5 @@ describe('native image reuse', () => {
         bases,
       ),
     ).toThrow('No reviewed amd64 installer for opencode');
-  });
-
-  it('reads a Darwin legacy pack without writing and rejects a foreign target or changed sidecar', () => {
-    const images = join(directory, 'images');
-    mkdirSync(images);
-    const image = stageImage(images);
-    writeFileSync(image.sidecar, pack);
-    const recipe = selectRecipe(darwin, [legacyCodex]);
-    const path = join(images, 'current.json');
-    const bytes =
-      JSON.stringify({ version: 1, directory: image.id, selection: recipe.selection, digest }) +
-      '\n';
-    writeFileSync(path, bytes);
-    expect(readImage(directory, [legacyCodex], darwin)).toBe(image.sidecar);
-    expect(readReusableImage(images, recipe)).toBe(image.sidecar);
-    expect(() => readImage(directory, [legacyCodex], amd64)).toThrow('architecture does not match');
-    expect(() => readImage(directory, [legacyCodex], detectHostTarget('linux', 'arm64'))).toThrow(
-      'pinned guest artifacts',
-    );
-    expect(() => readReusableImage(images, selectRecipe(darwin, [legacyCodex], bases))).toThrow(
-      'pinned guest artifacts',
-    );
-    writeFileSync(image.sidecar, 'other contents');
-    expect(() => readReusableImage(images, recipe)).toThrow('template digest changed');
-    expect(() => readImage(directory, [legacyCodex], darwin)).toThrow('template digest changed');
-    expect(readFileSync(path, 'utf8')).toBe(bytes);
   });
 });

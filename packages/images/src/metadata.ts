@@ -38,7 +38,8 @@ export type ImageMetadata = {
   readonly directory: string;
   readonly digest: string;
   readonly selection: string;
-} & ({ readonly version: 1 } | ({ readonly version: 2 } & ArtifactIdentity));
+  readonly version: 2;
+} & ArtifactIdentity;
 
 /**
  * The native Linux guest and fingerprint of the base manifest and selected installs.
@@ -54,12 +55,6 @@ export type ArtifactIdentity = {
    */
   readonly artifactDigest: string;
 };
-
-/**
- * Version one predates architecture selection and describes only the ARM64 guest.
- */
-export const imageArch = (metadata: ImageMetadata): GuestArch =>
-  metadata.version === 1 ? 'arm64' : metadata.guestArch;
 
 /**
  * Publishes the descriptor through an atomic rename. Throws on file errors.
@@ -93,6 +88,10 @@ export const readMetadata = (directory: string): ImageMetadata | undefined => {
   } catch (error) {
     if (error instanceof Error && 'code' in error && error.code === 'ENOENT') {
       return undefined;
+    }
+
+    if (error instanceof ImageError) {
+      throw error;
     }
 
     throw invalidMetadata();
@@ -135,19 +134,22 @@ const decodeCommonFields = (data: {
 };
 
 /**
- * Validates raw JSON from `current.json` as a version-one or version-two `ImageMetadata` record.
- * Rejects unknown fields in version two and throws `invalidMetadata()` on any schema violation.
+ * Validates raw JSON from `current.json` as a version-two `ImageMetadata` record. Rejects unknown
+ * fields and throws `invalidMetadata()` on any schema violation.
  */
 const decodeMetadata = (data: unknown): ImageMetadata => {
   if (!isRecord(data)) {
     throw invalidMetadata();
   }
 
-  const common = decodeCommonFields(data);
-  if (data.version === 1 && !('guestArch' in data) && !('artifactDigest' in data)) {
-    return { ...common, version: 1 };
+  if (data.version === 1) {
+    throw new ImageError(
+      'image-invalid',
+      'The offline template was built by an abx release before 0.1.0. Rebuild the image.',
+    );
   }
 
+  const common = decodeCommonFields(data);
   const { guestArch, artifactDigest } = data;
   if (
     data.version !== 2 ||
