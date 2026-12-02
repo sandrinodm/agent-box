@@ -53,6 +53,7 @@ export type BoxRow = RowBase &
         network: { mode: string; hosts: ReadonlyArray<string> };
         machine: string;
         access: Array<string>;
+        connectors: ReadonlyArray<string>;
         sessions: Array<SessionJson> | null | undefined;
       }
     | { kind: 'incomplete' }
@@ -202,6 +203,7 @@ function terminalBoxRow(row: BoxRow, all: boolean) {
       notes: [
         'Machine  ' + row.machine,
         ...row.access.map((entry) => 'Access   ' + entry),
+        ...row.connectors.map((agent) => 'Access   ' + agent + ' account connectors'),
         ...(row.sessions ?? []).map(sessionNote),
       ],
     };
@@ -287,6 +289,11 @@ export type BoxJson = {
   readonly access: ReadonlyArray<string>;
 
   /**
+   * Agents whose account connectors the box turned on; empty unless the box is ready.
+   */
+  readonly connectors: ReadonlyArray<string>;
+
+  /**
    * The diagnostic message for an error or missing-state row.
    */
   readonly message: string | null;
@@ -311,6 +318,7 @@ export function jsonRow(row: BoxRow): BoxJson {
       network: { mode: row.network.mode, hosts: row.network.hosts },
       machine: row.machine,
       access: row.access,
+      connectors: row.connectors,
       message: null,
     };
   }
@@ -323,6 +331,7 @@ export function jsonRow(row: BoxRow): BoxJson {
       network: null,
       machine: null,
       access: [],
+      connectors: [],
       message: null,
     };
   }
@@ -334,6 +343,7 @@ export function jsonRow(row: BoxRow): BoxJson {
     network: null,
     machine: null,
     access: [],
+    connectors: [],
     message: row.message,
   };
 }

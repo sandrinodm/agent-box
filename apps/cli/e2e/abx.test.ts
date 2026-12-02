@@ -460,41 +460,34 @@ describe('compiled abx against disposable smolvm machines', () => {
     );
   }
 
-  it(
-    'verifies the Claude API key through its adapter probe and rejects a placeholder first',
-    () => {
-      onTestFinished(resetConfig);
-      // A missing pass entry fails only at resolution, after the generic verifier has checked the
-      // pinned version, the binding handle, denied egress and Anthropic's rejection of a made-up key.
-      const from = `pass://abx-e2e/missing-${Date.now()}`;
-      abx([
-        'auth',
-        'set',
-        'claude',
-        '--provider',
-        'anthropic',
-        '--mode',
-        'api-key',
-        '--from',
-        from,
-      ]);
-      const result = run([BIN, 'auth', 'verify', 'claude'], { timeout: AUTH_VERIFY_TIMEOUT_MS });
-      const stderr = output(result.stderr);
-      expect(result.exitCode).not.toBe(0);
-      expect(stderr).toContain('Boot a probe machine and reject a placeholder credential');
-      expect(stderr).toContain('Resolve the host credential');
-      expect(stderr).not.toContain('Could not confirm rejection');
-      expect(stderr).not.toContain('Run a live model turn');
-      expect(stderr).toContain('The pass provider could not resolve');
-      expect(machineNames().filter((name) => name.startsWith('abx-auth-verify-'))).toEqual([]);
-      const template = builtStatus.image.template!;
-      const receipts = readdirSync(join(home, 'images', template)).filter((name) =>
-        name.endsWith('.verified'),
-      );
-      expect(receipts).toEqual([]);
-    },
-    AUTH_VERIFY_TIMEOUT_MS,
-  );
+  for (const mode of ['api-key', 'oauth-token']) {
+    it(
+      `verifies the Claude ${mode} through its adapter probe and rejects a placeholder first`,
+      () => {
+        onTestFinished(resetConfig);
+        // A missing pass entry fails only at resolution, after the generic verifier has checked the
+        // pinned version, the binding handle, denied egress and Anthropic's rejection of a made-up
+        // credential.
+        const from = `pass://abx-e2e/missing-${Date.now()}`;
+        abx(['auth', 'set', 'claude', '--provider', 'anthropic', '--mode', mode, '--from', from]);
+        const result = run([BIN, 'auth', 'verify', 'claude'], { timeout: AUTH_VERIFY_TIMEOUT_MS });
+        const stderr = output(result.stderr);
+        expect(result.exitCode).not.toBe(0);
+        expect(stderr).toContain('Boot a probe machine and reject a placeholder credential');
+        expect(stderr).toContain('Resolve the host credential');
+        expect(stderr).not.toContain('Could not confirm rejection');
+        expect(stderr).not.toContain('Run a live model turn');
+        expect(stderr).toContain('The pass provider could not resolve');
+        expect(machineNames().filter((name) => name.startsWith('abx-auth-verify-'))).toEqual([]);
+        const template = builtStatus.image.template!;
+        const receipts = readdirSync(join(home, 'images', template)).filter((name) =>
+          name.endsWith('.verified'),
+        );
+        expect(receipts).toEqual([]);
+      },
+      AUTH_VERIFY_TIMEOUT_MS,
+    );
+  }
 
   for (const [agent, version] of AGENT_VERSIONS) {
     it(

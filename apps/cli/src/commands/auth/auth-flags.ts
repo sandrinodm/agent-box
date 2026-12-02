@@ -10,7 +10,7 @@ export const AUTH_FLAG_NAMES = {
   provider: '--provider',
 
   /**
-   * Selects the authentication or login method; defaults to `api-key` for `auth set`.
+   * Selects the authentication or login method; defaults to the agent's `defaultAuthMode`.
    */
   mode: '--mode',
 
@@ -59,7 +59,7 @@ export const PROVIDER_FLAG = flag(
  */
 export const MODE_FLAG = flag(AUTH_FLAG_NAMES.mode, 'Select a login method.', {
   value: 'MODE',
-  default: 'api-key',
+  default: "the agent's default mode, listed by abx help auth <agent>",
 });
 
 /**
@@ -77,7 +77,7 @@ export const ACCESS_FLAG = flag(
  */
 export const FROM_FLAG = flag(
   AUTH_FLAG_NAMES.from,
-  'Save a secret reference. Omitting it for an API key prompts for the key on a terminal.',
+  'Save a secret reference. Omitting it for an API key or token prompts for it on a terminal.',
   { value: 'URI' },
 );
 

@@ -314,6 +314,11 @@ export const pi: AgentAdapter = {
   ],
 
   /**
+   * `abx auth set pi` saves an API key unless `--mode` says otherwise.
+   */
+  defaultAuthMode: 'api-key',
+
+  /**
    * Builds the guest argv vector by prepending the `pi` binary to caller-supplied arguments.
    */
   launch: (args) => ['pi'].concat(args),

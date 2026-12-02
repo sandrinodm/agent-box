@@ -2,6 +2,7 @@ export { AUTH_PROBE_PROMPT, AUTH_PROBE_REPLY, isAuthProbeReply } from './auth-pr
 export type {
   AgentAdapter,
   AgentAuthMode,
+  AgentConnectors,
   AgentConversation,
   AgentCredential,
   AgentInstall,
@@ -15,7 +16,7 @@ export type {
   NativeLoginAuthMode,
   UnsupportedAuthMode,
 } from './contract.ts';
-export { bindsCredential } from './contract.ts';
+export { bindsCredential, connectorsActive } from './contract.ts';
 export type {
   GrantIdentity,
   HostLoginAccess,

@@ -90,6 +90,7 @@ export const listCommand: Command = {
     description:
       'Every box in scope. "workspace" is the folder the workspace registry records, and null when neither the registry nor the box records one. ' +
       '"kind" is null for a machine whose workspace is not registered. "state", "network" and "machine" are null unless status is "ready". ' +
+      '"connectors" lists the agents whose account connectors the box turned on, empty unless status is "ready". ' +
       '"message" explains an "error" or "missing-state" row. "sessions" is present only with --sessions: the sessions the box recorded, or null unless the box is ready and running. ' +
       '"running" is whether the session is live in the guest, or null when the guest could not be asked. "conversationState" is updated on the next launch of the session.',
     shape: {
@@ -104,6 +105,7 @@ export const listCommand: Command = {
           network: { mode: 'off | restricted', hosts: ['string'] },
           machine: 'string | null',
           access: ['string'],
+          connectors: ['string'],
           message: 'string | null',
           sessions: [
             {
@@ -276,6 +278,7 @@ const readBoxRow = (
       network: box.network,
       machine: status.name,
       access: describeBoxAccess(box),
+      connectors: box.connectors ?? [],
       sessions: options.sessions ? readSessions(backend, box, status) : undefined,
     };
   } catch (error) {

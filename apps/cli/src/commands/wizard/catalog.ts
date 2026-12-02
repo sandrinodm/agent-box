@@ -221,10 +221,10 @@ export const WORKSPACE_ITEMS = [
  */
 export const AUTH_PROMPTS = {
   /**
-   * An API key, prompted for unless a reference is given.
+   * An API key or token, prompted for unless a reference is given.
    */
   credential:
-    'abx auth set prompts on this terminal for the key and saves it in the keychain. ' +
+    'abx auth set prompts on this terminal for the secret and saves it in the keychain. ' +
     'Add --from URI to save a secret reference instead.',
 
   /**

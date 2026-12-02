@@ -17,12 +17,14 @@ import {
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { describe, expect, it } from 'vite-plus/test';
+import { describe, expect, it, vi } from 'vite-plus/test';
 
-import type { Box } from './state.ts';
+import type { Box, PlannedBox } from './state.ts';
 
+import { requireAgent } from '../agents.ts';
+import { writeAuthConfig } from '../auth/config.ts';
 import { assertLockLocation, LOCK } from '../lock.fixture.ts';
-import { planBox } from './creation-plan.ts';
+import { checkFixedOptions, planBox } from './creation-plan.ts';
 import { openGitBox, openOrCreateBox } from './lifecycle.ts';
 import { boxLabels, machineName } from './machine.ts';
 import { ensureTestWorkspace, mountedStatus, storeBox } from './state.fixture.ts';
@@ -76,6 +78,72 @@ describe('planBox', () => {
     } finally {
       rmSync(home, { recursive: true, force: true });
     }
+  });
+});
+
+describe('planBox account connectors', () => {
+  const claude = requireAgent('claude');
+  const LOGIN = { agent: 'claude' as const, provider: 'anthropic', mode: 'login' };
+  const plan = (
+    config: { from?: string; connectors: Array<'claude'> },
+    connectors?: boolean,
+  ): Box | PlannedBox => {
+    const home = mkdtempSync(join(tmpdir(), 'abx-plan-connectors-'));
+    vi.stubEnv('ABX_HOME', home);
+    try {
+      // Writing the config first opens the empty home, which gives it the abx layout marker.
+      const agents = config.from ? [{ ...LOGIN, from: config.from }] : [];
+      writeAuthConfig({ agents, github: [], connectors: config.connectors });
+      writeImageFixture(home);
+      const context = {
+        target: detectHostTarget('darwin', 'arm64'),
+        home,
+        repo: null,
+        workspaceId: SCRATCH_ID,
+        kind: 'scratch' as const,
+        directory: home,
+        backend: mockBackend(emptyStatus(), []),
+        lock: LOCK,
+      };
+      return planBox(context, BOX, { ...DEFAULT_OPTIONS, primary: claude, connectors }).box;
+    } finally {
+      vi.unstubAllEnvs();
+      rmSync(home, { recursive: true, force: true });
+    }
+  };
+
+  it('allows the connector proxy only when connectors are on for the in-guest login', () => {
+    const on = plan({ from: 'native://guest', connectors: ['claude'] });
+    expect(on.connectors).toEqual(['claude']);
+    expect(on.network.hosts).toContain('mcp-proxy.anthropic.com');
+
+    const off = plan({ from: 'native://guest', connectors: [] });
+    expect(off.connectors).toBeUndefined();
+    expect(off.network.hosts).not.toContain('mcp-proxy.anthropic.com');
+  });
+
+  it('lets --connectors and --no-connectors override the saved setting', () => {
+    expect(
+      plan({ from: 'native://guest', connectors: ['claude'] }, false).connectors,
+    ).toBeUndefined();
+    const forced = plan({ from: 'native://guest', connectors: [] }, true);
+    expect(forced.connectors).toEqual(['claude']);
+    expect(forced.network.hosts).toContain('mcp-proxy.anthropic.com');
+  });
+
+  it('records connectors but allows nothing extra for a login that cannot load them', () => {
+    const box = plan({ connectors: ['claude'] });
+    expect(box.connectors).toEqual(['claude']);
+    expect(box.network.hosts).toEqual(['api.anthropic.com']);
+  });
+
+  it('keeps connectors fixed once the box exists', () => {
+    const box = { ...plan({ from: 'native://guest', connectors: ['claude'] }), transcripts: '/t' };
+    const options = { ...DEFAULT_OPTIONS, primary: claude };
+    expect(() => checkFixedOptions(box, { ...options, connectors: true })).not.toThrow();
+    expect(() => checkFixedOptions(box, { ...options, connectors: false })).toThrow(
+      'Account connectors are fixed when a box is created.',
+    );
   });
 });
 

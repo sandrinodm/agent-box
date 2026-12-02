@@ -95,6 +95,7 @@ describe('compiled command help', () => {
       'status',
       'set',
       'login',
+      'connectors',
       'verify',
       'refresh',
       'revoke',

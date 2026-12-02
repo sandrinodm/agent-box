@@ -394,6 +394,7 @@ describe('wizard model, full loop', () => {
     pick(wizard, 'Set up authentication');
     pick(wizard, 'Claude Code');
     expect(rows(wizard)).toEqual([
+      'anthropic / oauth-token · masked [unverified]',
       'anthropic / api-key · masked [unverified]',
       'anthropic / login · global [experimental]',
       'anthropic / login · local [unverified]',

@@ -1,8 +1,12 @@
-import { describe, expect, it } from 'vite-plus/test';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { describe, expect, it, vi } from 'vite-plus/test';
 
 import type { ArgumentSpec } from '../flags.ts';
 
 import { requireAgent } from '../../agents.ts';
+import { readAuthConfig } from '../../auth/config.ts';
 import { LOCK } from '../../lock.fixture.ts';
 import { flag, parseArgs } from '../flags.ts';
 import { UsageError } from '../usage-error.ts';
@@ -15,7 +19,7 @@ import {
   PROVIDER_FLAG,
   REPO_FLAG,
 } from './auth-flags.ts';
-import { runAuthLogin, runAuthSet, selectMode } from './configure.ts';
+import { runAuthConnectors, runAuthLogin, runAuthSet, selectMode } from './configure.ts';
 
 const codex = requireAgent('codex');
 const claude = requireAgent('claude');
@@ -62,6 +66,15 @@ describe('selectMode', () => {
     expect(() => selectMode(claude, apiKey, 'profile')).toThrow('--profile selects a host-managed');
   });
 
+  it("uses the agent's default mode when --mode is omitted", () => {
+    const omitted = { provider: undefined, mode: undefined, access: undefined };
+    expect(selectMode(claude, omitted, 'set').mode).toBe('oauth-token');
+    expect(selectMode(codex, omitted, 'set').mode).toBe('api-key');
+    expect(() => selectMode(requireAgent('cursor'), omitted, 'set')).toThrow(
+      'No available cursor mode',
+    );
+  });
+
   it('names the status command when nothing matches', () => {
     const selection = { provider: 'nobody', mode: 'device', access: undefined };
     expect(() => selectMode(codex, selection, 'set')).toThrow('abx auth status codex');
@@ -80,8 +93,8 @@ describe('selectMode access routes', () => {
   });
 
   it('never selects an unsupported mode', () => {
-    const selection = { provider: 'anthropic', mode: 'oauth-token', access: undefined };
-    expect(() => selectMode(claude, selection, 'set')).toThrow('No available claude mode');
+    const selection = { provider: 'openai', mode: 'login', access: undefined };
+    expect(() => selectMode(codex, selection, 'set')).toThrow('No available codex mode');
   });
 
   it('refuses abx auth login for a mode without a host login', () => {
@@ -104,6 +117,10 @@ describe('auth configuration commands rejecting options up front', () => {
     }
   });
 
+  it('refuses account connectors for an agent without them', () => {
+    expect(() => runAuthConnectors(codex, true, LOCK)).toThrow('codex has no account connectors.');
+  });
+
   it('rejects GitHub options for an agent', () => {
     expect(() => set(claude, ['--repo', 'o/r'])).toThrow(
       '--repo and --checkout apply only to abx auth set github.',
@@ -118,6 +135,29 @@ describe('auth configuration commands rejecting options up front', () => {
         `For ${access} access, use abx auth set codex --access ${access}.`,
       );
       expect(() => login(argv)).toThrow(UsageError);
+    }
+  });
+});
+
+describe('account connectors setting', () => {
+  it('turns connectors on and off and keeps them when abx auth set changes the mode', () => {
+    const home = mkdtempSync(join(tmpdir(), 'abx-connectors-'));
+    vi.stubEnv('ABX_HOME', join(home, 'abx'));
+    try {
+      runAuthConnectors(claude, true, LOCK);
+      expect(readAuthConfig().connectors).toEqual(['claude']);
+
+      set(claude, ['--from', 'op://Development/Anthropic/oauth-token']);
+      expect(readAuthConfig()).toMatchObject({
+        agents: [{ agent: 'claude', provider: 'anthropic', mode: 'oauth-token' }],
+        connectors: ['claude'],
+      });
+
+      runAuthConnectors(claude, false, LOCK);
+      expect(readAuthConfig().connectors).toEqual([]);
+    } finally {
+      vi.unstubAllEnvs();
+      rmSync(home, { recursive: true, force: true });
     }
   });
 });

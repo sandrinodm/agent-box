@@ -410,6 +410,11 @@ export const opencode: AgentAdapter = {
   ],
 
   /**
+   * `abx auth set opencode` saves an API key unless `--mode` says otherwise.
+   */
+  defaultAuthMode: 'api-key',
+
+  /**
    * Builds the guest command vector with `--auto` enabled for non-interactive tool approvals.
    */
   launch: (args) => ['opencode', '--auto'].concat(args),

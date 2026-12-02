@@ -6,6 +6,7 @@ import { isatty } from 'node:tty';
 
 import type { AuthConfig } from '../../auth/config.ts';
 import type { boxRenewalStatus } from '../../boxes/credentials/renewal-status.ts';
+import type { JsonOutput } from '../command.ts';
 import type { AuthSubject } from './subject.ts';
 
 import { AGENT_NAMES, authModeStatus, availableAuthAccess, getAgent } from '../../agents.ts';
@@ -168,7 +169,17 @@ type AgentStatusJson = {
    * Expanded list of auth mode rows, one per supported access route (or one for unsupported modes).
    */
   modes: Array<AuthModeJson>;
+
+  /**
+   * Whether new boxes load the agent's account connectors, or null when the agent offers none.
+   */
+  connectors: ConnectorState | null;
 };
+
+/**
+ * Saved account-connector setting of an agent.
+ */
+type ConnectorState = 'on' | 'off';
 
 /**
  * Top-level payload emitted by `abx auth status --json`.
@@ -183,6 +194,50 @@ export type AuthStatusDocument = {
    * GitHub summary, or null when filtered to a single agent subject.
    */
   github: GitHubStatusJson | null;
+};
+
+/**
+ * Documents the `abx auth status --json` payload for subject status and `--box` renewal queries.
+ */
+export const AUTH_STATUS_JSON: JsonOutput = {
+  /**
+   * Prose shown with the shape in `abx help auth status`.
+   */
+  description:
+    'Authentication support per agent and for GitHub. "configured" is the saved selection or ' +
+    'null. Each mode appears once per access route; unsupported modes have access null. ' +
+    '"connectors" is the account-connector setting, null for agents without connectors. ' +
+    '"agents" is empty for the github subject, and "github" is null for an agent subject. With --box the result contains box, machine, worker, action and credentials (agent, state, checkedAt and expiresAt in Unix milliseconds).',
+
+  /**
+   * Field names and value types of the subject status document.
+   */
+  shape: {
+    agents: [
+      {
+        name: 'string',
+        configured: {
+          provider: 'string',
+          mode: 'string',
+          access: 'masked | global | local',
+          profile: 'string | null',
+        },
+        modes: [
+          {
+            provider: 'string',
+            mode: 'string',
+            kind: 'credential | host-login | native-login | unsupported',
+            access: 'masked | global | local | null',
+            status: 'verified | unverified | experimental | unsupported',
+            configured: 'boolean',
+            description: 'string',
+          },
+        ],
+        connectors: 'on | off | null',
+      },
+    ],
+    github: { status: 'unverified', credentialBinding: 'boolean', mappings: 'number' },
+  },
 };
 
 /**
@@ -269,6 +324,25 @@ const showAgentStatus = (
     const verified = evidence?.(agent, mode) ?? false;
     showModeStatus(agent.id, mode, { selected, verified, terminal });
   }
+
+  showConnectorStatus(config, agent, terminal);
+};
+
+/**
+ * Prints the account-connector setting of an agent that offers connectors, and nothing otherwise.
+ */
+const showConnectorStatus = (config: AuthConfig, agent: AgentAdapter, terminal: boolean): void => {
+  const state = connectorState(config, agent);
+  if (state === null || agent.connectors === undefined) {
+    return;
+  }
+
+  if (terminal) {
+    console.log('  connectors  ·  ' + state);
+    console.log(modeDetail(agent.connectors.detail));
+  } else {
+    console.log(`${agent.id} connectors ${state}. ${agent.connectors.detail}`);
+  }
 };
 
 /**
@@ -310,7 +384,23 @@ function agentStatusJson(
     }
   }
 
-  return { name: agent.id, configured: configuredJson(agent, selected), modes };
+  return {
+    name: agent.id,
+    configured: configuredJson(agent, selected),
+    modes,
+    connectors: connectorState(config, agent),
+  };
+}
+
+/**
+ * Reads whether the agent's account connectors are on, or null when the agent offers none.
+ */
+function connectorState(config: AuthConfig, agent: AgentAdapter): ConnectorState | null {
+  if (agent.connectors === undefined) {
+    return null;
+  }
+
+  return config.connectors.includes(agent.id) ? 'on' : 'off';
 }
 
 /**
