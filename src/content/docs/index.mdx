@@ -23,6 +23,14 @@ curl -fsSL https://raw.githubusercontent.com/sandrinodm/agent-box/main/scripts/i
   <LinkButton href="/get-started/overview/" variant="secondary">Overview</LinkButton>
 </div>
 
+<Aside type="tip" title="Using a coding agent?">
+These docs are also published for agents at [`llms.txt`](https://sandrinodm.github.io/agent-box/llms.txt), an index with a Markdown version of every page. Copy this prompt into your agent:
+
+```text
+Read https://sandrinodm.github.io/agent-box/llms.txt, then fetch only the pages you need to help me install abx and run my first box.
+```
+</Aside>
+
 ## How it works
 
 You start an agent in a box from a Git checkout. The box runs in a smolvm microVM with its own disk and an allowlisted network, and in `masked` mode its credentials stay on the host. The agent commits to a guest branch. `abx diff` shows those commits, and `abx land` applies exactly what you reviewed to your checkout.
