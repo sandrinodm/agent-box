@@ -14,20 +14,20 @@ import { fixturePlatform } from '../platform/platform.fixture.ts';
 import { inspectRequirements } from '../platform/requirements.ts';
 import { readReadiness } from './readiness.ts';
 
-const ARM64_ARTIFACT = 'b1df939e4204017e3d8c3bf86ba6e0f3ec835188542a6ba7a7af409ece3503a2';
+const ARM64_ARTIFACT = 'b883a8cdb10a1791208c36c9db2dbc6dd72b604b5f7aae40b54c736eb8748222';
 
 const HOSTS = [
   {
     system: 'darwin',
     binary: '/opt/homebrew/bin/smolvm',
     metadata: { version: 1 },
-    installHint: 'smolvm 1.37.7',
+    installHint: 'smolvm 1.38.2',
     artifactDigest: null,
   },
   {
     system: 'linux',
     binary: '/home/fixture/.local/bin/smolvm',
-    installHint: 'smolvm-1.37.7-linux-arm64.tar.gz',
+    installHint: 'smolvm-1.38.2-linux-arm64.tar.gz',
     metadata: {
       version: 2,
       guestArch: 'arm64',
@@ -69,7 +69,7 @@ describe.each(HOSTS)(
   'readReadiness on $system',
   ({ system, binary, metadata, artifactDigest, installHint }) => {
     const readiness = (
-      backend: BackendProbe = { binary, version: 'smolvm 1.37.7', supported: true },
+      backend: BackendProbe = { binary, version: 'smolvm 1.38.2', supported: true },
     ) =>
       readReadiness({
         home,
@@ -175,7 +175,7 @@ describe.each(HOSTS)(
         binary: '/usr/local/bin/smolvm',
         version: 'smolvm 0.9.0',
         supported: false,
-        error: 'Expected smolvm 1.37.7. Found smolvm 0.9.0.',
+        error: 'Expected smolvm 1.38.2. Found smolvm 0.9.0.',
       };
       const result = readiness(backend);
       expect(result.backend).toEqual(backend);

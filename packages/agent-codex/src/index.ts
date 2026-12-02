@@ -20,7 +20,7 @@ const CHATGPT_HOST = 'chatgpt.com';
 /**
  * Codex's pinned guest and host authentication client version.
  */
-const CODEX_VERSION = '0.172.0';
+const CODEX_VERSION = '0.173.0';
 
 /**
  * Codex API keys and native ChatGPT device login use independent HTTP Responses routes.
@@ -50,14 +50,14 @@ export const codex: AgentAdapter = {
       kind: 'npm',
       packageName: '@openai/codex',
       tarball: {
-        url: 'https://registry.npmjs.org/@openai/codex/-/codex-0.172.0.tgz',
+        url: 'https://registry.npmjs.org/@openai/codex/-/codex-0.173.0.tgz',
         integrity:
-          'sha512-yHf/6wbw4Zvha2M2ylDhDrU9FgfKLYgV6xSzSjlz3gxQNsiVLkXo+fPGwBqvP0A5geLtZs9wAbq+1v7+ZVWJ0g==',
+          'sha512-DmeLXq5gNEktKqi4k3/VolB8oS5g36gtGbd5Oovuwj7wk5pRbtRb90KOvtUz4+2nZPh2GKC0apNxkVyYz/OD1A==',
         native: {
           packageName: '@openai/codex-linux-x64',
-          url: 'https://registry.npmjs.org/@openai/codex/-/codex-0.172.0-linux-x64.tgz',
+          url: 'https://registry.npmjs.org/@openai/codex/-/codex-0.173.0-linux-x64.tgz',
           integrity:
-            'sha512-YJq6Wz3PFXV5LZ0OQc3/o+gpM3pLmQ/8n8uM2zF/m0O/8zED+uSPT8Ln1KGRrqR8Q6eon9YdWlhueAunVTZ+eg==',
+            'sha512-1iXZmfXdp3fWRIAeqrExaXVubw695SpJS/HEMM7dfwTVkUdbGK1fVLkQIFT68HNwOAUkHZpvjEDargiRzNfBAg==',
           executable: 'vendor/x86_64-unknown-linux-musl/bin/codex',
           launcher: 'bin/codex.js',
         },

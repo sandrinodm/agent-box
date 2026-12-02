@@ -44,24 +44,20 @@ describe('compiled auth status', () => {
     try {
       // A home with content must carry the layout marker, or abx refuses it as foreign.
       writeFileSync(join(home, 'layout.json'), '{"layout":2}\n', { mode: 0o600 });
-      writeFileSync(launcher, '#!/bin/sh\necho "smolvm 1.37.7"\n', { mode: 0o700 });
+      writeFileSync(launcher, '#!/bin/sh\necho "smolvm 1.38.2"\n', { mode: 0o700 });
       mkdirSync(join(images, TEMPLATE), { recursive: true });
       writeFileSync(pack, content);
       const recipe = selectRecipe(TARGET, [agent]);
       writeFileSync(
         join(images, 'current.json'),
-        JSON.stringify(
-          TARGET.os === 'linux'
-            ? {
-                version: 2,
-                directory: TEMPLATE,
-                digest,
-                selection: recipe.selection,
-                guestArch: recipe.guestArch,
-                artifactDigest: recipe.artifactDigest,
-              }
-            : { version: 1, directory: TEMPLATE, digest, selection: '@openai/codex@0.172.0' },
-        ),
+        JSON.stringify({
+          version: 2,
+          directory: TEMPLATE,
+          digest,
+          selection: recipe.selection,
+          guestArch: recipe.guestArch,
+          artifactDigest: recipe.artifactDigest,
+        }),
       );
       writeReceipt(
         authReceipt({ home, backend: { identity: PINNED_BACKEND } }, TEMPLATE, agent, mode),

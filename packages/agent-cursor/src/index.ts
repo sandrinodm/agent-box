@@ -10,7 +10,7 @@ const EXECUTABLE = '/usr/local/bin/cursor';
 /**
  * Pinned Cursor CLI release identifier embedded in the Linux bundle download URLs.
  */
-const VERSION = '2026.11.22-e9042b2';
+const VERSION = '2026.12.02-5c6ebdc';
 
 /**
  * Host serving the pinned Linux Cursor CLI tarballs during image builds.
@@ -64,9 +64,9 @@ export const cursor: AgentAdapter = {
     amd64: {
       kind: 'directory-tarball',
       host: DOWNLOAD_HOST,
-      url: 'https://downloads.cursor.com/lab/2026.11.22-e9042b2/linux/x64/agent-cli-package.tar.gz',
+      url: 'https://downloads.cursor.com/lab/2026.12.02-5c6ebdc/linux/x64/agent-cli-package.tar.gz',
       hash: 'sha256',
-      digest: '7663b1c5d1b56e095ef8e23bef38d66df6cfd665c4873470214e0e411f0f97b3',
+      digest: '1c862771d9ca8e9a41c6837f72f442d829a3883b97432100b4615ea4495ee0a0',
       root: 'dist-package',
       launcher: 'cursor-agent',
       requiredFiles: ['node', 'index.js', 'package.json'],
@@ -78,7 +78,7 @@ export const cursor: AgentAdapter = {
       url: `https://${DOWNLOAD_HOST}/lab/${VERSION}/linux/arm64/agent-cli-package.tar.gz`,
       hash: 'sha256',
       // Measured from the vendor's Linux ARM64 bundle linked by https://cursor.com/install.
-      digest: '7b7dd0020fb9a2a9e1e7e3f39e2f9f512d1dd9577174ecda8aa82ac31dbc9565',
+      digest: '5b1ec6f3b3653ff71e69e4ad835bbee44dac839ec229e6160c97687bbb38e2ff',
       root: 'dist-package',
       launcher: 'cursor-agent',
       requiredFiles: ['node', 'index.js', 'package.json'],

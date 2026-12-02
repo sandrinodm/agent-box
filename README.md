@@ -7,13 +7,13 @@
 
 `abx` runs coding agents and shells in isolated [smolvm](https://github.com/smol-machines/smolvm) microVMs on Apple Silicon macOS and Linux (`x86_64`, `arm64`). Each box gets its own disk, allowlisted network, and guest Git branch; work returns to your checkout only after you review it with `abx diff` and apply it with `abx land`.
 
-> `0.1.0` is the first release. Expect breaking changes before `1.0`; see the [changelog](CHANGELOG.md).
+> `abx` is before `1.0`, so expect breaking changes between releases; see the [changelog](CHANGELOG.md).
 
 [Documentation](https://sandrinodm.github.io/agent-box/) · [Quickstart](https://sandrinodm.github.io/agent-box/get-started/quickstart/) · [CLI reference](https://sandrinodm.github.io/agent-box/reference/cli/) · [Authentication](https://sandrinodm.github.io/agent-box/authentication/access-modes/) · [Security](SECURITY.md)
 
 ## Quick start
 
-Install `abx`, then install [smolvm 1.37.7](https://github.com/smol-machines/smolvm/releases/tag/v1.37.7) (see [Install](#install) for the requirements and other options):
+Install `abx`, then install [smolvm 1.38.2](https://github.com/smol-machines/smolvm/releases/tag/v1.38.2) (see [Install](#install) for the requirements and other options):
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/sandrinodm/agent-box/main/scripts/install.sh | sh
@@ -73,11 +73,11 @@ Run `abx help auth <agent>` to see the routes for an agent, or `abx auth status`
 
 | Host platform          | Guest arch | Host requirements                                                                                                                                                              |
 | ---------------------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| macOS `arm64`          | `arm64`    | Apple Silicon, Git 2.39+ (Xcode Command Line Tools), [smolvm 1.37.7](https://github.com/smol-machines/smolvm/releases/tag/v1.37.7)                                             |
-| Linux `x86_64` (glibc) | `amd64`    | Unprivileged user with `/dev/kvm` access, local `ext4` for state, `/usr/bin/sqlite3`, Git 2.39+, [smolvm 1.37.7](https://github.com/smol-machines/smolvm/releases/tag/v1.37.7) |
+| macOS `arm64`          | `arm64`    | Apple Silicon, Git 2.39+ (Xcode Command Line Tools), [smolvm 1.38.2](https://github.com/smol-machines/smolvm/releases/tag/v1.38.2)                                             |
+| Linux `x86_64` (glibc) | `amd64`    | Unprivileged user with `/dev/kvm` access, local `ext4` for state, `/usr/bin/sqlite3`, Git 2.39+, [smolvm 1.38.2](https://github.com/smol-machines/smolvm/releases/tag/v1.38.2) |
 | Linux `arm64` (glibc)  | `arm64`    | Same as Linux `x86_64`                                                                                                                                                         |
 
-`abx` requires exactly `smolvm 1.37.7` and looks it up at fixed paths, never `PATH`: `~/.local/bin/smolvm` and `/usr/local/bin/smolvm`, plus `/opt/homebrew/bin/smolvm` on macOS or `/opt/smolvm/smolvm` on Linux. Set `ABX_SMOLVM` to override. On Linux, never run operational commands as `root` (only `status`, `help`, and `--version` run as `root`). Run `abx status` after installing to see distro-specific commands for anything missing.
+`abx` requires exactly `smolvm 1.38.2` and looks it up at fixed paths, never `PATH`: `~/.local/bin/smolvm` and `/usr/local/bin/smolvm`, plus `/opt/homebrew/bin/smolvm` on macOS or `/opt/smolvm/smolvm` on Linux. Set `ABX_SMOLVM` to override. On Linux, never run operational commands as `root` (only `status`, `help`, and `--version` run as `root`). Run `abx status` after installing to see distro-specific commands for anything missing.
 
 ### Install script
 

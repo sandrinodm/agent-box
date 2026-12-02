@@ -6,7 +6,7 @@ Adapter for the Cursor CLI. The contract is in [agent-api](../agent-api/README.m
 import { cursor } from '@agent-box/agent-cursor';
 ```
 
-Installs the pinned `2026.11.22-e9042b2` Linux arm64 bundle from `downloads.cursor.com` (`directory-tarball`, SHA-256) and puts a launcher at `/usr/local/bin/cursor`. It launches that path with `--disable-auto-update`.
+Installs the pinned `2026.12.02-5c6ebdc` Linux arm64 bundle from `downloads.cursor.com` (`directory-tarball`, SHA-256) and puts a launcher at `/usr/local/bin/cursor`. It launches that path with `--disable-auto-update`.
 
 `hosts` is empty. Without a saved `cursor/login` selection a Cursor box starts with networking off, unless you pass `--allow`.
 

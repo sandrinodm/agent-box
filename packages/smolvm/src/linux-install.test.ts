@@ -16,7 +16,7 @@ const launcher = home + '/.local/bin/smolvm';
 const system = '/opt/smolvm';
 const target = detectHostTarget('linux', 'arm64');
 const wrapper = fs.readFileSync(
-  new URL('./fixtures/smolvm-1.37.7-wrapper.fixture', import.meta.url),
+  new URL('./fixtures/smolvm-1.38.2-wrapper.fixture', import.meta.url),
 );
 let root: string;
 let foreign: string;

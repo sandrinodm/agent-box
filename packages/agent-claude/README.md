@@ -6,7 +6,7 @@ Adapter for Claude Code. The contract is in [agent-api](../agent-api/README.md).
 import { claude } from '@agent-box/agent-claude';
 ```
 
-Installs `@anthropic-ai/claude-code` 2.1.332 from npm and launches `claude --dangerously-skip-permissions`. A new conversation passes `--session-id`. An existing one passes `--resume`. `conversationProbe` reads `~/.claude/projects/-work/<id>.jsonl` to decide which.
+Installs `@anthropic-ai/claude-code` 2.1.334 from npm and launches `claude --dangerously-skip-permissions`. A new conversation passes `--session-id`. An existing one passes `--resume`. `conversationProbe` reads `~/.claude/projects/-work/<id>.jsonl` to decide which.
 
 | Mode                    | Kind           | What it does                                                                                                                                                               |
 | ----------------------- | -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

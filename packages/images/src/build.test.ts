@@ -353,12 +353,12 @@ describe('buildImage', () => {
     ]);
     expect(decodeJson(install?.args.at(-1) ?? '')).toEqual({
       kind: 'directory-tarball',
-      url: 'https://downloads.cursor.com/lab/2026.11.22-e9042b2/linux/arm64/agent-cli-package.tar.gz',
+      url: 'https://downloads.cursor.com/lab/2026.12.02-5c6ebdc/linux/arm64/agent-cli-package.tar.gz',
       hash: 'sha256',
-      digest: '7b7dd0020fb9a2a9e1e7e3f39e2f9f512d1dd9577174ecda8aa82ac31dbc9565',
+      digest: '5b1ec6f3b3653ff71e69e4ad835bbee44dac839ec229e6160c97687bbb38e2ff',
       root: 'dist-package',
       launcher: 'cursor-agent',
-      target: '/opt/agent-box/cursor-2026.11.22-e9042b2',
+      target: '/opt/agent-box/cursor-2026.12.02-5c6ebdc',
       executable: launcher,
       guestArch: 'arm64',
       requiredFiles: ['node', 'index.js', 'package.json'],
@@ -530,7 +530,7 @@ const fakeSmolvm = (
 
         const versions = new Map([
           ['/usr/local/bin/opencode', 'v2.4.3\n'],
-          ['/usr/local/bin/cursor', '2026.11.22-e9042b2\n'],
+          ['/usr/local/bin/cursor', '2026.12.02-5c6ebdc\n'],
           ['/usr/local/bin/pi', `${pi.install.version}\n`],
         ]);
         return {

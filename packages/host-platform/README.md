@@ -21,7 +21,7 @@ const status = hostStatus(detectHostTarget(), process.geteuid?.());
 | macOS arm64                     | `supported` |
 | Anything else                   | `refuse`    |
 
-`releaseArchitecture` spells `x64` as `x86_64` for a smolvm archive name. `SUPPORTED_VERSION` is `smolvm 1.37.7`. `SMOLVM_SHA256` is that version's Linux tarball digest.
+`releaseArchitecture` spells `x64` as `x86_64` for a smolvm archive name. `SUPPORTED_VERSION` is `smolvm 1.38.2`. `SMOLVM_SHA256` is that version's Linux tarball digest.
 
 ## Account
 
