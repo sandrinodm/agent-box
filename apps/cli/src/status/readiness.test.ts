@@ -14,7 +14,7 @@ import { fixturePlatform } from '../platform/platform.fixture.ts';
 import { inspectRequirements } from '../platform/requirements.ts';
 import { readReadiness } from './readiness.ts';
 
-const ARM64_ARTIFACT = 'b883a8cdb10a1791208c36c9db2dbc6dd72b604b5f7aae40b54c736eb8748222';
+const ARM64_ARTIFACT = '0ecb546d89742ba9ba5af5b847e187e6ab424b8fc18574dbba88f4fc600ba4f9';
 
 const HOSTS = [
   {

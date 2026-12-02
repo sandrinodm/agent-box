@@ -51,8 +51,8 @@ afterEach(() => {
 
 describe('native image reuse', () => {
   it.each([
-    [darwin, '04c714c21b3ad3d55a7b8c55e875460ccef35ce73d358e6f313b8326f3bc45a6'],
-    [amd64, 'fb8336d61ec1c642811bbc5200a38958f52c21d426b80271a6b4fb90c14d3ea5'],
+    [darwin, 'b0523460296c4714d12344828c4b97a24abf59d2790b65261cecddd54ac32615'],
+    [amd64, '0ac8b9750e34e47b508c808f8c2e6d3f30c4009faf8d0c42f56a1d826591e0f1'],
   ] as const)(
     'selects the reviewed base and six-agent catalog for $guestArch',
     (target, expected) => {

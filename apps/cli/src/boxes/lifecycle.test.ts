@@ -524,7 +524,7 @@ const mockBackend = (
 /**
  * Artifact digest of a Darwin ARM64 recipe with no agents. It changes with the guest bundles.
  */
-const EMPTY_ARM64_ARTIFACT = '314560677f3f0cf1cec2cf4367264559b502878ce68bc89e341bf4d896d4753d';
+const EMPTY_ARM64_ARTIFACT = '3dd0294a67f4101afe2951a43dfddc8548f6efa929fafa6318ba794110d13fce';
 
 const writeImageFixture = (home: string): string => {
   const directory = 'template-Ab1234';
