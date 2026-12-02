@@ -9,6 +9,7 @@ import { validateBoxName } from '../boxes/names.ts';
 import { noManagedBoxes, resolveBoxName } from '../boxes/selection.ts';
 import { noSuchBox, readBox, withBoxLock } from '../boxes/state.ts';
 import { CliError } from '../output/cli-error.ts';
+import { findLinkTarget } from '../workspaces/link.ts';
 import { NO_GIT_FLAG } from './command.ts';
 import { flag, unexpectedArgument } from './flags.ts';
 import { UsageError } from './usage-error.ts';
@@ -17,6 +18,12 @@ import { UsageError } from './usage-error.ts';
  * The all-workspaces scope shared by ls and stop.
  */
 export const ALL_BOXES = '--all';
+
+/**
+ * Targets a registered workspace directly by id, short id, name, or path instead of the current
+ * directory.
+ */
+export const WORKSPACE_FLAG = '--workspace';
 
 /**
  * Mutually exclusive target scope parsed for management commands (`ls`, `stop`).
@@ -40,7 +47,8 @@ type SelectionContext = Pick<CommandContext, 'openHost' | 'scratch' | 'boxConstr
 
 /**
  * The box a command addresses. An undefined name selects the workspace's only box. `cwd` overrides
- * the directory whose workspace is searched.
+ * the directory whose workspace is searched; `workspace` selects a registered workspace directly by
+ * id, short id, name, or path without reading a host folder marker.
  */
 export type BoxTarget = {
   /**
@@ -53,6 +61,11 @@ export type BoxTarget = {
    * workspace.
    */
   cwd?: string | undefined;
+
+  /**
+   * Optional registered workspace target (id, short id, name, or recorded path).
+   */
+  workspace?: string | undefined;
 };
 
 /**
@@ -92,6 +105,24 @@ export const allBoxesFlag = (description: string): Flag =>
   flag(ALL_BOXES, description, { short: '-a' });
 
 /**
+ * Builds the --workspace option of a box management command.
+ */
+export const workspaceFlag = (description: string): Flag =>
+  flag(WORKSPACE_FLAG, description, { value: 'WORKSPACE' });
+
+/**
+ * Reads an optional --workspace target and rejects combining it with --no-git.
+ */
+export const parseWorkspaceOption = (args: ParsedArgs, scratch = false): string | undefined => {
+  const workspace = args.value(WORKSPACE_FLAG);
+  if (workspace !== undefined && scratch) {
+    throw new UsageError(`Choose ${NO_GIT_FLAG} or ${WORKSPACE_FLAG}.`);
+  }
+
+  return workspace;
+};
+
+/**
  * Validates a box or session name typed by the user, naming which one was rejected.
  */
 export const parseName = (value: string, kind: 'box' | 'session'): string => {
@@ -125,6 +156,10 @@ export const parseBoxScope = (command: string, args: ParsedArgs, scratch = false
     throw new UsageError(`Choose ${NO_GIT_FLAG} or ${ALL_BOXES}.`);
   }
 
+  if (all && args.has(WORKSPACE_FLAG)) {
+    throw new UsageError(`Choose ${ALL_BOXES} or ${WORKSPACE_FLAG}.`);
+  }
+
   if (all && name !== undefined) {
     throw new UsageError(`Choose a box name or ${ALL_BOXES}.`);
   }
@@ -133,8 +168,8 @@ export const parseBoxScope = (command: string, args: ParsedArgs, scratch = false
 };
 
 /**
- * Resolves an existing box in the current workspace and runs a command under its lock. Throws if
- * the workspace has no boxes or no box has the requested name.
+ * Resolves an existing box in the current or explicitly named workspace and runs a command under
+ * its lock. Throws if the workspace has no boxes or no box has the requested name.
  */
 export const withSelectedBox = <Result>(
   context: SelectionContext,
@@ -143,6 +178,19 @@ export const withSelectedBox = <Result>(
 ): Result => {
   // An existing box implies an existing home, so a missing one is never created here.
   const host = context.openHost({ create: false });
+  if (target.workspace !== undefined) {
+    const resolved = findLinkTarget(host.home, target.workspace);
+    const { id, kind, path } = resolved.record;
+    const ctx: BoxContext = {
+      ...host,
+      repo: null,
+      workspaceId: id,
+      kind,
+      directory: kind === 'scratch' ? path : undefined,
+    };
+    return withWorkspaceBox(ctx, target.name, action);
+  }
+
   const workspace = resolveWorkspace({ scratch: context.scratch, cwd: target.cwd });
   const ctx = repoContext(host, { create: false, workspace });
   return withWorkspaceBox(ctx ?? workspace.kind, target.name, action);

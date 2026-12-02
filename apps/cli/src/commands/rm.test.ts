@@ -310,3 +310,36 @@ describe('removeCommand --json and --if-exists', () => {
     });
   });
 });
+
+describe('removeCommand --workspace', () => {
+  const ORPHAN_WORKSPACE_ID = 'c9e7bfe9-728c-4b4f-bdb0-ae917f05f3e2';
+  const ORPHAN_SHORT_ID = 'c9e7bfe9';
+
+  it('deletes a box from an unlinked or missing-folder workspace by short id without relinking', () => {
+    const missingFolder = join(root, 'deleted-project');
+    registerWorkspace(home, missingFolder, 'scratch', ORPHAN_WORKSPACE_ID);
+    const orphan = storeBox(home, {
+      ...makeBox('old-box'),
+      workspaceId: ORPHAN_WORKSPACE_ID,
+      workspacePath: missingFolder,
+      base: null,
+    });
+    const current = scratchBox('keep-me');
+    const context = { ...contextFor([stopped(orphan), stopped(current)]), scratch: false };
+    expect(rm(['old-box', '--workspace', ORPHAN_SHORT_ID, '--json'], context)).toBe(0);
+    expect(parseJsonOutput(printed.join('\n'))).toMatchObject({
+      removed: [{ name: 'old-box', id: orphan.id, machine: 'deleted' }],
+      absent: [],
+      failed: [],
+    });
+    expect(readBox(home, ORPHAN_WORKSPACE_ID, 'old-box')).toBeUndefined();
+    expect(readBox(home, REPO_ID, 'keep-me')).toBeDefined();
+    expect(deleted).toEqual([statusFor(orphan).name]);
+  });
+
+  it('rejects combining --workspace with --no-git', () => {
+    expect(() =>
+      rm(['old-box', '--workspace', ORPHAN_WORKSPACE_ID], { ...contextFor([]), scratch: true }),
+    ).toThrow(new UsageError('Choose --no-git or --workspace.'));
+  });
+});

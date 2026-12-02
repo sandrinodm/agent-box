@@ -104,6 +104,46 @@ describe('stop --json and --if-exists', () => {
   });
 });
 
+describe('stop --workspace', () => {
+  const ORPHAN_WORKSPACE_ID = 'c9e7bfe9-728c-4b4f-bdb0-ae917f05f3e2';
+  const ORPHAN_SHORT_ID = 'c9e7bfe9';
+
+  it('stops a box in another workspace by short id without relinking', () => {
+    withHome((home, printed) => {
+      const missingFolder = join(home, 'deleted-project');
+      registerWorkspace(home, missingFolder, 'scratch', ORPHAN_WORKSPACE_ID);
+      const orphan = storeBox(home, {
+        ...makeBox('orphan-task'),
+        workspaceId: ORPHAN_WORKSPACE_ID,
+        workspacePath: missingFolder,
+        base: null,
+      });
+      const calls: Array<Stop> = [];
+      const context = { ...contextFor(home, [statusFor(orphan)], calls), scratch: false };
+      expect(
+        run(['orphan-task', '--workspace', ORPHAN_SHORT_ID, '--force', '--json'], context),
+      ).toBe(0);
+      expect(parseJsonOutput(printed.join('\n'))).toEqual({
+        results: [{ name: 'orphan-task', id: orphan.id, result: 'stopped' }],
+        failed: [],
+      });
+      expect(calls).toEqual([{ name: machineName(orphan), force: false }]);
+    });
+  });
+
+  it('rejects combining --workspace with --all or --no-git', () => {
+    withHome((home) => {
+      const context = contextFor(home, [], []);
+      expect(() =>
+        run(['--all', '--workspace', ORPHAN_SHORT_ID], { ...context, scratch: false }),
+      ).toThrow('Choose --all or --workspace.');
+      expect(() =>
+        run(['task', '--workspace', ORPHAN_SHORT_ID], { ...context, scratch: true }),
+      ).toThrow('Choose --no-git or --workspace.');
+    });
+  });
+});
+
 const run = (argv: Array<string>, context: CommandContext): number =>
   stopCommand.run(parseArgs(argv, { command: 'stop', flags: stopCommand.flags }), context);
 

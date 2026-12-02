@@ -14,7 +14,15 @@ import { recordDiagnostic } from '../output/diagnostics.ts';
 import { classify, formatError } from '../output/errors.ts';
 import { beginActivity, endActivity, failActivity, failStep, step } from '../output/progress.ts';
 import { diagnostic, printResult } from '../output/terminal.ts';
-import { allBoxesFlag, BOX_ARGUMENT, parseBoxScope, withSelectedBox } from './box-selection.ts';
+import {
+  allBoxesFlag,
+  BOX_ARGUMENT,
+  parseBoxScope,
+  parseWorkspaceOption,
+  withSelectedBox,
+  WORKSPACE_FLAG,
+  workspaceFlag,
+} from './box-selection.ts';
 import { flag } from './flags.ts';
 import { JSON_FLAG, printJson } from './json-output.ts';
 
@@ -80,7 +88,7 @@ export const stopCommand: Command = {
   /**
    * Invocation synopsis accepting a box name or `--all` plus stop options.
    */
-  usage: [`abx stop [box | --all] [--force] [${IF_EXISTS}] [--json]`],
+  usage: [`abx stop [box | --all] [${WORKSPACE_FLAG} WORKSPACE] [--force] [${IF_EXISTS}] [--json]`],
 
   /**
    * Optional box name argument; omitted to target the sole box in the workspace or paired with
@@ -93,6 +101,9 @@ export const stopCommand: Command = {
    */
   flags: [
     allBoxesFlag('Stop managed boxes across all repositories and scratch directories.'),
+    workspaceFlag(
+      'Stop a box in a registered workspace by id, short id, name, or path without relinking.',
+    ),
     flag(
       FORCE,
       'Override the safety checks: stop a box with active guest processes, or force-stop one ' +
@@ -137,7 +148,7 @@ export const stopCommand: Command = {
    * Help notes explaining workspace scoping, disk preservation, and idempotent repeats.
    */
   notes: [
-    'Stop a box in the current workspace, or another one with -C DIR. ' +
+    `Stop a box in the current workspace, another one with -C DIR, or an unlinked workspace with ${WORKSPACE_FLAG} WORKSPACE. ` +
       'Use --all from any directory to stop every managed box.',
     'Stopping keeps the disk. Use abx rm to delete a box and its disk.',
     `Stopping a stopped box succeeds. With ${IF_EXISTS}, so does stopping a box that does not ` +
@@ -158,6 +169,7 @@ export const stopCommand: Command = {
    */
   run: (args, context) => {
     const { name, all } = parseBoxScope('stop', args, context.scratch);
+    const workspace = parseWorkspaceOption(args, context.scratch);
     const force = args.has(FORCE);
     const json = args.has(JSON_FLAG.name);
     if (all) {
@@ -172,7 +184,7 @@ export const stopCommand: Command = {
     beginActivity('Stop');
     const report: StopReport = { results: [], failed: [] };
     try {
-      withSelectedBox(context, { name }, (ctx, selected) => {
+      withSelectedBox(context, { name, workspace }, (ctx, selected) => {
         step(`Stop ${escapeOutput(selected)}`);
         const box = requireBox(ctx.home, ctx.workspaceId, selected);
         const result = stopBox(ctx, box, { force });
