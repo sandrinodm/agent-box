@@ -6,6 +6,7 @@ import type { AgentSelection } from './selection.ts';
 
 import { AuthError } from './errors.ts';
 import {
+  baseEnvironment,
   guestEnvironment,
   loginReference,
   parseAccess,
@@ -316,5 +317,47 @@ describe('guestEnvironment', () => {
     const environment = guestEnvironment(ADAPTER, UNSUPPORTED, selection({}));
     environment.EXTRA = 'x';
     expect(ADAPTER.environment).toEqual({ BASE: 'base' });
+  });
+});
+
+describe('account connectors', () => {
+  const WITH_CONNECTORS: AgentAdapter = {
+    ...ADAPTER,
+    connectors: {
+      detail: 'Test fixture.',
+      modes: [NATIVE.mode],
+      hosts: ['connectors.example.org'],
+      disabledEnvironment: { CONNECTORS: 'false' },
+    },
+  };
+  const native = selection({ from: 'native://guest' });
+
+  it('keeps connectors unloaded unless they are on for a mode that can use them', () => {
+    expect(guestEnvironment(WITH_CONNECTORS, NATIVE, native)).toEqual({
+      BASE: 'base',
+      CONNECTORS: 'false',
+      FROM_NATIVE: '1',
+    });
+    expect(guestEnvironment(WITH_CONNECTORS, CREDENTIAL, selection({}), true)).toEqual({
+      BASE: 'base',
+      CONNECTORS: 'false',
+      FROM_MODE: '1',
+    });
+    expect(baseEnvironment(WITH_CONNECTORS)).toEqual({ BASE: 'base', CONNECTORS: 'false' });
+  });
+
+  it('drops the disabling environment when they take effect', () => {
+    expect(guestEnvironment(WITH_CONNECTORS, NATIVE, native, true)).toEqual({
+      BASE: 'base',
+      FROM_NATIVE: '1',
+    });
+  });
+
+  it('changes nothing for an agent without connectors', () => {
+    expect(baseEnvironment(ADAPTER)).toEqual({ BASE: 'base' });
+    expect(guestEnvironment(ADAPTER, NATIVE, native, true)).toEqual({
+      BASE: 'base',
+      FROM_NATIVE: '1',
+    });
   });
 });

@@ -143,6 +143,12 @@ export type Box = {
   loginProfile?: string | undefined;
 
   /**
+   * Agents whose account connectors were turned on when the box was created. They load only when
+   * the agent's selected mode can use them.
+   */
+  connectors?: Array<string> | undefined;
+
+  /**
    * Agent ID whose credentials are in the middle of being revoked, if interrupted.
    */
   revoking?: string | undefined;
@@ -212,6 +218,7 @@ export const newBox = (
     bindings: details.bindings,
     auth: details.auth,
     loginProfile: details.loginProfile ? validateProfileName(details.loginProfile) : undefined,
+    connectors: details.connectors?.length ? details.connectors : undefined,
     revoking: undefined,
     ready: false,
     sessions: [],
@@ -475,6 +482,7 @@ export const withCredentialState = (box: Box, state: BoxCredentialState): Box =>
   bindings: state.bindings,
   auth: state.auth,
   loginProfile: box.loginProfile,
+  connectors: box.connectors,
   revoking: state.revoking,
   ready: box.ready,
   sessions: box.sessions,
@@ -499,6 +507,7 @@ export const withLanded = (box: Box, landed: string): Box => ({
   bindings: box.bindings,
   auth: box.auth,
   loginProfile: box.loginProfile,
+  connectors: box.connectors,
   revoking: box.revoking,
   ready: box.ready,
   sessions: box.sessions,

@@ -3,11 +3,6 @@ import type { AgentAuthMode } from '@agent-box/agent-api';
 import { availableAuthAccess, requireAgent } from '../../agents.ts';
 
 /**
- * The mode `abx auth set` selects without `--mode`.
- */
-const DEFAULT_MODE = 'api-key';
-
-/**
  * The access route `abx auth status` reports as experimental.
  */
 const EXPERIMENTAL_ACCESS = 'global';
@@ -129,12 +124,13 @@ const choiceArgs = (
   const provider = peers.some((candidate) => candidate.provider !== mode.provider);
   const sameProvider = peers.some((candidate) => candidate.provider === mode.provider);
   const routes = availableAuthAccess(mode).length > 1 || sameProvider;
+  const defaultMode = requireAgent(agent).defaultAuthMode;
   return [
     'auth',
     login ? 'login' : 'set',
     agent,
     ...(provider ? ['--provider', mode.provider] : []),
-    ...(login || mode.mode !== DEFAULT_MODE ? ['--mode', mode.mode] : []),
+    ...(login || mode.mode !== defaultMode ? ['--mode', mode.mode] : []),
     ...(routes && !login ? ['--access', access] : []),
   ];
 };

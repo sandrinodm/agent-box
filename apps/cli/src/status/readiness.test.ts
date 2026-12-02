@@ -147,6 +147,7 @@ describe.each(HOSTS)(
         {
           agents: [{ agent: 'cursor', provider: 'cursor', mode: 'login', from: 'native://guest' }],
           github: [],
+          connectors: [],
         },
         configPath(home),
       );
@@ -167,6 +168,7 @@ describe.each(HOSTS)(
         {
           agents: [{ agent: 'codex', provider: 'openai', mode: 'device', from: 'native://guest' }],
           github: [],
+          connectors: [],
         },
         configPath(home),
       );

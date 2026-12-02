@@ -14,6 +14,7 @@ const AUTH: AuthConfig = {
     { agent: 'pi', provider: 'anthropic', mode: 'api-key', from: 'pass://test/pi' },
   ],
   github: [{ repo: 'test/example', checkout: '/tmp/example', from: 'pass://test/github' }],
+  connectors: [],
 };
 
 const verified = (): boolean => true;

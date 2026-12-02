@@ -1,3 +1,4 @@
+import type { AgentName } from '@agent-box/agent-api';
 import type { SecretReference, AgentSelection } from '@agent-box/auth';
 
 import { decodeJson } from '@agent-box/agent-api';
@@ -32,6 +33,22 @@ const AGENT_FIELD_COUNT = 3;
  * Exact number of fields required in each `[github."owner/repo"]` table (`checkout`, `from`).
  */
 const GITHUB_FIELD_COUNT = 2;
+
+/**
+ * Value of `connectors` in an `[agent.<agent>]` table that turns account connectors on. The only
+ * other accepted value is `CONNECTORS_OFF`.
+ */
+const CONNECTORS_ON = 'on';
+
+/**
+ * Value of `connectors` that keeps account connectors off, the same as leaving the table out.
+ */
+const CONNECTORS_OFF = 'off';
+
+/**
+ * Matches an `[agent.<agent>]` TOML table header holding agent settings that are not credentials.
+ */
+const SETTINGS_TABLE = /^\[agent\.([a-z]+)\](?:\s+#.*)?$/u;
 
 /**
  * Matches an `[auth.<agent>]` TOML table header with an optional trailing comment.
@@ -91,6 +108,12 @@ export type AuthConfig = {
    * Per-repository GitHub checkout credential mappings.
    */
   readonly github: Array<GitHubAuthConfig>;
+
+  /**
+   * Agents whose account connectors are turned on for new boxes. Only agents that offer connectors
+   * appear here.
+   */
+  readonly connectors: Array<AgentName>;
 };
 
 /**
@@ -98,9 +121,9 @@ export type AuthConfig = {
  */
 type ConfigTable = {
   /**
-   * Discriminates between `[auth.<agent>]` and `[github."owner/repo"]` sections.
+   * Discriminates between `[auth.<agent>]`, `[agent.<agent>]` and `[github."owner/repo"]` sections.
    */
-  readonly kind: 'agent' | 'github';
+  readonly kind: 'agent' | 'settings' | 'github';
 
   /**
    * Agent identifier for `agent` tables, or lowercased `owner/repo` for `github` tables.
@@ -119,7 +142,7 @@ type ConfigTable = {
  */
 export const readAuthConfig = (path: string = configPath(checkHome())): AuthConfig => {
   if (!checkConfigDirectory(dirname(path))) {
-    return { agents: [], github: [] };
+    return { agents: [], github: [], connectors: [] };
   }
 
   const content = readConfigFile(path);
@@ -227,7 +250,7 @@ const privateOwner = (uid: number, mode: number): boolean => {
  * keys and invalid entries.
  */
 const parseConfig = (content: string): AuthConfig => {
-  const config: AuthConfig = { agents: [], github: [] };
+  const config: AuthConfig = { agents: [], github: [], connectors: [] };
   const tables = new Set<string>();
 
   let table: ConfigTable | undefined;
@@ -275,6 +298,11 @@ const parseTable = (line: string): ConfigTable => {
     return { kind: 'agent', name: agent, fields: new Map() };
   }
 
+  const settings = SETTINGS_TABLE.exec(line)?.[1];
+  if (settings !== undefined && getAgent(settings)?.connectors !== undefined) {
+    return { kind: 'settings', name: settings, fields: new Map() };
+  }
+
   const repo = GITHUB_TABLE.exec(line)?.[1];
   if (repo !== undefined) {
     return { kind: 'github', name: repo.toLowerCase(), fields: new Map() };
@@ -313,6 +341,11 @@ const addField = (table: ConfigTable, line: string): void => {
  * Validates a completed `ConfigTable` and appends it to `config.agents` or `config.github`.
  */
 const addTable = (config: AuthConfig, table: ConfigTable): void => {
+  if (table.kind === 'settings') {
+    addSettingsTable(config, table);
+    return;
+  }
+
   const from = table.fields.get('from');
   if (from === undefined) {
     throw invalidConfig();
@@ -324,6 +357,26 @@ const addTable = (config: AuthConfig, table: ConfigTable): void => {
   }
 
   addAgentTable(config, table, from);
+};
+
+/**
+ * Validates an `[agent.<agent>]` table, whose only field is `connectors = "on"` or `"off"`, and
+ * records the agent when connectors are on.
+ */
+const addSettingsTable = (config: AuthConfig, table: ConfigTable): void => {
+  const connectors = table.fields.get('connectors');
+  if (table.fields.size !== 1 || (connectors !== CONNECTORS_ON && connectors !== CONNECTORS_OFF)) {
+    throw invalidConfig();
+  }
+
+  const agent = getAgent(table.name);
+  if (agent === undefined) {
+    throw invalidConfig();
+  }
+
+  if (connectors === CONNECTORS_ON) {
+    config.connectors.push(agent.id);
+  }
 };
 
 /**
@@ -387,6 +440,10 @@ const formatConfig = (config: AuthConfig): string => {
     );
   }
 
+  for (const agent of config.connectors) {
+    lines.push(`[agent.${agent}]`, `connectors = ${JSON.stringify(CONNECTORS_ON)}`, '');
+  }
+
   for (const entry of config.github) {
     lines.push(
       `[github.${JSON.stringify(entry.repo)}]`,
@@ -428,5 +485,5 @@ const unreadableConfig = (): Error => {
  * Builds the error thrown when the auth config TOML fails syntax or semantic validation.
  */
 const invalidConfig = (): Error => {
-  return new Error('Invalid user auth configuration. Check the auth and github tables.');
+  return new Error('Invalid user auth configuration. Check the auth, agent and github tables.');
 };

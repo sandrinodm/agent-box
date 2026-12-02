@@ -1,5 +1,7 @@
 import type { AgentAdapter, AgentAuthMode, AgentName } from '@agent-box/agent-api';
 
+import { connectorsActive } from '@agent-box/agent-api';
+
 import { AuthError } from './errors.ts';
 import { parseSecretReference } from './references.ts';
 
@@ -223,21 +225,47 @@ const mergeEnvironments = (
 };
 
 /**
- * Builds the environment consumed by the guest adapter. Never resolves a bearer.
+ * The environment of an agent launched without a saved selection. No mode means account connectors
+ * cannot take effect, so it always keeps them unloaded.
+ */
+export const baseEnvironment = (agent: AgentAdapter): Record<string, string> => {
+  return mergeEnvironments(agent.environment, agent.connectors?.disabledEnvironment);
+};
+
+/**
+ * The environment that keeps an agent's account connectors unloaded, or nothing when they take
+ * effect (see `connectorsActive`) or the agent offers none.
+ */
+const connectorEnvironment = (
+  agent: AgentAdapter,
+  mode: AgentAuthMode,
+  connectors: boolean,
+): Readonly<Record<string, string>> | undefined => {
+  return connectorsActive(agent, mode, connectors)
+    ? undefined
+    : agent.connectors?.disabledEnvironment;
+};
+
+/**
+ * Builds the environment consumed by the guest adapter. Never resolves a bearer. `connectors` is
+ * the box's opt-in for account connectors; it changes the environment only for modes that can use
+ * them.
  */
 export const guestEnvironment = (
   agent: AgentAdapter,
   mode: AgentAuthMode,
   entry: AgentSelection,
+  connectors = false,
 ): Record<string, string> => {
+  const base = mergeEnvironments(agent.environment, connectorEnvironment(agent, mode, connectors));
   if (mode.kind === 'unsupported') {
-    return mergeEnvironments(agent.environment);
+    return base;
   }
 
   if (mode.kind !== 'host-login' || mode.loginEnvironment === undefined) {
-    return mergeEnvironments(agent.environment, mode.environment);
+    return mergeEnvironments(base, mode.environment);
   }
 
   const login = parseLoginReference(mode, entry.from);
-  return mergeEnvironments(agent.environment, mode.environment, mode.loginEnvironment(login));
+  return mergeEnvironments(base, mode.environment, mode.loginEnvironment(login));
 };

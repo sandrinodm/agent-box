@@ -58,6 +58,16 @@ const ACCESS = '--access';
 const AUTH_PROFILE = '--auth-profile';
 
 /**
+ * Agent-only creation-time option turning the agent's account connectors on for the new box.
+ */
+const CONNECTORS = '--connectors';
+
+/**
+ * Agent-only creation-time option keeping the agent's account connectors off for the new box.
+ */
+const NO_CONNECTORS = '--no-connectors';
+
+/**
  * Option refusing implicit box creation when no matching box exists, failing with `no-box`.
  */
 const NO_CREATE = '--no-create';
@@ -142,6 +152,13 @@ export const AGENT_LAUNCH_OPTIONS: ReadonlyArray<Flag> = [
     value: 'NAME',
     appliesAt: 'creation',
   }),
+  flag(CONNECTORS, "Load the agent's account connectors (claude.ai connectors) in the box.", {
+    default: 'the setting saved with abx auth connectors',
+    appliesAt: 'creation',
+  }),
+  flag(NO_CONNECTORS, `Keep account connectors off in the box. The opposite of ${CONNECTORS}.`, {
+    appliesAt: 'creation',
+  }),
 ];
 
 /**
@@ -223,6 +240,11 @@ export const parseLaunchOptions = (
     options.loginProfile = parseProfile(profile);
   }
 
+  const connectors = parseConnectors(args);
+  if (connectors !== undefined) {
+    options.connectors = connectors;
+  }
+
   return options;
 };
 
@@ -240,6 +262,21 @@ function parseCreate(args: ParsedArgs): boolean {
   }
 
   return !args.has(NO_CREATE) && process.env[JSON_ENVIRONMENT] !== '1';
+}
+
+/**
+ * Reads `--connectors` or `--no-connectors`, or undefined when neither is given.
+ */
+function parseConnectors(args: ParsedArgs): boolean | undefined {
+  if (args.has(CONNECTORS) && args.has(NO_CONNECTORS)) {
+    throw new UsageError(`Choose ${CONNECTORS} or ${NO_CONNECTORS}.`);
+  }
+
+  if (args.has(CONNECTORS)) {
+    return true;
+  }
+
+  return args.has(NO_CONNECTORS) ? false : undefined;
 }
 
 /**

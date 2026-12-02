@@ -35,8 +35,9 @@ import {
   REPO_FLAG,
 } from './auth-flags.ts';
 import { runAuthLogin, runAuthSet } from './configure.ts';
+import { connectorsCommand } from './connectors-command.ts';
 import { describeAuthSubject, GITHUB_AUTH_NOTE, GITHUB_MAPPING_USAGE } from './help.ts';
-import { authStatusJson, printAuthStatus, printBoxRenewal } from './status.ts';
+import { AUTH_STATUS_JSON, authStatusJson, printAuthStatus, printBoxRenewal } from './status.ts';
 import { resolveAuthAgent, resolveAuthSubject } from './subject.ts';
 
 /**
@@ -116,37 +117,7 @@ const statusCommand: Command = {
   /**
    * Documents the `--json` payload emitted for subject status and `--box` renewal queries.
    */
-  json: {
-    description:
-      'Authentication support per agent and for GitHub. "configured" is the saved selection or ' +
-      'null. Each mode appears once per access route; unsupported modes have access null. ' +
-      '"agents" is empty for the github subject, and "github" is null for an agent subject. With --box the result contains box, machine, worker, action and credentials (agent, state, checkedAt and expiresAt in Unix milliseconds).',
-    shape: {
-      agents: [
-        {
-          name: 'string',
-          configured: {
-            provider: 'string',
-            mode: 'string',
-            access: 'masked | global | local',
-            profile: 'string | null',
-          },
-          modes: [
-            {
-              provider: 'string',
-              mode: 'string',
-              kind: 'credential | host-login | native-login | unsupported',
-              access: 'masked | global | local | null',
-              status: 'verified | unverified | experimental | unsupported',
-              configured: 'boolean',
-              description: 'string',
-            },
-          ],
-        },
-      ],
-      github: { status: 'unverified', credentialBinding: 'boolean', mappings: 'number' },
-    },
-  },
+  json: AUTH_STATUS_JSON,
 
   /**
    * Clarifies that bare `abx auth` delegates to this status report.
@@ -232,7 +203,8 @@ const setCommand: Command = {
    * Explains keyring prompting, `--profile` prerequisites, and GitHub mapping rules.
    */
   notes: [
-    'Without --from, an API key is read from a terminal prompt and stored in the keyring.',
+    "Without --mode, the agent's default mode is used; abx help auth <agent> names it.",
+    'Without --from, the secret is read from a terminal prompt and stored in the keyring.',
     '--profile selects an existing host-managed login; create one with abx auth login.',
     'See abx help auth <agent> for the modes and access routes of one agent.',
     GITHUB_AUTH_NOTE,
@@ -243,7 +215,8 @@ const setCommand: Command = {
    */
   examples: [
     'abx auth set claude',
-    "abx auth set claude --from 'op://Development/Anthropic/api-key'",
+    "abx auth set claude --from 'op://Development/Anthropic/oauth-token'",
+    "abx auth set claude --mode api-key --from 'op://Development/Anthropic/api-key'",
     'abx auth set codex --provider openai --mode device --access local',
   ],
 
@@ -293,7 +266,7 @@ const loginCommand: Command = {
     PROVIDER_FLAG,
     flag(
       MODE_FLAG.name,
-      'Select the login method. The default, api-key, cannot sign in; choose a mode listed by ' +
+      'Select the login method. The default mode cannot sign in; choose a mode listed by ' +
         'abx help auth <agent>.',
       { value: 'MODE' },
     ),
@@ -558,6 +531,7 @@ const AUTH_SUBCOMMANDS: Array<Command> = [
   statusCommand,
   setCommand,
   loginCommand,
+  connectorsCommand,
   verifyCommand,
   refreshCommand,
   revokeCommand,

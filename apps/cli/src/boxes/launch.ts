@@ -4,7 +4,7 @@ import type { NetworkMode } from '@agent-box/network';
 import type { Invocation, Vm } from '@agent-box/smolvm';
 
 import { bindsCredential, GUEST_HOME } from '@agent-box/agent-api';
-import { guestEnvironment, selectedMode } from '@agent-box/auth';
+import { selectedMode } from '@agent-box/auth';
 import { ImageError, installedAgents, readImageStatus } from '@agent-box/images';
 import { isatty } from 'node:tty';
 
@@ -24,6 +24,7 @@ import { notice } from '../output/terminal.ts';
 import { handoff, isTerminal, runAndWait } from '../sessions/handoff.ts';
 import { prepareCommand, prepareTerminal } from '../sessions/terminal.ts';
 import { boxCommand, shellWord } from './command-hint.ts';
+import { boxEnvironment } from './credentials/box-access.ts';
 import { verifiedBoxBindings } from './credentials/box-credentials.ts';
 import { assertExpectedMarker, assertExpectedWorkspace } from './expected-workspace.ts';
 import { createBoxWorkspace, repoContext, resolveWorkspace } from './host.ts';
@@ -79,6 +80,11 @@ export type LaunchOptions = {
    * Explicit host authentication access mode override.
    */
   access?: AuthAccess;
+
+  /**
+   * Explicit `--connectors` (true) or `--no-connectors` (false) for a new box's agent.
+   */
+  connectors?: boolean;
 
   /**
    * Named dtach session to attach to or create; defaults to the launched program name.
@@ -421,6 +427,7 @@ const prepareLaunch = (ctx: BoxContext, name: string, launch: Launch): Invocatio
     primary: agent,
     loginProfile: options.loginProfile,
     access: options.access,
+    connectors: options.connectors,
   });
   verifyLaunchFiles(vm, agent);
   // Session notices such as a resumed conversation print on their own after the box is ready.
@@ -457,7 +464,7 @@ const prepareLaunch = (ctx: BoxContext, name: string, launch: Launch): Invocatio
 const resolveLaunchAuth = (ctx: BoxContext, box: Box, vm: Vm, agent: AgentAdapter | undefined) => {
   const entry = box.auth?.find((selection) => selection.agent === agent?.id);
   const mode = entry && selectedMode(entry, agent);
-  const env = agent && mode ? guestEnvironment(agent, mode, entry) : agent?.environment;
+  const env = boxEnvironment(box, agent);
   const supported = mode === undefined || mode.kind === 'unsupported' ? undefined : mode;
   const guestArgs = supported?.guestArgs ?? [];
   const accountCommands =

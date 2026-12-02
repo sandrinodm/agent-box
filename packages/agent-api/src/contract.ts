@@ -252,6 +252,34 @@ export type AgentConversation = {
 };
 
 /**
+ * Provider-hosted tools an agent can load from the signed-in account, such as claude.ai connectors.
+ * They are off unless the user opts in, because they act with the account's permissions on services
+ * outside the box.
+ */
+export type AgentConnectors = {
+  /**
+   * User-facing explanation of what turning connectors on grants and which modes can use them.
+   */
+  readonly detail: string;
+
+  /**
+   * `mode` keys whose login carries the scope connectors need. Other modes ignore the setting.
+   */
+  readonly modes: ReadonlyArray<string>;
+
+  /**
+   * HTTPS hosts allowed only while connectors are on for a mode that can use them.
+   */
+  readonly hosts: ReadonlyArray<string>;
+
+  /**
+   * Guest environment that keeps the agent from loading connectors, applied whenever they are off
+   * or the selected mode cannot use them.
+   */
+  readonly disabledEnvironment: Readonly<Record<string, string>>;
+};
+
+/**
  * Guest launch arguments and supported authentication modes for one coding agent.
  */
 export type AgentAdapter = {
@@ -279,6 +307,17 @@ export type AgentAdapter = {
    * Ordered list of supported and explicitly unsupported authentication routes for this agent.
    */
   readonly authModes: ReadonlyArray<AgentAuthMode>;
+
+  /**
+   * `mode` key that `abx auth set` selects when `--mode` is omitted. Leave it out when every mode
+   * should be chosen explicitly.
+   */
+  readonly defaultAuthMode?: string;
+
+  /**
+   * Account-hosted tools the user can opt into, when the agent offers any.
+   */
+  readonly connectors?: AgentConnectors;
 
   /**
    * Pinned release and reviewed Linux artifacts for each native guest.
@@ -328,4 +367,20 @@ export type BoundAuthMode = CredentialAuthMode | HostLoginAuthMode;
  */
 export const bindsCredential = (mode: AgentAuthMode): mode is BoundAuthMode => {
   return mode.kind === 'credential' || mode.kind === 'host-login';
+};
+
+/**
+ * Reports whether connectors take effect for a box: the user turned them on, the agent offers them
+ * and the selected mode's login carries the scope they need. A missing mode never qualifies.
+ */
+export const connectorsActive = (
+  agent: AgentAdapter,
+  mode: AgentAuthMode | undefined,
+  enabled: boolean,
+): boolean => {
+  if (!enabled || mode === undefined || agent.connectors === undefined) {
+    return false;
+  }
+
+  return agent.connectors.modes.includes(mode.mode);
 };

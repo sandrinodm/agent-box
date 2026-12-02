@@ -1,8 +1,9 @@
-import type { AgentAdapter } from '@agent-box/agent-api';
+import type { AgentAdapter, AgentAuthMode } from '@agent-box/agent-api';
 import type { AgentSelection, AuthAccess, CredentialBinding } from '@agent-box/auth';
 import type { VerifiedImage } from '@agent-box/images';
 import type { NetworkMode } from '@agent-box/network';
 
+import { connectorsActive } from '@agent-box/agent-api';
 import { selectCredentialBindings, selectedMode } from '@agent-box/auth';
 import { readVerifiedImage } from '@agent-box/images';
 import { networkPolicy } from '@agent-box/network';
@@ -13,6 +14,7 @@ import type { Box, PlannedBox } from './state.ts';
 import { AGENTS, getAgent, selectAgents } from '../agents.ts';
 import { readAuthConfig } from '../auth/config.ts';
 import { CliError } from '../output/cli-error.ts';
+import { notice } from '../output/terminal.ts';
 import { assertBoxAccess, selectBoxAccess } from './credentials/box-access.ts';
 import { authVerified } from './credentials/box-credentials.ts';
 import { assertGuestProfile } from './credentials/guest-profile.ts';
@@ -33,6 +35,12 @@ export type CreateOptions = {
    * networking when set.
    */
   access?: AuthAccess | undefined;
+
+  /**
+   * Explicit `--connectors` (true) or `--no-connectors` (false) for the primary agent, or
+   * `undefined` to use the saved `abx auth connectors` setting.
+   */
+  connectors?: boolean | undefined;
 
   /**
    * Requested network egress mode (`off` or `restricted`), or `undefined` to infer from whether any
@@ -83,18 +91,21 @@ export const planBox = (ctx: BoxContext, name: string, options: CreateOptions): 
     throw new Error('Explicit authentication requires restricted networking.');
   }
 
+  // A box without agents needs no saved settings, so a broken config cannot block a shell.
+  const config = agents.length > 0 ? readAuthConfig() : undefined;
   const entries =
-    agents.length && options.mode !== 'off'
-      ? readAuthConfig().agents.filter((entry) => agents.some((agent) => agent.id === entry.agent))
+    config && options.mode !== 'off'
+      ? config.agents.filter((entry) => agents.some((agent) => agent.id === entry.agent))
       : [];
   const { auth, profile } = selectBoxAccess(entries, options, ctx);
+  const connectors = boxConnectors(agents, options, config?.connectors ?? []);
   const configured = selectCredentialBindings(
     agents,
     'restricted',
     auth,
     authVerified(ctx, template.id),
   );
-  const endpoints = allowedAgentHosts(agents, auth, configured);
+  const endpoints = allowedAgentHosts(agents, auth, configured, connectors);
   const hosts =
     options.mode === 'off' ? options.allowedHosts : [...endpoints, ...options.allowedHosts];
   const mode = options.mode ?? (hosts.length > 0 ? 'restricted' : 'off');
@@ -114,6 +125,7 @@ export const planBox = (ctx: BoxContext, name: string, options: CreateOptions): 
     agents: agents.map((agent) => agent.id),
     bindings,
     loginProfile: profile,
+    connectors,
     auth,
   });
   assertGuestProfile(box);
@@ -151,6 +163,7 @@ export const checkFixedOptions = (box: Box, options: CreateOptions): void => {
   }
 
   assertBoxAccess(box, options);
+  assertConnectors(box, options);
 
   const agent = options.primary?.id;
   if (agent && !box.agents.includes(agent)) {
@@ -221,26 +234,100 @@ const requestedAgents = (options: CreateOptions): Array<AgentAdapter> => {
 };
 
 /**
- * Collects the egress hostnames required by each selected agent based on its resolved auth mode and
- * credential bindings.
+ * Lists the agents of a new box whose account connectors are on: the explicit flag decides for the
+ * primary agent, the saved setting for the others. Throws a usage error when the flag names an
+ * agent without connectors, and prints a notice for an agent whose mode cannot load them.
+ */
+const boxConnectors = (
+  agents: ReadonlyArray<AgentAdapter>,
+  options: CreateOptions,
+  saved: ReadonlyArray<string>,
+): Array<string> => {
+  const { primary } = options;
+  if (options.connectors !== undefined && primary?.connectors === undefined) {
+    throw new CliError('usage', `${primary?.id ?? 'This box'} has no account connectors.`);
+  }
+
+  return agents.flatMap((agent) => {
+    const explicit = agent.id === primary?.id ? options.connectors : undefined;
+    const enabled = agent.connectors !== undefined && (explicit ?? saved.includes(agent.id));
+    return enabled ? [agent.id] : [];
+  });
+};
+
+/**
+ * Repeated `--connectors` or `--no-connectors` on an existing box must match what it recorded.
+ * Throws `fixed-option` otherwise.
+ */
+const assertConnectors = (box: Box, options: CreateOptions): void => {
+  const agent = options.primary?.id;
+  if (options.connectors === undefined || agent === undefined) {
+    return;
+  }
+
+  const recorded = box.connectors?.includes(agent) ?? false;
+  if (recorded !== options.connectors) {
+    throw new CliError('fixed-option', 'Account connectors are fixed when a box is created.');
+  }
+};
+
+/**
+ * Collects the egress hostnames required by each selected agent based on its resolved auth mode,
+ * credential bindings and account connectors.
  */
 const allowedAgentHosts = (
   agents: Array<AgentAdapter>,
   auth: Array<AgentSelection>,
   configured: Array<CredentialBinding>,
+  connectors: ReadonlyArray<string>,
 ): Array<string> => {
   return agents.flatMap((agent) => {
     const selection = auth.find((entry) => entry.agent === agent.id);
     const mode = selection && selectedMode(selection, agent);
-    const binding = configured.find((entry) => entry.agent === agent.id);
-    if (mode === undefined || mode.kind === 'unsupported') {
-      return agent.hosts;
-    }
-
-    if (mode.kind === 'native-login') {
-      return mode.hosts;
-    }
-
-    return binding ? [binding.host, ...(mode.hosts ?? [])] : agent.hosts;
+    const enabled = connectors.includes(agent.id);
+    return [...modeHosts(agent, mode, configured), ...connectorHosts(agent, mode, enabled)];
   });
+};
+
+/**
+ * The endpoints an agent's selected mode needs, or the agent's defaults without a usable mode.
+ */
+const modeHosts = (
+  agent: AgentAdapter,
+  mode: AgentAuthMode | undefined,
+  configured: Array<CredentialBinding>,
+): ReadonlyArray<string> => {
+  const binding = configured.find((entry) => entry.agent === agent.id);
+  if (mode === undefined || mode.kind === 'unsupported') {
+    return agent.hosts;
+  }
+
+  if (mode.kind === 'native-login') {
+    return mode.hosts;
+  }
+
+  return binding ? [binding.host, ...(mode.hosts ?? [])] : agent.hosts;
+};
+
+/**
+ * The connector hosts when connectors take effect for the agent's mode. When they are on but the
+ * mode cannot load them, prints a notice naming the modes that can, and allows nothing extra.
+ */
+const connectorHosts = (
+  agent: AgentAdapter,
+  mode: AgentAuthMode | undefined,
+  enabled: boolean,
+): ReadonlyArray<string> => {
+  if (agent.connectors === undefined || !enabled) {
+    return [];
+  }
+
+  if (connectorsActive(agent, mode, enabled)) {
+    return agent.connectors.hosts;
+  }
+
+  const route = mode ? `${mode.provider}/${mode.mode}` : 'an unconfigured login';
+  const modes = agent.connectors.modes.join(', ');
+  notice(`${agent.id} connectors are on, but ${route} cannot load them. Use --mode ${modes}.`);
+  return [];
 };

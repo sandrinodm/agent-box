@@ -55,6 +55,16 @@ describe('parseLaunchOptions', () => {
     expect(() => shellArgs(['--access', 'masked'])).toThrow('for abx shell');
   });
 
+  it('reads --connectors and --no-connectors, and refuses both', () => {
+    expect(parseConnectors(['task'])).toBeUndefined();
+    expect(parseConnectors(['task', '--connectors'])).toBe(true);
+    expect(parseConnectors(['task', '--no-connectors'])).toBe(false);
+    expect(() => parseConnectors(['task', '--connectors', '--no-connectors'])).toThrow(
+      'Choose --connectors or --no-connectors.',
+    );
+    expect(() => shellArgs(['--connectors'])).toThrow('for abx shell');
+  });
+
   it('rejects an unknown agent in --agents before opening the host', () => {
     const args = runArgs(['--agents', 'codex,cdx']);
     expect(() => parseLaunchOptions('run', args, args.positionals, COMMANDS)).toThrow(
@@ -136,3 +146,11 @@ const create = (argv: Array<string>, json: string | undefined): boolean | undefi
     }
   }
 };
+
+/**
+ * Parses `abx run` arguments and returns the connectors choice they make.
+ */
+function parseConnectors(argv: Array<string>): boolean | undefined {
+  const args = runArgs(argv);
+  return parseLaunchOptions('run', args, args.positionals, COMMANDS).connectors;
+}

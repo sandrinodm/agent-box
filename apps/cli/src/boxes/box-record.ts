@@ -147,6 +147,7 @@ const decodeBox = (value: unknown): Box => {
     bindings: bindings.map(decodeBinding),
     auth: auth.auth,
     loginProfile: auth.loginProfile,
+    connectors: decodeConnectors(value.connectors, readStringList(agents)),
     revoking: auth.revoking,
     ready,
     sessions: sessions.map(decodeSession),
@@ -282,6 +283,26 @@ const decodeSelections = (value: unknown, allowed: Array<string>): Array<AgentSe
   }
 
   return result;
+};
+
+/**
+ * Decodes the optional list of agents with account connectors turned on. Each must be a granted
+ * agent that offers connectors, listed once. An absent or empty list means none.
+ */
+const decodeConnectors = (value: unknown, granted: Array<string>): Array<string> | undefined => {
+  if (value === undefined) {
+    return undefined;
+  }
+
+  const names = readStringList(value);
+  for (const [index, name] of names.entries()) {
+    const known = getAgent(name)?.connectors !== undefined && granted.includes(name);
+    if (!known || names.indexOf(name) !== index) {
+      throw invalidState('account connectors');
+    }
+  }
+
+  return names.length > 0 ? names : undefined;
 };
 
 /**

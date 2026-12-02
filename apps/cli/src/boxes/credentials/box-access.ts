@@ -2,6 +2,8 @@ import type { AgentAdapter } from '@agent-box/agent-api';
 import type { AgentSelection, AuthAccess } from '@agent-box/auth';
 
 import {
+  baseEnvironment,
+  guestEnvironment,
   loginReference,
   parseLoginReference,
   selectedMode,
@@ -77,6 +79,27 @@ export const describeBoxAccess = (box: Box): Array<string> =>
   });
 
 /**
+ * The guest environment of an agent in a box: its saved selection's environment with the box's
+ * connector choice, or its base environment without a selection. Undefined without an agent.
+ */
+export const boxEnvironment = (
+  box: Box,
+  agent: AgentAdapter | undefined,
+): Record<string, string> | undefined => {
+  if (agent === undefined) {
+    return undefined;
+  }
+
+  const entry = box.auth?.find((selection) => selection.agent === agent.id);
+  if (entry === undefined) {
+    return baseEnvironment(agent);
+  }
+
+  const connectors = box.connectors?.includes(agent.id) ?? false;
+  return guestEnvironment(agent, selectedMode(entry, agent), entry, connectors);
+};
+
+/**
  * Resolves explicit launch options before persisting the box or releasing a credential.
  */
 export const selectBoxAccess = (
@@ -125,7 +148,8 @@ const selectMaskedAccess = (
   const mode = selectedMode(current, primary);
   if (mode.kind !== 'host-login') {
     throw new Error(
-      'A masked API key uses its configured secret reference. Select a profile for a host login.',
+      'A masked API key or token uses its configured secret reference. ' +
+        'Select a profile for a host login.',
     );
   }
 

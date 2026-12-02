@@ -13,9 +13,27 @@ const OTHER_SESSION = '2620e9be-c2a6-423f-ae73-a5584879c902';
 const LARGE_MESSAGE = 'a'.repeat(128 * 1024);
 
 describe('Claude authentication', () => {
-  it('keeps old OAuth selections readable without a credential binding', () => {
-    const legacy = claude.authModes.find((mode) => mode.mode === 'oauth-token');
-    expect(legacy?.kind).toBe('unsupported');
+  it('binds a setup-token subscription token to the Anthropic API as the default mode', () => {
+    const token = claude.authModes.find((mode) => mode.mode === 'oauth-token');
+    expect(claude.defaultAuthMode).toBe('oauth-token');
+    expect(claude.authModes[0]).toBe(token);
+    expect(token).toMatchObject({
+      kind: 'credential',
+      provider: 'anthropic',
+      credential: {
+        name: 'anthropic-oauth',
+        env: 'CLAUDE_CODE_OAUTH_TOKEN',
+        host: 'api.anthropic.com',
+      },
+    });
+  });
+
+  it('offers claude.ai connectors only to the in-guest login', () => {
+    expect(claude.connectors).toMatchObject({
+      modes: ['login'],
+      hosts: ['mcp-proxy.anthropic.com'],
+      disabledEnvironment: { ENABLE_CLAUDEAI_MCP_SERVERS: 'false' },
+    });
   });
 
   it('describes native sign-in with only its vendor egress', () => {
@@ -59,6 +77,25 @@ describe('Claude API-key probe', () => {
       expect.arrayContaining(['--bare', '--no-session-persistence', '--strict-mcp-config']),
     );
     expect(args?.at(-1)).toBe('Reply with exactly ABX_AUTH_OK');
+  });
+});
+
+describe('Claude OAuth-token probe', () => {
+  const api = claude.authModes.find((mode) => mode.mode === 'api-key');
+  const token = claude.authModes.find((mode) => mode.mode === 'oauth-token');
+  const apiProbe = api?.kind === 'credential' ? api.probe : undefined;
+  const tokenProbe = token?.kind === 'credential' ? token.probe : undefined;
+
+  it('runs the API-key turn without --bare, which ignores CLAUDE_CODE_OAUTH_TOKEN', () => {
+    expect(tokenProbe?.args).not.toContain('--bare');
+    expect(apiProbe?.args).toEqual(['--bare', ...(tokenProbe?.args ?? [])]);
+    expect(tokenProbe?.environment).toEqual(apiProbe?.environment);
+  });
+
+  it('keeps user settings and MCP servers out of the turn', () => {
+    expect(tokenProbe?.args).toEqual(
+      expect.arrayContaining(['--setting-sources', '--strict-mcp-config', '--tools']),
+    );
   });
 });
 

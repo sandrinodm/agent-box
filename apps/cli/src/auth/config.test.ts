@@ -30,6 +30,7 @@ describe('readAuthConfig', () => {
       github: [
         { repo: 'test/example', checkout: '/test/example', from: 'op://test/github/read-only' },
       ],
+      connectors: ['claude' as const],
     };
     writeAuthConfig(config, path);
     expect(readAuthConfig(path)).toEqual(config);
@@ -49,6 +50,18 @@ describe('readAuthConfig', () => {
     );
     expect(() => readAuthConfig(path)).toThrow('Invalid secret reference');
 
+    for (const settings of [
+      ['[agent.codex]', 'connectors = "on"'],
+      ['[agent.claude]', 'connectors = "yes"'],
+      ['[agent.claude]', 'connectors = "on"', 'extra = "on"'],
+    ]) {
+      writeFileSync(path, settings.join('\n'));
+      expect(() => readAuthConfig(path)).toThrow('Invalid user auth configuration.');
+    }
+
+    writeFileSync(path, ['[agent.claude]', 'connectors = "off"'].join('\n'));
+    expect(readAuthConfig(path).connectors).toEqual([]);
+
     const symlink = join(directory, 'linked.toml');
     symlinkSync(path, symlink);
     expect(() => readAuthConfig(symlink)).toThrow('Cannot safely read');
@@ -61,7 +74,7 @@ describe('auth config in the abx home', () => {
     const home = join(directory, 'abx');
     process.env.ABX_HOME = home;
     try {
-      expect(readAuthConfig()).toEqual({ agents: [], github: [] });
+      expect(readAuthConfig()).toEqual({ agents: [], github: [], connectors: [] });
       expect(existsSync(home)).toBe(false);
 
       const acquired: Array<string> = [];
@@ -75,7 +88,7 @@ describe('auth config in the abx home', () => {
       const github = [{ repo: 'test/example', checkout: '/test/example', from: 'op://test/gh/ro' }];
       withAuthConfigLock(lock, (opened) => {
         expect(opened).toBe(home);
-        writeAuthConfig({ agents: [], github });
+        writeAuthConfig({ agents: [], github, connectors: [] });
       });
       expect(acquired).toEqual([join(home, 'locks', 'config.lock')]);
       expect(statSync(join(home, 'config.toml')).mode & 0o777).toBe(0o600);
