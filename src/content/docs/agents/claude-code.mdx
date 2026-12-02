@@ -1,6 +1,6 @@
 ---
 title: Claude Code
-description: Run Claude Code in a box with a masked Anthropic API key or a login that stays in the guest.
+description: Run Claude Code in a box with a masked Claude subscription token or Anthropic API key, or a login that stays in the guest.
 sidebar:
   order: 1
 ---
@@ -25,16 +25,35 @@ With the `anthropic/login` mode, `abx claude <box> -- auth ...` runs `claude aut
 
 | Mode | Access | What it does |
 | --- | --- | --- |
+| `anthropic/oauth-token` | masked | The default. A host-managed Claude subscription token from `claude setup-token`. The guest gets a handle bound to `api.anthropic.com`, not the token. |
 | `anthropic/api-key` | masked | A host-managed Anthropic API key. The guest gets a handle bound to `api.anthropic.com`, not the key. |
 | `anthropic/login` | global, local | You run `claude auth login` in the box, and Claude Code keeps and renews the login there. |
-| `anthropic/oauth-token` | none | Not available in a box. |
 
-Forwarding a Claude subscription in masked mode is not supported.
+### Subscription token (masked)
+
+Create a token on your own machine, where you are signed in to Claude with a Pro or Max subscription, then save it:
+
+```sh
+claude setup-token
+abx auth set claude
+abx auth verify claude
+abx claude review
+```
+
+`claude setup-token` prints a `sk-ant-oat…` token that is valid for one year and is not saved anywhere. `abx auth set claude` with no `--mode` selects this mode and prompts for the token on the terminal, storing it in the OS keyring. To keep it in a password manager instead, pass `--from`:
+
+```sh
+abx auth set claude --from 'op://Development/Anthropic/oauth-token'
+```
+
+The token never enters the box. Claude Code receives `CLAUDE_CODE_OAUTH_TOKEN` set to an opaque handle, and smolvm swaps in the real token only on requests to `api.anthropic.com`. A token from `setup-token` can only run model requests: it cannot use [claude.ai connectors](#claudeai-connectors), Remote Control or other features that need a full login.
+
+The token does not renew. When it expires or you revoke it, model requests fail with an authentication error, while `abx auth status` still shows the mode as verified, because verification checks the route, not the token's lifetime. To rotate it, create a new one with `claude setup-token`, save it again with `abx auth set claude` (or update the password manager entry), and push it to a running box with `abx auth refresh <box> claude`. Stopped boxes pick it up when they start.
 
 ### API key (masked)
 
 ```sh
-abx auth set claude --provider anthropic --mode api-key --from 'op://Development/Anthropic/api-key'
+abx auth set claude --mode api-key --from 'op://Development/Anthropic/api-key'
 abx auth verify claude
 abx claude service-task
 ```
@@ -61,15 +80,32 @@ For a login that stays on one box, use local access:
 abx claude isolated --access local -- auth login
 ```
 
-`--access local` at launch works when no Claude mode is saved, or when the saved mode is `anthropic/login`. If you saved an API key, as in the [quickstart](/get-started/quickstart/), save the login route first with `abx auth set claude --provider anthropic --mode login --access local`.
+`--access local` at launch works when no Claude mode is saved, or when the saved mode is `anthropic/login`. If you saved a token or an API key, as in the [quickstart](/get-started/quickstart/), save the login route first with `abx auth set claude --provider anthropic --mode login --access local`.
 
 A guest login can be read by software in the box. See [Access modes](/authentication/access-modes/).
 
+## claude.ai connectors
+
+The connectors you set up on claude.ai, such as Gmail, Google Drive or Google Calendar, can load in Claude Code as tools. They act with your account's permissions on services outside the box, so abx keeps them off: it sets `ENABLE_CLAUDEAI_MCP_SERVERS=false` for every Claude launch.
+
+Only `anthropic/login` can load connectors. Tokens from `claude setup-token` and API keys lack the `user:mcp_servers` scope, so Claude Code skips connectors with those modes whatever abx allows.
+
+Turn connectors on for every new Claude box, or for one box when you create it:
+
+```sh
+abx auth connectors claude on
+abx claude review --access local --connectors -- auth login
+abx claude review
+```
+
+`--connectors` and `--no-connectors` override the saved setting on the launch that creates a box. The box records the choice and keeps it; repeating the other flag later fails with `fixed-option`. With connectors on and `anthropic/login`, the box also allows `mcp-proxy.anthropic.com`, which serves connector tool calls. With any other mode abx prints a notice and allows nothing extra. `abx auth status claude` shows the saved setting, and `abx ls` lists the boxes that have it.
+
 ## Verification
 
-`abx auth verify claude` checks the API key mode with one `claude --bare --print` turn on `claude-sonnet-5-5`, with tools, MCP, settings and session persistence off. It runs a real model request on your account and can incur charges. Guest logins need no verification. See [Verification](/authentication/verification/).
+`abx auth verify claude` checks the token and API key modes with one `claude --print` turn on `claude-sonnet-5-5`, with tools, MCP, settings and session persistence off. The API key turn also passes `--bare`; the token turn cannot, because `--bare` ignores `CLAUDE_CODE_OAUTH_TOKEN`. It runs a real model request on your account: with a token it counts against your subscription's usage, and with an API key it can incur charges. Guest logins need no verification. See [Verification](/authentication/verification/).
 
 ## Notes
 
 - Claude Code's transcripts (`.claude/projects`) are kept on the host with the box. abx raises Claude's transcript retention in managed settings so the host copy is not deleted after 30 days.
-- With no saved login, and with an API key, the box may reach `api.anthropic.com`. With a guest login it may also reach `claude.ai`, `claude.com` and `platform.claude.com`. Add other hosts with `--allow`. See [Network policy](/network/policy/).
+- With no saved login, a token or an API key, the box may reach `api.anthropic.com`. With a guest login it may also reach `claude.ai`, `claude.com` and `platform.claude.com`, and `mcp-proxy.anthropic.com` when connectors are on. Add other hosts with `--allow`. See [Network policy](/network/policy/).
+- If something in the box sets `ANTHROPIC_API_KEY`, Claude Code uses it instead of `CLAUDE_CODE_OAUTH_TOKEN`. abx never sets both.

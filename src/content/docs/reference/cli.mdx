@@ -70,8 +70,10 @@ Launch a coding agent in a box. Build an image first with [`abx image build`](#i
 | `--create` | | | | Create a missing box even when `ABX_JSON=1` is set. The opposite of `--no-create`. Giving both is a usage error. |
 | `--access` | `masked`, `global` or `local` | the access saved with `abx auth set` | creation | Select the credential access route for the agent. See [access modes](/authentication/access-modes/). |
 | `--auth-profile` | `NAME` | none | creation | Select a named host-managed or shared guest login profile. |
+| `--connectors` | | the setting saved with `abx auth connectors` | creation | Load the agent's account connectors (claude.ai connectors) in the box. See [claude.ai connectors](/agents/claude-code/#claudeai-connectors). |
+| `--no-connectors` | | | creation | Keep account connectors off in the box. The opposite of `--connectors`. Giving both is a usage error. |
 
-Network policy, granted agents and credential access are fixed when a box is created. The creation options (`--net`, `--allow`, `--agents`, `--access`, `--auth-profile`) are still accepted for an existing box when they match what it recorded, so one command can both create and reopen a box. A different value fails with `fixed-option`, and `--allow` hosts need only be among the box's allowed hosts. `abx ls <box> --json` shows the recorded values. See [network policy](/network/policy/).
+Network policy, granted agents and credential access are fixed when a box is created. The creation options (`--net`, `--allow`, `--agents`, `--access`, `--auth-profile`, `--connectors`, `--no-connectors`) are still accepted for an existing box when they match what it recorded, so one command can both create and reopen a box. A different value fails with `fixed-option`, and `--allow` hosts need only be among the box's allowed hosts. `abx ls <box> --json` shows the recorded values. See [network policy](/network/policy/).
 
 Behavior:
 
@@ -422,6 +424,7 @@ abx auth set <agent> [--provider PROVIDER] [--mode MODE] [--access ACCESS] [--fr
 abx auth set <agent> --provider PROVIDER --mode MODE --profile NAME
 abx auth set github --repo OWNER/REPO --checkout PATH --from URI
 abx auth login <agent> [--provider PROVIDER] [--mode MODE] [--profile NAME]
+abx auth connectors <agent> on|off
 abx auth verify <agent>
 abx auth refresh <box> [agent]
 abx auth revoke <box> [agent]
@@ -438,6 +441,7 @@ Inspect and configure agent credentials. `abx auth` alone is `abx auth status`. 
 | [`status`](#auth-status) | Show available modes, saved settings and verification |
 | [`set`](#auth-set) | Save how an agent authenticates, or an explicit GitHub mapping |
 | [`login`](#auth-login) | Sign into a host-managed profile with the native client and select it |
+| [`connectors`](#auth-connectors) | Turn an agent's account connectors (claude.ai connectors) on or off for new boxes |
 | [`verify`](#auth-verify) | Probe the configured host credential on the active image |
 | [`refresh`](#auth-refresh) | Refresh the credentials bound to a running box |
 | [`revoke`](#auth-revoke) | Remove the credential bindings of a box |
@@ -483,7 +487,7 @@ abx auth set <agent> --provider PROVIDER --mode MODE --profile NAME
 abx auth set github --repo OWNER/REPO --checkout PATH --from URI
 ```
 
-Save how an agent authenticates, or an explicit GitHub mapping. Without `--from`, an API key is read from a terminal prompt and stored in the keyring. `terminal`: unless `--from` is given or the mode needs no secret. `--profile` selects an existing host-managed login; create one with [`auth login`](#auth-login). See [secret providers](/authentication/secret-providers/).
+Save how an agent authenticates, or an explicit GitHub mapping. Without `--mode`, the agent's default mode is used; `abx help auth <agent>` names it. Without `--from`, the secret is read from a terminal prompt and stored in the keyring. `terminal`: unless `--from` is given or the mode needs no secret. `--profile` selects an existing host-managed login; create one with [`auth login`](#auth-login). See [secret providers](/authentication/secret-providers/).
 
 | Argument | Required | Description |
 | --- | --- | --- |
@@ -492,16 +496,17 @@ Save how an agent authenticates, or an explicit GitHub mapping. Without `--from`
 | Option | Value | Default | Description |
 | --- | --- | --- | --- |
 | `--provider` | `PROVIDER` | none | Select the upstream provider for this agent. Needed only when several providers offer the mode. |
-| `--mode` | `MODE` | `api-key` | Select a login method. |
+| `--mode` | `MODE` | the agent's default mode (`oauth-token` for Claude, `api-key` for Codex, OpenCode, Pi and Antigravity, none for Cursor) | Select a login method. |
 | `--access` | `masked`, `global` or `local` | none | Use host-managed (`masked`), shared guest-profile (`global`) or box-local (`local`) access. Needed only when the mode offers several routes. |
-| `--from` | `URI` | none | Save a secret reference. Omitting it for an API key prompts for the key on a terminal. |
+| `--from` | `URI` | none | Save a secret reference. Omitting it for an API key or token prompts for it on a terminal. |
 | `--profile` | `NAME` | none | Name the host-managed login profile. With `auth set`, select an existing one. |
 | `--repo` | `OWNER/REPO` | none | Set the GitHub repository for an explicit mapping (`github` only). |
 | `--checkout` | `PATH` | none | Set the absolute path of the existing host checkout for the mapping (`github` only). |
 
 ```sh
 abx auth set claude
-abx auth set claude --from 'op://Development/Anthropic/api-key'
+abx auth set claude --from 'op://Development/Anthropic/oauth-token'
+abx auth set claude --mode api-key --from 'op://Development/Anthropic/api-key'
 abx auth set codex --provider openai --mode device --access local
 ```
 
@@ -520,12 +525,30 @@ Sign into a host-managed profile with the native client and select it. Only mode
 | Option | Value | Default | Description |
 | --- | --- | --- | --- |
 | `--provider` | `PROVIDER` | none | Select the upstream provider for this agent. Needed only when several providers offer the mode. |
-| `--mode` | `MODE` | none | Select the login method. The default, `api-key`, cannot sign in; choose a mode listed by `abx help auth <agent>`. |
+| `--mode` | `MODE` | none | Select the login method. The default mode cannot sign in; choose a mode listed by `abx help auth <agent>`. |
 | `--access` | `masked` | none | Accepted, though the usage line omits it. Only `masked` is allowed: `global` and `local` fail with a usage error that points to `abx auth set <agent> --access <route>`. |
 | `--profile` | `NAME` | `default` | Name the new host-managed login profile. |
 
 ```sh
 abx auth login codex --provider openai --mode device --profile work
+```
+
+### auth connectors
+
+```text
+abx auth connectors <agent> on|off
+```
+
+Turn an agent's account connectors (claude.ai connectors) on or off for new boxes. Connectors act with the permissions of the signed-in account, so they are off by default. Only Claude `anthropic/login` can load them; tokens from `claude setup-token` and API keys lack the scope. A box records the setting when it is created; override it with `--connectors` or `--no-connectors` on the launch that creates the box. The setting is saved as `connectors = "on"` in an `[agent.<agent>]` table of `$ABX_HOME/config.toml`. An agent without connectors is a usage error. `terminal`: never. See [claude.ai connectors](/agents/claude-code/#claudeai-connectors).
+
+| Argument | Required | Description |
+| --- | --- | --- |
+| `agent` | yes | An agent that offers account connectors, such as `claude`. |
+| `on\|off` | yes | Whether new boxes load the account connectors. |
+
+```sh
+abx auth connectors claude on
+abx auth connectors claude off
 ```
 
 ### auth verify

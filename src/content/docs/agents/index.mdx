@@ -10,14 +10,14 @@ abx ships adapters for six coding agents. You start one with `abx <agent> [box]`
 
 | Agent | Command | Authentication modes | Page |
 | --- | --- | --- | --- |
-| Claude Code | `abx claude` | `anthropic/api-key` (masked), `anthropic/login` (global, local) | [Claude Code](/agents/claude-code/) |
+| Claude Code | `abx claude` | `anthropic/oauth-token`, `anthropic/api-key` (masked), `anthropic/login` (global, local) | [Claude Code](/agents/claude-code/) |
 | Codex | `abx codex` | `openai/api-key` (masked), `openai/device` (masked host login, or global and local guest login) | [Codex](/agents/codex/) |
 | OpenCode | `abx opencode` | `anthropic/api-key`, `openai/api-key`, `openai/chatgpt` (all masked) | [OpenCode](/agents/opencode/) |
 | Pi | `abx pi` | `anthropic/api-key`, `openai/api-key`, `openai/chatgpt` (all masked) | [Pi](/agents/pi/) |
 | Antigravity | `abx agy` | `google/api-key` (masked), `google/account` (global, local) | [Antigravity](/agents/antigravity/) |
 | Cursor | `abx cursor` | `cursor/login` (local) | [Cursor](/agents/cursor/) |
 
-`masked`, `global` and `local` are credential access modes. They decide what the guest can see of a credential. See [Access modes](/authentication/access-modes/). Modes that exist upstream but that a box cannot use are listed as unsupported by `abx help auth <agent>`: Claude `anthropic/oauth-token`, Codex `openai/login`, OpenCode `openai/login`, Pi `openai-codex/login`, Antigravity `google/enterprise` and Cursor `cursor/api-key`.
+`masked`, `global` and `local` are credential access modes. They decide what the guest can see of a credential. See [Access modes](/authentication/access-modes/). Modes that exist upstream but that a box cannot use are listed as unsupported by `abx help auth <agent>`: Codex `openai/login`, OpenCode `openai/login`, Pi `openai-codex/login`, Antigravity `google/enterprise` and Cursor `cursor/api-key`.
 
 ## How an adapter works
 

@@ -41,18 +41,18 @@ Under `global` and `local` access the guest can read the real login. Removing a 
 
 ## Which agents support which mode
 
-`abx help auth <agent>` lists the modes of one agent. It also shows routes marked `unsupported`: they exist upstream but a box cannot use them. For example, Claude `anthropic/oauth-token`, Codex `openai/login`, and Cursor `cursor/api-key` are unsupported.
+`abx help auth <agent>` lists the modes of one agent. It also shows routes marked `unsupported`: they exist upstream but a box cannot use them. For example, Codex `openai/login` and Cursor `cursor/api-key` are unsupported.
 
 | Agent | Masked | Global | Local |
 | --- | --- | --- | --- |
-| [Claude Code](/agents/claude-code/) | `anthropic/api-key` | `anthropic/login` | `anthropic/login` |
+| [Claude Code](/agents/claude-code/) | `anthropic/oauth-token` (subscription token), `anthropic/api-key` | `anthropic/login` | `anthropic/login` |
 | [Codex](/agents/codex/) | `openai/api-key`, `openai/device` (host-managed ChatGPT login) | `openai/device` | `openai/device` |
 | [Antigravity](/agents/antigravity/) (`agy`) | `google/api-key` (Gemini) | `google/account` | `google/account` |
 | [Cursor](/agents/cursor/) | none | none | `cursor/login` |
 | [Pi](/agents/pi/) | `anthropic/api-key`, `openai/api-key`, `openai/chatgpt` | none | none |
 | [OpenCode](/agents/opencode/) | `anthropic/api-key`, `openai/api-key`, `openai/chatgpt` | none | none |
 
-Enterprise Google access (ADC) and Claude subscription forwarding in masked mode are not supported. ChatGPT grants obtained through Codex, Pi and OpenCode belong to those applications and are not shared between them. For setup commands per agent, see the [agents](/agents/) pages.
+Enterprise Google access (ADC) is not supported. A Claude subscription works in masked mode only as a long-lived token from `claude setup-token`; a full `claude auth login` stays in the guest. ChatGPT grants obtained through Codex, Pi and OpenCode belong to those applications and are not shared between them. For setup commands per agent, see the [agents](/agents/) pages.
 
 ## Choose the access with `abx auth set`
 
@@ -69,7 +69,7 @@ abx auth set claude --provider anthropic --mode login --access global
 abx auth set cursor --provider cursor --mode login --access local
 ```
 
-`--mode` defaults to `api-key`. `abx auth login` always uses masked access and accepts only `--access masked`.
+`--mode` defaults to the agent's default mode: `oauth-token` for Claude, `api-key` for Codex, OpenCode, Pi and Antigravity. Cursor has no default, so it needs `--mode`. `abx auth login` always uses masked access and accepts only `--access masked`.
 
 ## Where profiles live
 

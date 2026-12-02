@@ -33,11 +33,14 @@ This walkthrough takes a Git checkout from nothing to a reviewed, landed change 
     Name the agents to include, or omit the names to include all six. This downloads and installs the agent inside a disposable builder VM, so it takes a while.
   </Step>
   <Step title="Save a sign-in">
+    Create a Claude subscription token on this machine, then save it:
+
     ```sh
+    claude setup-token
     abx auth set claude
     ```
 
-    `abx` prompts for an API key and stores it in the OS keyring (the macOS Keychain, or the Secret Service on Linux). On a Linux host without an unlocked Secret Service, such as a headless SSH session, the prompt fails. Read the key from a secret provider instead by passing a reference such as `--from 'op://...'` or `--from 'pass://...'`. See [Secret providers](/authentication/secret-providers/).
+    `abx` prompts for the `sk-ant-oat…` token that `claude setup-token` printed and stores it in the OS keyring (the macOS Keychain, or the Secret Service on Linux). For an Anthropic API key instead, run `abx auth set claude --mode api-key`. On a Linux host without an unlocked Secret Service, such as a headless SSH session, the prompt fails. Read the secret from a secret provider instead by passing a reference such as `--from 'op://...'` or `--from 'pass://...'`. See [Secret providers](/authentication/secret-providers/).
   </Step>
   <Step title="Verify the sign-in">
     ```sh

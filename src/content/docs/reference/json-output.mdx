@@ -61,7 +61,7 @@ Each block shows the field names and, as strings, the type or the allowed values
 
 ### ls
 
-Every box in scope. `workspace` is the folder the workspace registry records, and null when neither the registry nor the box records one. `kind` is null for a machine whose workspace is not registered. `state`, `network` and `machine` are null unless status is `ready`. `message` explains an `error` or `missing-state` row. `sessions` is present only with --sessions: the sessions the box recorded, or null unless the box is ready and running. `running` is whether the session is live in the guest, or null when the guest could not be asked. `conversationState` is updated on the next launch of the session.
+Every box in scope. `workspace` is the folder the workspace registry records, and null when neither the registry nor the box records one. `kind` is null for a machine whose workspace is not registered. `state`, `network` and `machine` are null unless status is `ready`. `connectors` lists the agents whose account connectors the box turned on, empty unless status is `ready`. `message` explains an `error` or `missing-state` row. `sessions` is present only with --sessions: the sessions the box recorded, or null unless the box is ready and running. `running` is whether the session is live in the guest, or null when the guest could not be asked. `conversationState` is updated on the next launch of the session.
 
 ```json
 {
@@ -79,6 +79,7 @@ Every box in scope. `workspace` is the folder the workspace registry records, an
       },
       "machine": "string | null",
       "access": ["string"],
+      "connectors": ["string"],
       "message": "string | null",
       "sessions": [
         {
@@ -361,7 +362,7 @@ The image new boxes now use. `reused` is true when an intact image with the same
 
 ### auth status
 
-Authentication support per agent and for GitHub. `configured` is the saved selection or null. Each mode appears once per access route; unsupported modes have access null. `agents` is empty for the github subject, and `github` is null for an agent subject. With --box the result contains box, machine, worker, action and credentials (agent, state, checkedAt and expiresAt in Unix milliseconds).
+Authentication support per agent and for GitHub. `configured` is the saved selection or null. Each mode appears once per access route; unsupported modes have access null. `connectors` is the account-connector setting, null for agents without connectors. `agents` is empty for the github subject, and `github` is null for an agent subject. With --box the result contains box, machine, worker, action and credentials (agent, state, checkedAt and expiresAt in Unix milliseconds).
 
 ```json
 {
@@ -384,7 +385,8 @@ Authentication support per agent and for GitHub. `configured` is the saved selec
           "configured": "boolean",
           "description": "string"
         }
-      ]
+      ],
+      "connectors": "on | off | null"
     }
   ],
   "github": {
@@ -401,7 +403,7 @@ With `--box NAME`, the result contains `box`, `machine`, `worker`, `action` and 
 
 ### Not covered by a shape
 
-`run`, `shell`, `tui`, `wizard`, `auth set`, `auth login`, `auth verify`, `auth refresh`, `auth revoke` and `help` have no JSON result shape (their reference entry has `json: null`). Their failures still use the error envelope when JSON is requested.
+`run`, `shell`, `tui`, `wizard`, `auth set`, `auth login`, `auth connectors`, `auth verify`, `auth refresh`, `auth revoke` and `help` have no JSON result shape (their reference entry has `json: null`). Their failures still use the error envelope when JSON is requested.
 
 ## The command reference
 

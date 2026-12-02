@@ -29,7 +29,7 @@ abx status --json
 
 `abx status` starts no VM, never creates `$ABX_HOME` and never writes a workspace marker. Check `backend.supported`, `image.present` and, for the agent you want, `agents[].ready` (the agent is in the image and has a saved sign-in; a `masked` credential is released only after `abx auth verify`, and the configured mode in `agents[].auth.modes` then has `status: "verified"`). `next` lists the steps to run in order. Each has a complete `argv` with no placeholders, a `reason` and `needsTerminal`.
 
-- An entry with `needsTerminal: true` needs a person, for example `abx auth set claude`, which prompts for the key. Pass the key with `--from <secret reference>` to do it without a terminal; see [Secret providers](/authentication/secret-providers/).
+- An entry with `needsTerminal: true` needs a person, for example `abx auth set claude`, which prompts for the token. Pass it with `--from <secret reference>` to do it without a terminal; see [Secret providers](/authentication/secret-providers/).
 - An entry with an empty `argv` is a manual fix such as enabling KVM, and its `reason` gives the instructions.
 - `abx image build` has no terminal requirement. It takes several minutes, and when stderr is not a terminal it prints one `abx: <step>` line per step.
 
