@@ -482,7 +482,14 @@ const failure = (action: () => void): Error => {
 const installImage = (abxHome: string, selection: string): void => {
   const directory = join(abxHome, 'images');
   mkdirSync(directory, { recursive: true, mode: 0o700 });
-  const metadata = { version: 1, directory: 'template-abc123', digest: 'a'.repeat(64), selection };
+  const metadata = {
+    version: 2,
+    directory: 'template-abc123',
+    digest: 'a'.repeat(64),
+    selection,
+    guestArch: 'arm64',
+    artifactDigest: 'b'.repeat(64),
+  };
   writeFileSync(join(directory, 'current.json'), JSON.stringify(metadata) + '\n', { mode: 0o600 });
 };
 

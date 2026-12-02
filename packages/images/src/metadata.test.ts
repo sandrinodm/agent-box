@@ -6,7 +6,14 @@ import { afterEach, beforeEach, describe, expect, it } from 'vite-plus/test';
 import { IMAGE_DIGEST, IMAGE_NAME, publishMetadata, readMetadata } from './metadata.ts';
 
 const DIGEST = 'a'.repeat(64);
-const VALID = { version: 1 as const, directory: 'template-Ab1234', digest: DIGEST, selection: '' };
+const VALID = {
+  version: 2 as const,
+  directory: 'template-Ab1234',
+  digest: DIGEST,
+  selection: '',
+  guestArch: 'amd64' as const,
+  artifactDigest: DIGEST,
+};
 const INVALID = 'Invalid offline template metadata.';
 const OVERSIZED_BYTES = 4 * 1024 + 1;
 
@@ -50,32 +57,24 @@ describe('readMetadata', () => {
     expect(readMetadata(join(directory, 'missing-directory'))).toBeUndefined();
   });
 
-  it('reads a valid descriptor', () => {
+  it('reads a valid descriptor with its architecture and artifact identity', () => {
     writeCurrent(JSON.stringify(VALID));
     expect(readMetadata(directory)).toEqual(VALID);
   });
 
-  it('drops fields it does not know', () => {
-    writeCurrent(JSON.stringify({ ...VALID, extra: 'ignored' }));
-    expect(readMetadata(directory)).toEqual(VALID);
-  });
-
-  const v2 = { ...VALID, version: 2, guestArch: 'amd64', artifactDigest: DIGEST };
-
-  it('reads explicit version-two architecture and artifact identity', () => {
-    writeCurrent(JSON.stringify(v2));
-    expect(readMetadata(directory)).toEqual(v2);
+  it('asks for a rebuild of a version-one record', () => {
+    const { directory: name, digest, selection } = VALID;
+    writeCurrent(JSON.stringify({ version: 1, directory: name, digest, selection }));
+    expect(() => readMetadata(directory)).toThrow('before 0.1.0. Rebuild the image.');
   });
 
   it.each<readonly [string, unknown]>([
-    ['an unsupported version', { ...v2, version: 3 }],
-    ['a version-two record without architecture', { ...v2, guestArch: undefined }],
-    ['an unrecognized architecture', { ...v2, guestArch: 'x64' }],
-    ['a missing artifact digest', { ...v2, artifactDigest: undefined }],
-    ['an invalid artifact digest', { ...v2, artifactDigest: 'wrong' }],
-    ['an unknown version-two field', { ...v2, unexpected: true }],
-    ['a relabelled version-one record', { ...VALID, guestArch: 'amd64' }],
-    ['a downgraded version-two record', { ...v2, version: 1 }],
+    ['an unsupported version', { ...VALID, version: 3 }],
+    ['a record without architecture', { ...VALID, guestArch: undefined }],
+    ['an unrecognized architecture', { ...VALID, guestArch: 'x64' }],
+    ['a missing artifact digest', { ...VALID, artifactDigest: undefined }],
+    ['an invalid artifact digest', { ...VALID, artifactDigest: 'wrong' }],
+    ['an unknown field', { ...VALID, unexpected: true }],
     ['no version', { directory: VALID.directory, digest: DIGEST, selection: '' }],
     ['a traversing directory', { ...VALID, directory: '../template-Ab1234' }],
     ['a malformed directory name', { ...VALID, directory: 'template-Ab123' }],
@@ -83,7 +82,7 @@ describe('readMetadata', () => {
     ['an uppercase digest', { ...VALID, digest: 'A'.repeat(64) }],
     ['a short digest', { ...VALID, digest: 'a'.repeat(63) }],
     ['a non-string digest', { ...VALID, digest: null }],
-    ['a missing selection', { version: 1, directory: VALID.directory, digest: DIGEST }],
+    ['a missing selection', { ...VALID, selection: undefined }],
     ['a non-string selection', { ...VALID, selection: 1 }],
     ['an array', [VALID]],
     ['null', null],
@@ -94,7 +93,7 @@ describe('readMetadata', () => {
   });
 
   it('rejects text that is not JSON', () => {
-    writeCurrent('{"version":1');
+    writeCurrent('{"version":2');
     expect(() => readMetadata(directory)).toThrow(INVALID);
   });
 

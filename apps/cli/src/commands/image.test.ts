@@ -71,17 +71,19 @@ describe('imageCommand', () => {
       openHome();
       mkdirSync(join(home, 'images'), { mode: 0o700 });
       const metadata = {
-        version: 1,
+        version: 2,
         directory: 'template-abc123',
         digest: 'b'.repeat(64),
         selection: `${codexInstall()},unknown-tool@1.0.0:abc`,
+        guestArch: 'arm64',
+        artifactDigest: 'c'.repeat(64),
       };
       writeFileSync(join(home, 'images', 'current.json'), JSON.stringify(metadata));
       expect(parseJsonOutput(printedBy(() => runImage(['--json'])))).toEqual({
         present: true,
         guestArch: 'arm64',
-        metadataVersion: 1,
-        artifactDigest: null,
+        metadataVersion: 2,
+        artifactDigest: 'c'.repeat(64),
         template: 'template-abc123',
         agents: ['codex'],
         digest: 'b'.repeat(64),

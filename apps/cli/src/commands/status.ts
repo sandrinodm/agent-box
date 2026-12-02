@@ -91,7 +91,7 @@ export const statusCommand: Command = {
         agents: ['string'],
         digest: 'string | null',
         guestArch: 'arm64 | amd64 | null',
-        metadataVersion: '1 | 2 | null',
+        metadataVersion: '2 | null',
         artifactDigest: 'string | null',
       },
       agents: [{ name: 'string', inImage: 'boolean', ready: 'boolean', auth: 'object | null' }],

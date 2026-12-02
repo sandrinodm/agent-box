@@ -521,6 +521,11 @@ const mockBackend = (
   };
 };
 
+/**
+ * Artifact digest of a Darwin ARM64 recipe with no agents. It changes with the guest bundles.
+ */
+const EMPTY_ARM64_ARTIFACT = '314560677f3f0cf1cec2cf4367264559b502878ce68bc89e341bf4d896d4753d';
+
 const writeImageFixture = (home: string): string => {
   const directory = 'template-Ab1234';
   const images = join(home, 'images');
@@ -532,7 +537,14 @@ const writeImageFixture = (home: string): string => {
   writeFileSync(pack, content);
   writeFileSync(
     join(images, 'current.json'),
-    JSON.stringify({ version: 1, directory, digest, selection: '' }),
+    JSON.stringify({
+      version: 2,
+      directory,
+      digest,
+      selection: '',
+      guestArch: 'arm64',
+      artifactDigest: EMPTY_ARM64_ARTIFACT,
+    }),
   );
   return pack;
 };

@@ -11,7 +11,7 @@ import type { ImageRecipe } from './recipe.ts';
 import { matchesDigest } from './digest.ts';
 import { ImageError } from './errors.ts';
 import { identityName, installedAgents, parseSelection } from './installer.ts';
-import { IMAGE_DIGEST, IMAGE_NAME, imageArch, publishMetadata, readMetadata } from './metadata.ts';
+import { IMAGE_DIGEST, IMAGE_NAME, publishMetadata, readMetadata } from './metadata.ts';
 import { architectureMismatch, checkRecipe, selectRecipe } from './recipe.ts';
 
 /**
@@ -95,11 +95,11 @@ export const readVerifiedImage = (
     throw new ImageError('image-missing', 'No offline base template is installed.');
   }
 
-  if (imageArch(metadata) !== target.guestArch) {
+  if (metadata.guestArch !== target.guestArch) {
     throw architectureMismatch();
   }
 
-  const names = installedAgents(parseSelection(metadata.selection), catalog, imageArch(metadata));
+  const names = installedAgents(parseSelection(metadata.selection), catalog, metadata.guestArch);
   const recipe = selectRecipe(
     target,
     catalog.filter((agent) => names.includes(agent.id)),
@@ -136,17 +136,17 @@ export type ImageStatus = {
   /**
    * Metadata schema on disk.
    */
-  readonly version: 1 | 2;
+  readonly version: 2;
 
   /**
-   * Native guest architecture, including historical ARM64.
+   * Native guest architecture.
    */
   readonly guestArch: GuestArch;
 
   /**
-   * Fingerprint of the reviewed inputs, when recorded.
+   * Fingerprint of the reviewed inputs.
    */
-  readonly artifactDigest: string | null;
+  readonly artifactDigest: string;
 
   /**
    * The template directory name, such as `template-abc123`.
@@ -176,8 +176,8 @@ export const readImageStatus = (home: string): ImageStatus | undefined => {
 
   return {
     version: metadata.version,
-    guestArch: imageArch(metadata),
-    artifactDigest: metadata.version === 2 ? metadata.artifactDigest : null,
+    guestArch: metadata.guestArch,
+    artifactDigest: metadata.artifactDigest,
     id: metadata.directory,
     digest: metadata.digest,
     installs: parseSelection(metadata.selection),
@@ -202,7 +202,7 @@ export const readReusableImage = (directory: string, recipe: ImageRecipe): strin
     return undefined;
   }
 
-  if (imageArch(current) !== recipe.guestArch) {
+  if (current.guestArch !== recipe.guestArch) {
     throw architectureMismatch();
   }
 

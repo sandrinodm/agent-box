@@ -80,8 +80,7 @@ afterEach(() => rmSync(home, { recursive: true, force: true }));
 describe('renewable provider verification', () => {
   it('requires live replacement, separate revocation and success on the sibling box', () => {
     const f = fixture();
-    const linux = { ...f.host, target: detectHostTarget('linux', 'arm64') };
-    // Only Darwin ever read version-one records, so a Linux host refuses this one.
+    // A record from before 0.1.0 needs a rebuild before anything is verified against it.
     writeFileSync(
       join(home, 'images/current.json'),
       JSON.stringify({
@@ -91,8 +90,8 @@ describe('renewable provider verification', () => {
         selection: '@openai/codex@0.173.0',
       }),
     );
-    expect(() => verifyProvider(linux, CODEX, { config: CONFIG, resolve: f.resolve })).toThrow(
-      'does not match the pinned guest artifacts',
+    expect(() => verifyProvider(f.host, CODEX, { config: CONFIG, resolve: f.resolve })).toThrow(
+      'before 0.1.0. Rebuild the image.',
     );
     expect(f.resolves).toEqual([]);
     nativeImage(home, MAC);

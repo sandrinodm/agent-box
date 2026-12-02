@@ -10,7 +10,6 @@ import type { ArtifactIdentity, ImageMetadata } from './metadata.ts';
 import { BASE_IMAGES } from './base.ts';
 import { ImageError } from './errors.ts';
 import { installIdentity, installSelection } from './installer.ts';
-import { imageArch } from './metadata.ts';
 
 /**
  * Digests of the embedded guest helper binaries installed into every template image.
@@ -57,14 +56,9 @@ export type ImageRecipe = ArtifactIdentity & {
   readonly installed: Array<InstalledAgent>;
 
   /**
-   * Comma-separated install identities used in status and legacy descriptors.
+   * Comma-separated install identities used in status and the descriptor.
    */
   readonly selection: string;
-
-  /**
-   * Whether this target and these pins can consume a historical descriptor.
-   */
-  readonly acceptsLegacy: boolean;
 };
 
 /**
@@ -85,18 +79,12 @@ export function selectRecipe(
   const installed = installSelection(agents, guestArch);
   const pins = installed.map(artifactPin);
   const artifactDigest = hash([guestArch, base, guestDigests.cli, guestDigests.session, ...pins]);
-  const acceptsLegacy =
-    target.os === 'darwin' &&
-    guestArch === 'arm64' &&
-    hash([base]) === LEGACY_BASE &&
-    pins.every((pin) => LEGACY_INSTALLS.has(pin));
   return {
     base,
     guestArch,
     installed,
     selection: installed.map(installIdentity).join(','),
     artifactDigest,
-    acceptsLegacy,
   };
 }
 
@@ -104,15 +92,14 @@ export function selectRecipe(
  * Checks the complete recorded identity before using the separately verified pack bytes.
  */
 export function checkRecipe(metadata: ImageMetadata, recipe: ImageRecipe): void {
-  if (imageArch(metadata) !== recipe.guestArch) {
+  if (metadata.guestArch !== recipe.guestArch) {
     throw architectureMismatch();
   }
 
-  const matching =
-    metadata.version === 1
-      ? recipe.acceptsLegacy
-      : metadata.artifactDigest === recipe.artifactDigest;
-  if (!matching || metadata.selection !== recipe.selection) {
+  if (
+    metadata.artifactDigest !== recipe.artifactDigest ||
+    metadata.selection !== recipe.selection
+  ) {
     throw new ImageError(
       'image-changed',
       'The offline template does not match the pinned guest artifacts. Rebuild the image.',
@@ -171,21 +158,3 @@ function artifactPin({ command, executable, source }: InstalledAgent): string {
 function hash(tuple: ReadonlyArray<string>): string {
   return createHash('sha256').update(JSON.stringify(tuple)).digest('hex');
 }
-
-/**
- * Frozen fingerprints of the base and installers that wrote version one. That format omitted the
- * URL, archive layout, executable path and base digest.
- */
-const LEGACY_BASE = '224accff1fbc670fb62ebc4bbc8261095ac7171f61331f3ad1c4cae64addc10c';
-
-/**
- * Historical artifactPin results are independent of the current adapter catalog.
- */
-const LEGACY_INSTALLS = new Set([
-  '4cf58ab849c215f1b228c8286381a701de75335e866080137c08d25169250833', // Claude
-  '4cbfbe5ebe9dc9c3238c5c1e4dd4df1374a56d63ccc3be70ee49be9b2997d86b', // Codex
-  '4c0f6ba20c22ca57d0f3e0bc7f3bb257a57e4db0aeb2f05f42cf46a07380569a', // OpenCode
-  'aba8fb5bf100fcd830cdabd327681e6946fac2ec0ec90fbcd265e83049229b4e', // Pi
-  'fa4331b5b92d70068cfcd727f017fcde19b7470cebd2a68cb4dce2ec09b532e1', // Antigravity
-  '0e156cbc49da03c274abae22761af7b3be56ac292bc972280c246befe30d5108', // Cursor
-]);
