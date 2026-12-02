@@ -18,7 +18,13 @@ import {
   settle,
 } from '../output/progress.ts';
 import { detail, diagnostic, printResult } from '../output/terminal.ts';
-import { parseName, withSelectedBox } from './box-selection.ts';
+import {
+  parseName,
+  parseWorkspaceOption,
+  withSelectedBox,
+  WORKSPACE_FLAG,
+  workspaceFlag,
+} from './box-selection.ts';
 import { flag } from './flags.ts';
 import { JSON_FLAG, printJson } from './json-output.ts';
 import { UsageError } from './usage-error.ts';
@@ -115,7 +121,7 @@ export const removeCommand: Command = {
   /**
    * Invocation synopsis accepting one or more box names and deletion options.
    */
-  usage: [`abx rm <box>... [--force] [${IF_EXISTS}] [--json]`],
+  usage: [`abx rm <box>... [${WORKSPACE_FLAG} WORKSPACE] [--force] [${IF_EXISTS}] [--json]`],
 
   /**
    * Repeatable box name argument; at least one name is required.
@@ -134,6 +140,9 @@ export const removeCommand: Command = {
    * Flags controlling safety checks, idempotent missing-box handling, and JSON output.
    */
   flags: [
+    workspaceFlag(
+      'Delete boxes from a registered workspace by id, short id, name, or path without relinking.',
+    ),
     flag(
       FORCE,
       'Stop a running box first, and delete guest commits that were never landed. ' +
@@ -192,7 +201,8 @@ export const removeCommand: Command = {
     'rm moves the box directory, with its box.json and agent transcripts, into the archive ' +
       'directory of its workspace under $ABX_HOME/workspaces. Transcripts are never deleted by rm.',
     `With ${IF_EXISTS}, removing a box that is already gone succeeds, so rm can be repeated.`,
-    'Run from the workspace that owns the box, or pass -C DIR.',
+    `Run from the workspace that owns the box, pass -C DIR, or pass ${WORKSPACE_FLAG} WORKSPACE ` +
+      'to target an unlinked or missing-folder workspace directly.',
   ],
 
   /**
@@ -201,6 +211,7 @@ export const removeCommand: Command = {
   examples: [
     'abx rm fix-auth',
     'abx rm old-task spike --force',
+    `abx rm old-task ${WORKSPACE_FLAG} c9e7bfe9 --force`,
     `abx rm fix-auth ${IF_EXISTS} --json`,
   ],
 
@@ -214,6 +225,7 @@ export const removeCommand: Command = {
       throw new UsageError('Name the boxes to delete: abx rm <box>... [--force].');
     }
 
+    const workspace = parseWorkspaceOption(args, context.scratch);
     const json = args.has(JSON_FLAG.name);
     const result: RemoveReport = { removed: [], absent: [], failed: [] };
     beginActivity(
@@ -225,6 +237,7 @@ export const removeCommand: Command = {
       ifExists: args.has(IF_EXISTS),
       json,
       count: names.length,
+      workspace,
     };
     for (const name of names) {
       removeOne(context, name, options, result);
@@ -276,6 +289,11 @@ type RemoveOneOptions = {
    * The number of boxes the command names.
    */
   count: number;
+
+  /**
+   * Optional registered workspace target (id, short id, name, or path).
+   */
+  workspace: string | undefined;
 };
 
 /**
@@ -288,11 +306,11 @@ const removeOne = (
   options: RemoveOneOptions,
   result: RemoveReport,
 ): void => {
-  const { force, ifExists, json, count } = options;
+  const { force, ifExists, json, count, workspace } = options;
   const expectedId =
     context.boxConstraint?.kind === 'remove' ? context.boxConstraint.boxId : undefined;
   try {
-    const removed = withSelectedBox(context, { name }, (ctx, selected) =>
+    const removed = withSelectedBox(context, { name, workspace }, (ctx, selected) =>
       removeBox(ctx, selected, { force, expectedId }),
     );
     settle();
