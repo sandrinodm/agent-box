@@ -88,11 +88,12 @@ export const agy: AgentAdapter = {
       provider: 'google',
       mode: 'account',
       detail:
-        'Warning: a consumer Google login inside a box can suspend Antigravity and Gemini CLI ' +
-        'access. Google treats another agent wrapping agy as a Terms of Service violation, and a ' +
-        'repeat after the one-time appeal is described as permanent. Prefer google/api-key. ' +
-        'If you continue, sign in with agy inside the box; the guest stores the credential. ' +
-        'Use a named profile to move the login between boxes.',
+        "Warning: Antigravity's terms allow the unmodified agy CLI to run under another tool, but " +
+        'forbid using Antigravity credentials such as OAuth tokens in third-party software, and ' +
+        'Google support has called wrapping agy unsupported on consumer plans. A violation can ' +
+        'suspend Antigravity access (not the Google account), with an appeal. Prefer ' +
+        'google/api-key. If you continue, sign in with agy inside the box; the guest stores the ' +
+        'credential. A named profile copies that login file between boxes.',
       guestProfile: {
         directory: '.gemini/antigravity-cli',
         file: 'antigravity-oauth-token',
