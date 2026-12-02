@@ -6,6 +6,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-02
+
 ### Removed
 
 - Version-one image metadata, written by `abx` before 0.1.0. No current agent pin could use those images any more; `abx` now reports them as needing a rebuild, and `metadataVersion` in `abx image --json` and `abx status --json` is always `2` (or `null` without an image). Run `abx image build --rebuild`.
