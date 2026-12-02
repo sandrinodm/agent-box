@@ -40,7 +40,7 @@ See [Secret providers](/authentication/secret-providers/).
 ### Google account login (global or local)
 
 <Aside type="caution">
-A consumer Google login inside a box can suspend Antigravity and Gemini CLI access. Google treats another agent wrapping `agy` as a Terms of Service violation, and a repeat after the one-time appeal is described as permanent. Prefer the Gemini API key. If you continue, the login is stored in the guest.
+[Antigravity's terms](https://antigravity.google/terms) allow the unmodified `agy` CLI to run under another tool, but forbid using Antigravity credentials such as OAuth tokens in third-party software, and Google support has called wrapping `agy` unsupported on consumer plans. A violation can suspend your Antigravity access, not your Google account, and you can appeal. Prefer the Gemini API key. If you continue, the login is stored in the guest, and a named profile copies that login file between boxes.
 </Aside>
 
 The OAuth flow runs in the guest (`ANTIGRAVITY_REMOTE_OOB_AUTH=1`): open the link on your host and paste the code into the guest terminal. Antigravity refreshes the login itself. The guest stores it in `~/.gemini/antigravity-cli/antigravity-oauth-token`.
