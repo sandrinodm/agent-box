@@ -10,6 +10,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 - Version-one image metadata, written by `abx` before 0.1.0. No current agent pin could use those images any more; `abx` now reports them as needing a rebuild, and `metadataVersion` in `abx image --json` and `abx status --json` is always `2` (or `null` without an image). Run `abx image build --rebuild`.
 
+### Security
+
+- Pin `ws` 8.23.0 (GHSA-37g9-w4hg-h9qr) and `cross-spawn` 7.1.0 (GHSA-ghv9-86vm-4v8m) in Pi's install lockfile. This changes the image recipe, so run `abx image build`.
+
 ## [0.2.0] - 2026-12-02
 
 ### Changed
