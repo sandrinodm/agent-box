@@ -21,9 +21,22 @@ To install a specific release, or to go back to one, set `ABX_VERSION`. A leadin
 curl -fsSL https://raw.githubusercontent.com/sandrinodm/agent-box/main/scripts/install.sh | ABX_VERSION=0.3.0 sh
 ```
 
-The script checks the archive against the release's `SHA256SUMS`, runs the downloaded binary to confirm that it reports `abx <version>`, and then replaces `abx` in `~/.local/bin` (or in `ABX_INSTALL_DIR`). Set `ABX_VERIFY_ATTESTATION=1` to also verify the build provenance with the GitHub CLI. See [Install](/get-started/install/) for all options.
+The script checks the archive against the release's `SHA256SUMS`, runs the downloaded binary to confirm that it reports `abx <version>`, and then replaces `abx` in `~/.local/bin` (or in `ABX_INSTALL_DIR`). Set `ABX_VERIFY_ATTESTATION=1` to also verify the build provenance with the GitHub CLI. Without `ABX_VERSION`, the script installs the latest stable release only; to install a published prerelease, pass its version in `ABX_VERSION`. See [Install](/get-started/install/) for all options.
 
-Check the result:
+### Upgrade from source
+
+If you installed from source, or want a change on `main` whose release is not published yet, pull the latest commits, rebuild, and reinstall:
+
+```sh
+git pull --ff-only
+pnpm install --frozen-lockfile
+make
+make install PREFIX="$HOME/.local"
+```
+
+`PREFIX="$HOME/.local"` replaces `~/.local/bin/abx`, matching the install script's default location. Omit `PREFIX` to install to `/usr/local/bin/abx`, or set `BINDIR=...` for another directory. See [Build from source](/get-started/install/#build-from-source) for build prerequisites.
+
+### Check the result
 
 ```sh
 abx --version
