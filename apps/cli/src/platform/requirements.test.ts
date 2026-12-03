@@ -212,6 +212,153 @@ describe('host requirements', () => {
     });
   });
 
+  it.each([
+    { description: 'the account is outside kvm', groups: [1500], status: undefined },
+    { description: 'account group membership is unknown', groups: undefined, status: undefined },
+    { description: 'the process status is unreadable', groups: [1500, 108], status: undefined },
+    {
+      description: 'the process already has the kvm GID',
+      groups: [1500, 108],
+      status: procStatus(60, 50, 1500, [108, 1500]),
+    },
+  ])('keeps the existing KVM repair when $description', ({ groups, status }) => {
+    const denied = fixturePlatform('linux', 'arm64', 1500, {
+      access: inaccessible,
+      accountGroups: () => groups,
+      processFile: (pid, file) => (pid === 'self' && file === 'status' ? status : undefined),
+    });
+    expect(inspectRequirements(denied).install).toEqual({
+      argv: ['sudo', 'usermod', '-aG', 'kvm', 'fixture'],
+      needsTerminal: true,
+      reason:
+        'Check read and write permissions on /dev/kvm, owned by group kvm (GID 108). ' +
+        'Access granted at a desktop seat does not apply over SSH. ' +
+        'If your account is missing from kvm, run sudo usermod -aG kvm fixture and log in again.',
+    });
+  });
+
+  it.each([
+    {
+      description: 'a multiplexer service launched by the systemd user manager',
+      files: {
+        '60/cgroup': '0::/user.slice/user-1500.slice/user@1500.service/app.slice/hc-hold.service\n',
+        '50/cgroup': '0::/user.slice/user-1500.slice/user@1500.service/app.slice/hc-hold.service\n',
+        '50/comm': 'herdr-core\n',
+        '40/cgroup': '0::/user.slice/user-1500.slice/user@1500.service/init.scope\n',
+        '40/comm': 'systemd\n',
+      },
+      culprit: 'Your systemd user manager (PID 40)',
+      advice: 'Run loginctl terminate-user fixture (ends all sessions) or reboot.',
+    },
+    {
+      description: 'the systemd user manager on cgroup v1 with unreadable comm',
+      files: {
+        '40/cgroup':
+          '2:cpu:/\n1:name=systemd:/user.slice/user-1500.slice/user@1500.service/init.scope\n',
+        '40/comm': undefined,
+      },
+      culprit: 'Your systemd user manager (PID 40)',
+      advice: 'Run loginctl terminate-user fixture (ends all sessions) or reboot.',
+    },
+    {
+      description: 'a multiplexer outside the user manager',
+      files: {},
+      culprit: 'tmux: server (PID 40)',
+      advice: 'Restart it from a fresh login.',
+    },
+    {
+      description: 'a multiplexer whose parent status is hidden',
+      files: { '1/status': undefined },
+      culprit: 'tmux: server (PID 40)',
+      advice: 'Restart it from a fresh login.',
+    },
+    {
+      description: 'a multiplexer after a UID change mid-chain',
+      files: {
+        '40/status': procStatus(40, 30),
+        '30/status': procStatus(30, 20, 0),
+        '20/status': procStatus(20, 1),
+      },
+      culprit: 'tmux: server (PID 40)',
+      advice: 'Restart it from a fresh login.',
+    },
+    {
+      description: 'a multiplexer with a cycle in its ancestry',
+      files: { '40/status': procStatus(40, 50) },
+      culprit: 'tmux: server (PID 40)',
+      advice: 'Restart it from a fresh login.',
+    },
+    {
+      description: 'a multiplexer whose parent status has a mismatched PID',
+      files: { '1/status': procStatus(2, 0) },
+      culprit: 'tmux: server (PID 40)',
+      advice: 'Restart it from a fresh login.',
+    },
+    {
+      description: 'a process named systemd outside the manager scope',
+      files: {
+        '40/cgroup':
+          '2:cpu:/user@1500.service/init.scope\n0::/user@1500.service/init.scope/child\n',
+        '40/comm': 'systemd\n',
+      },
+      culprit: 'systemd (PID 40)',
+      advice: 'Restart it from a fresh login.',
+    },
+    {
+      description: 'a process with terminal control characters in its name',
+      files: { '40/comm': 'tmux\u001b[31m\t\n' },
+      culprit: String.raw`tmux\u001b[31m\u0009 (PID 40)`,
+      advice: 'Restart it from a fresh login.',
+    },
+    {
+      description: 'a multiplexer with unreadable cgroup membership',
+      files: { '40/cgroup': undefined },
+      culprit: 'tmux: server (PID 40)',
+      advice: 'Restart it from a fresh login.',
+    },
+    {
+      description: 'a process with an unreadable name',
+      files: { '40/comm': undefined },
+      culprit: 'Process 40',
+      advice: 'Restart it from a fresh login.',
+    },
+  ])('reports a manual KVM fix for stale groups inherited from $description', (scenario) => {
+    const files = new Map(
+      Object.entries({
+        'self/status': procStatus(60, 50),
+        '50/status': procStatus(50, 40),
+        '40/status': procStatus(40, 1),
+        '40/comm': 'tmux: server\n',
+        '40/cgroup': '0::/user.slice/user-1500.slice/session-3.scope\n',
+        '1/status': procStatus(1, 0, 0, []),
+        ...scenario.files,
+      }),
+    );
+    const cgroupReads: Array<number | 'self'> = [];
+    const denied = fixturePlatform('linux', 'arm64', 1500, {
+      access: inaccessible,
+      accountGroups: (user) => {
+        expect(user).toBe('fixture');
+        return [1500, 108];
+      },
+      processFile: (pid, file) => {
+        if (file === 'cgroup') {
+          cgroupReads.push(pid);
+        }
+
+        return files.get(`${pid}/${file}`);
+      },
+    });
+
+    const reason =
+      `This session predates the kvm group change. ${scenario.culprit} still lacks kvm. ` +
+      `${scenario.advice} For one command, use sg kvm -c '<abx command>'.`;
+    const { install, requirements } = inspectRequirements(denied);
+    expect(install).toEqual({ argv: [], needsTerminal: false, reason });
+    expect(requirements.find(({ name }) => name === 'KVM')?.hint).toBe(reason);
+    expect(cgroupReads).toEqual([40]);
+  });
+
   it.each(['darwin', 'linux'])('reports mkfs.ext4 as advisory on %s', (os) => {
     const platform = fixturePlatform(os, 'arm64', 1500, {
       executable: (path) => !path.endsWith('/mkfs.ext4'),
@@ -257,6 +404,14 @@ describe('host requirements', () => {
     expect(() => requireCommandTools(platform, 'shell', { scratch: true })).not.toThrow();
   });
 });
+
+function procStatus(pid: number, parent: number, uid = 1500, groups = [uid]): string {
+  return (
+    `Pid:\t${pid}\nPPid:\t${parent}\n` +
+    `Uid:\t${uid}\t${uid}\t${uid}\t${uid}\nGid:\t${uid}\t${uid}\t${uid}\t${uid}\n` +
+    `Groups:\t${groups.join(' ')}\n`
+  );
+}
 
 const inaccessible = (): never => {
   throw new Error('inaccessible');

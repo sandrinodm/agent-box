@@ -45,6 +45,11 @@ const VERSION_TIMEOUT_MS = 5000;
 const VERSION_OUTPUT_BYTES = 1024;
 
 /**
+ * Allows up to Linux's maximum number of supplementary GIDs as decimal text.
+ */
+const ACCOUNT_GROUP_OUTPUT_BYTES = 1024 * 1024;
+
+/**
  * Lists host tools in status order with only the hash tool that the host runs. Linux requires
  * `timeout` for host Git. macOS omits it because releases before version 27 lack it and host Git
  * runs without it there.
@@ -150,6 +155,16 @@ export type RequirementProbes = {
    * The system's group name for the GID, or undefined if it cannot be resolved.
    */
   groupName: (gid: number) => string | undefined;
+
+  /**
+   * The account's primary and supplementary GIDs from the system group database.
+   */
+  accountGroups: (user: string) => Array<number> | undefined;
+
+  /**
+   * Reads Linux process credentials, name, or cgroup membership when available.
+   */
+  processFile: (pid: number | 'self', file: 'status' | 'comm' | 'cgroup') => string | undefined;
 
   /**
    * The current account name, or undefined when the system cannot identify it.
@@ -266,6 +281,38 @@ const SYSTEM_PROBES: RequirementProbes = {
       killSignal: 'SIGKILL',
     });
     return result.status === 0 ? result.stdout.split(':')[0] || undefined : undefined;
+  },
+
+  /**
+   * Passing an account to id queries the system database instead of the current process groups.
+   */
+  accountGroups: (user) => {
+    try {
+      const id = systemToolPath('/usr/bin/id');
+      const result = spawnSync(id, ['-G', '--', user], {
+        cwd: '/',
+        env: { PATH: '/usr/bin:/bin', LC_ALL: 'C' },
+        encoding: 'utf8',
+        timeout: VERSION_TIMEOUT_MS,
+        maxBuffer: ACCOUNT_GROUP_OUTPUT_BYTES,
+        killSignal: 'SIGKILL',
+      });
+      const groups = result.status === 0 ? result.stdout.trim() : '';
+      return /^\d+(?:[ \t]+\d+)*$/u.test(groups) ? groups.split(/[ \t]+/u).map(Number) : undefined;
+    } catch {
+      return undefined;
+    }
+  },
+
+  /**
+   * Reads procfs files directly so compiled and Node invocations see their own credentials.
+   */
+  processFile: (pid, file) => {
+    try {
+      return readFileSync(`/proc/${pid}/${file}`, 'utf8');
+    } catch {
+      return undefined;
+    }
   },
 
   /**
