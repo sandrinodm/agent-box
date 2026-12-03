@@ -34,7 +34,15 @@ VM commands need `/dev/kvm` to be a character device that your account can read 
 sudo usermod -aG kvm "$USER"
 ```
 
-Desktop seat grants (`uaccess`) do not apply over SSH, so an SSH session needs the group. `abx status` still works without `/dev/kvm`. VM commands fail with `host-dependency-missing` before they create any box or engine state.
+Run `id -nG` in the shell where you use `abx` and check that it lists `kvm`. `getent group kvm` shows the configured membership. If `getent` lists your account and `id -nG` omits `kvm`, the change has yet to reach that shell. When `abx status` detects this, it names the oldest process it can identify under your account that still lacks `kvm` and replaces the `usermod` hint with restart instructions.
+
+A fresh login picks up the updated groups for the processes it starts. Child processes inherit their parent's supplementary groups, so a shell can keep the old groups after you log back in if it was started by an existing tmux or screen server, a remote editor server such as VS Code Remote, or the `systemd --user` manager. On many desktops, the user manager also starts terminal windows. It keeps running while you have another session open or have lingering enabled.
+
+- Restart the tmux or screen server or the editor's remote server from a fresh login where `id -nG` lists `kvm`.
+- Check the user manager with `systemd-run --user -P id -nG`. If it omits `kvm`, save your work and run `loginctl terminate-user "$USER"`, which ends all your sessions and stops your user manager, then log in again. You can also reboot.
+- As a stopgap, run one command with `sg kvm -c 'abx …'`, or start a shell with `kvm` as its primary group with `newgrp kvm`. Either one affects only that command or shell.
+
+Desktop seat grants (`uaccess`) do not apply over SSH, so an SSH session needs the group. `abx status` still works without `/dev/kvm`. Commands that require KVM fail with `host-dependency-missing` before they create any box or engine state.
 
 ## Local ext4 for state
 

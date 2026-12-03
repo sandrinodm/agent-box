@@ -42,6 +42,12 @@ Install smolvm 1.38.2 at one of them, or set `ABX_SMOLVM` to its absolute path.
 
 **`Unsafe or incomplete smolvm installation: <path> (...)`** on Linux: see [Linux hosts](/operate/linux-hosts/#smolvm-installation).
 
+## KVM access
+
+If you see **`/dev/kvm owner=... group=... mode=... is inaccessible`** on Linux, run `id -nG` in the shell where you use `abx`, even if you already ran `usermod` and logged in again. If `kvm` is missing, that shell has the old groups. See [Linux hosts](/operate/linux-hosts/#kvm-access).
+
+**`This session predates the kvm group change. ...`** The named process still has the groups it inherited before your account joined `kvm`. See [Linux hosts](/operate/linux-hosts/#kvm-access) for restart instructions.
+
 ## The abx home
 
 **`<path> is not an abx layout 2 home. Point ABX_HOME elsewhere or remove it.`** The directory has files but no `layout.json` with `{"layout": 2}`, or it has another layout. `abx` never migrates an older home such as `~/.agent-box`. Point `ABX_HOME` at a new or empty directory, or remove the old one.
