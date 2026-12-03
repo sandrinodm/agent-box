@@ -1,3 +1,4 @@
+import { escapeOutput } from '@agent-box/smolvm';
 import { constants } from 'node:fs';
 
 import type { Requirement, RequirementProbes } from './requirements.ts';
@@ -109,9 +110,117 @@ function kvmRepair(gid: number, mode: number, probes: RequirementProbes) {
     return { hint };
   }
 
+  if (probes.accountGroups(user)?.includes(gid)) {
+    const staleHint = staleSessionHint(user, gid, probes);
+    if (staleHint !== undefined) {
+      return { hint: staleHint };
+    }
+  }
+
   const installArgv = ['sudo', 'usermod', '-aG', KVM_GROUP, user];
   return {
     hint: `${hint} If your account is missing from ${KVM_GROUP}, run ${installArgv.join(' ')} and log in again.`,
     installArgv,
   };
+}
+
+/**
+ * Read the real UID and GID: access(2) checks the real GID and supplementary groups.
+ */
+function processStatus(probes: RequirementProbes, pid: number | 'self', gid: string) {
+  const status = probes.processFile(pid, 'status');
+  if (status === undefined) {
+    return undefined;
+  }
+
+  const id = status.match(/^Pid:[ \t]+(\d+)$/mu)?.[1];
+  const parent = status.match(/^PPid:[ \t]+(\d+)$/mu)?.[1];
+  const uid = status.match(/^Uid:[ \t]+(\d+)\b/mu)?.[1];
+  const realGid = status.match(/^Gid:[ \t]+(\d+)\b/mu)?.[1];
+  const groups = status.match(/^Groups:([ \t\d]*)$/mu)?.[1];
+  if (
+    id === undefined ||
+    parent === undefined ||
+    uid === undefined ||
+    realGid === undefined ||
+    groups === undefined
+  ) {
+    return undefined;
+  }
+
+  return {
+    pid: Number(id),
+    parent: Number(parent),
+    uid,
+    hasGroup:
+      realGid === gid ||
+      groups
+        .trim()
+        .split(/[ \t]+/u)
+        .includes(gid),
+  };
+}
+
+/**
+ * Recognize the user manager's own scope on cgroup v1 or v2.
+ */
+function isUserManager(cgroup: string, uid: string): boolean {
+  const scope = `/user@${uid}.service/init.scope`;
+  return cgroup
+    .split('\n')
+    .some((line) => /^(?:0::|\d+:name=systemd:)\//u.test(line) && line.endsWith(scope));
+}
+
+/**
+ * Identify the oldest same-account process in the chain that inherited stale group credentials.
+ */
+function staleAncestor(probes: RequirementProbes, group: string) {
+  let culprit = processStatus(probes, 'self', group);
+  if (culprit === undefined || culprit.hasGroup) {
+    return undefined;
+  }
+
+  const visited = new Set([culprit.pid]);
+  while (culprit.parent !== 0 && !visited.has(culprit.parent)) {
+    const parent = processStatus(probes, culprit.parent, group);
+    if (
+      parent === undefined ||
+      parent.pid !== culprit.parent ||
+      parent.uid !== culprit.uid ||
+      parent.hasGroup
+    ) {
+      break;
+    }
+
+    visited.add(parent.pid);
+    culprit = parent;
+  }
+
+  return culprit;
+}
+
+/**
+ * Format a manual repair because refreshing process credentials requires a new session.
+ */
+function staleSessionHint(
+  user: string,
+  gid: number,
+  probes: RequirementProbes,
+): string | undefined {
+  const culprit = staleAncestor(probes, String(gid));
+  if (culprit === undefined) {
+    return undefined;
+  }
+
+  const { pid, uid } = culprit;
+  const cgroup = probes.processFile(pid, 'cgroup');
+  const intro = 'This session predates the kvm group change.';
+  const oneCommand = "For one command, use sg kvm -c '<abx command>'.";
+  if (cgroup !== undefined && isUserManager(cgroup, uid)) {
+    return `${intro} Your systemd user manager (PID ${pid}) still lacks kvm. Run loginctl terminate-user ${user} (ends all sessions) or reboot. ${oneCommand}`;
+  }
+
+  const comm = probes.processFile(pid, 'comm')?.replace(/\n$/u, '');
+  const name = comm ? `${escapeOutput(comm)} (PID ${pid})` : `Process ${pid}`;
+  return `${intro} ${name} still lacks kvm. Restart it from a fresh login. ${oneCommand}`;
 }

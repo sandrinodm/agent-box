@@ -29,6 +29,8 @@ export function fixturePlatform(
       access: () => {},
       osRelease: () => 'ID=debian',
       groupName: () => 'kvm',
+      accountGroups: () => undefined,
+      processFile: () => undefined,
       username: () => 'fixture',
       ...probes,
     },

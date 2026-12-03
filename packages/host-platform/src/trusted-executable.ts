@@ -204,6 +204,7 @@ const SYSTEM_TOOLS = new Set([
   '/usr/bin/readlink',
   '/usr/bin/git',
   '/usr/bin/getent',
+  '/usr/bin/id',
   '/usr/bin/sqlite3',
   '/usr/bin/timeout',
   '/usr/bin/mkfifo',
