@@ -299,7 +299,7 @@ Only with --stat. `commits` counts the guest commits under review and `files` th
     "agents": ["string"],
     "digest": "string | null",
     "guestArch": "arm64 | amd64 | null",
-    "metadataVersion": "1 | 2 | null",
+    "metadataVersion": "2 | null",
     "artifactDigest": "string | null"
   },
   "agents": [
@@ -339,7 +339,7 @@ The installed image, as `image` in `abx status --json`. Without one, `present` i
   "agents": ["string"],
   "digest": "string | null",
   "guestArch": "arm64 | amd64 | null",
-  "metadataVersion": "1 | 2 | null",
+  "metadataVersion": "2 | null",
   "artifactDigest": "string | null"
 }
 ```
@@ -354,7 +354,7 @@ The image new boxes now use. `reused` is true when an intact image with the same
   "digest": "string",
   "agents": ["string"],
   "guestArch": "arm64 | amd64",
-  "metadataVersion": "1 | 2",
+  "metadataVersion": "2",
   "artifactDigest": "string | null",
   "reused": "boolean"
 }

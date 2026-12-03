@@ -73,7 +73,7 @@ Launch a coding agent in a box. Build an image first with [`abx image build`](#i
 | `--connectors` | | the setting saved with `abx auth connectors` | creation | Load the agent's account connectors (claude.ai connectors) in the box. See [claude.ai connectors](/agents/claude-code/#claudeai-connectors). |
 | `--no-connectors` | | | creation | Keep account connectors off in the box. The opposite of `--connectors`. Giving both is a usage error. |
 
-Network policy, granted agents and credential access are fixed when a box is created. The creation options (`--net`, `--allow`, `--agents`, `--access`, `--auth-profile`, `--connectors`, `--no-connectors`) are still accepted for an existing box when they match what it recorded, so one command can both create and reopen a box. A different value fails with `fixed-option`, and `--allow` hosts need only be among the box's allowed hosts. `abx ls <box> --json` shows the recorded values. See [network policy](/network/policy/).
+Network policy, granted agents, credential access and account connectors are fixed when a box is created. The creation options (`--net`, `--allow`, `--agents`, `--access`, `--auth-profile`, `--connectors`, `--no-connectors`) are still accepted for an existing box when they match what it recorded, so one command can both create and reopen a box. A different value fails with `fixed-option`, and `--allow` hosts need only be among the box's allowed hosts. `abx ls <box> --json` shows the recorded values. See [network policy](/network/policy/).
 
 Behavior:
 
@@ -112,7 +112,7 @@ Open a guest shell in a box, or run one command there. The shell runs as the gue
 | `--create` | | | | Create a missing box even when `ABX_JSON=1` is set. The opposite of `--no-create`. |
 | `--root` | | | | Run the guest shell or command as root. |
 
-`shell` does not take `--access` or `--auth-profile`. Creation options, one-shot rules, detaching and `--no-create` behave as for [`run`](#run). An interactive shell needs a terminal; without one, or with `--no-tty`, supply a command after `--`. `terminal`: unless a guest command follows `--`. Starts the box's VM.
+`shell` does not take `--access`, `--auth-profile`, `--connectors` or `--no-connectors`. Creation options, one-shot rules, detaching and `--no-create` behave as for [`run`](#run). An interactive shell needs a terminal; without one, or with `--no-tty`, supply a command after `--`. `terminal`: unless a guest command follows `--`. Starts the box's VM.
 
 ```sh
 abx shell fix-auth
@@ -133,7 +133,7 @@ Alias: `list`. List boxes and their current state. Defaults to the current Git c
 
 | Option | Value | Default | Description |
 | --- | --- | --- | --- |
-| `-a`, `--all` | | | List boxes across repositories and scratch directories, with their workspace. |
+| `-a`, `--all` | | | List boxes across repositories and scratch directories, with their workspace. Cannot be combined with `--no-git`. |
 | `--sessions` | | | Also list the terminal sessions of each box, asking each running box which are live. |
 | `--json` | | | Print machine-readable JSON on stdout. |
 
@@ -182,7 +182,7 @@ Stop a box and keep its disk. Use [`abx rm`](#rm) to delete a box and its disk. 
 
 | Option | Value | Default | Description |
 | --- | --- | --- | --- |
-| `-a`, `--all` | | | Stop managed boxes across all repositories and scratch directories. Works from any directory. |
+| `-a`, `--all` | | | Stop managed boxes across all repositories and scratch directories. Works from any directory. Cannot be combined with `--no-git` or `--workspace`. |
 | `--workspace` | `WORKSPACE` | | Stop a box in a registered workspace by id, short id, name, or path without relinking. Cannot be combined with `--all` or `--no-git`. |
 | `--force` | | | Override the safety checks: stop a box with active guest processes, or force-stop one whose policy cannot be verified. Unflushed guest writes may be lost. |
 | `--if-exists` | | | Succeed for a named box that does not exist, reporting it as `absent`. |

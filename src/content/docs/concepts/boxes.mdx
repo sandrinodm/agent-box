@@ -45,7 +45,7 @@ Pass the box name and `--no-create`, so a typo fails with `no-box` instead of cr
 
 ## What is fixed at creation
 
-The network policy, the granted agents and the credential access route are set when the box is created. The creation options (`--net`, `--allow`, `--agents`, `--access`, `--auth-profile`) are still accepted when you reopen an existing box, as long as they match what the box recorded. That lets one command both create and reopen a box. A different value fails with `fixed-option`. `--allow` hosts only need to be among the box's allowed hosts.
+The network policy, the granted agents, the credential access route and account connectors are set when the box is created. The creation options (`--net`, `--allow`, `--agents`, `--access`, `--auth-profile`, `--connectors`, `--no-connectors`) are still accepted when you reopen an existing box, as long as they match what the box recorded. That lets one command both create and reopen a box. A different value fails with `fixed-option`. `--allow` hosts only need to be among the box's allowed hosts.
 
 To see the recorded values, run `abx ls <box> --json`. To see the network, run `abx net <box>`. See [Network policy](/network/policy/).
 
@@ -65,9 +65,9 @@ The one host directory a box mounts is its `transcripts/` directory, at `/abx/tr
 | Box record and transcripts | Stay in place. | Moved to the workspace `archive/`. |
 | Can be repeated | Yes. Stopping a stopped box succeeds. | Yes, with `--if-exists`. |
 
-`abx stop [box | --all]` verifies the box's network policy and checks for active guest processes first. A detached [session](/concepts/sessions/) counts as active, so exit the agent or shell before you stop the box, or `stop` fails with `box-busy`. `--force` stops a box with active processes, ending its sessions, or one whose policy cannot be verified. Unflushed guest writes can be lost. `--all` stops every managed box across all workspaces.
+`abx stop [box | --all]` (or `abx stop [box] --workspace WORKSPACE` for an unlinked workspace) verifies the box's network policy and checks for active guest processes first. A detached [session](/concepts/sessions/) counts as active, so exit the agent or shell before you stop the box, or `stop` fails with `box-busy`. `--force` stops a box with active processes, ending its sessions, or one whose policy cannot be verified. Unflushed guest writes can be lost. `--all` stops every managed box across all workspaces.
 
-`abx rm <box>...` refuses, without `--force`:
+`abx rm <box>...` (or `abx rm <box>... --workspace WORKSPACE` for an unlinked workspace) refuses, without `--force`:
 
 - a running box (`box-running`; stop it first),
 - a Git box whose branch holds commits that were not in its base and were never landed with `abx land` (`unlanded-commits`; checking a stopped Git box starts it briefly and stops it again),

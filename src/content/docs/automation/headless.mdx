@@ -47,7 +47,7 @@ In a one-shot launch, **only 125 means `abx` failed**. Any other status is the g
 
 ## Streams
 
-Results and JSON go to stdout. Progress, notices and errors go to stderr, and an error line starts with `abx: ` when stderr is not a terminal. Plain `ls` and `net` output without a terminal is tab-separated with fixed columns, but prefer `--json`.
+Results and JSON go to stdout. Progress, notices and errors go to stderr, and an error line starts with `abx: ` when stderr is not a terminal. Without a terminal, plain `ls` prints tab-separated columns (followed by any access entries at the end) and plain `net` prints the mode followed by space-separated allowed hosts on one line, but prefer `--json`.
 
 ## The error envelope
 
@@ -68,7 +68,7 @@ For the output shapes see [JSON output](/reference/json-output/), and for every 
 
 ## Commands that need a terminal
 
-`abx tui`, `abx wizard` and `abx auth login` always need a terminal and fail with `needs-terminal` without one. `abx shell` without a terminal needs a command after `--`, or it fails with `needs-terminal`. `abx auth set` prompts for an API key unless you pass `--from <secret reference>`; without a terminal that prompt fails with `Keyring setup requires a terminal.` and the code `internal`. `abx help --json` describes each command's requirement in its `terminal` field.
+`abx tui`, `abx wizard` and `abx auth login` always need a terminal and fail with `needs-terminal` without one. `abx shell` without a terminal needs a command after `--`, or it fails with `needs-terminal`. For modes that store a secret (such as Claude's default `oauth-token` or an API key), `abx auth set` prompts on the terminal unless you pass `--from <secret reference>`; without a terminal that prompt fails with `Keyring setup requires a terminal. Supply --from to save a provider reference.` and the code `internal`. `abx help --json` describes each command's requirement in its `terminal` field.
 
 ## Environment
 

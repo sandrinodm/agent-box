@@ -15,7 +15,7 @@ The tree below is `$ABX_HOME`, which defaults to `~/.abx`.
 
 - $ABX_HOME/
   - layout.json layout 2 marker, checked before anything else in the home
-  - config.toml saved authentication selections and secret references
+  - config.toml saved authentication selections, secret references and the per-agent connectors setting
   - logs/
     - YYYY-MM-DD.jsonl private host diagnostics, seven UTC dates
   - locks/ every lock abx owns, created on demand, never deleted
@@ -55,7 +55,7 @@ The tree below is `$ABX_HOME`, which defaults to `~/.abx`.
       - workspace.json version, id, kind, name, path, lastUsed
       - boxes/
         - BOX-ID8/
-          - box.json box identity, network, bindings, authentication selection; a box is live while this exists
+          - box.json box identity, network, bindings, authentication selection, connectors; a box is live while this exists
           - staging.git/ host-owned Git staging repository
           - transcripts/ shared with the guest at /abx/transcripts
       - archive/
@@ -75,7 +75,7 @@ Placeholders in capitals stand for generated names:
 
 ### Rules for the home
 
-- `config.toml` is the only file meant for editing. It holds references to secrets, never secret values. TOML is what you edit and JSON is what `abx` writes.
+- `config.toml` is the only file meant for editing. It holds saved authentication selections, references to secrets and the per-agent `connectors` setting (`[agent.<agent>]`), never secret values. TOML is what you edit and JSON is what `abx` writes.
 - `abx` creates directories in the home with mode `0700` and files with mode `0600`. It refuses a home that is a symlink, belongs to someone else, is open to other users, or has another layout. See [troubleshooting](/operate/troubleshooting/).
 - `layout.json` holds `{"layout": 2}`. A home with any other layout is refused with `layout-mismatch` and is never migrated. State from older releases in `~/.agent-box` and `~/.config/agent-box` is not read.
 - On Linux, `ABX_HOME` and the smolvm state root must be on local `ext4` and free of group or other writers. See [Linux hosts](/operate/linux-hosts/).

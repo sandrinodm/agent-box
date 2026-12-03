@@ -35,6 +35,7 @@ These are read by the code but are not listed in the command reference.
 Related behavior:
 
 - The host's `ABX_HOME`, `ABX_SMOLVM` and `ABX_SMOLVM_STATE_DIR` are passed on to the detached credential renewal worker, so it uses the same state and smolvm binary as the command that started it.
+- Secret provider commands run with a scrubbed environment that forwards only the fixed host variables each tool needs. See [Secret providers](/authentication/secret-providers/#trusted-executables-and-environment) for the exact list.
 - `abx` never searches `PATH` for smolvm, secret provider tools or login clients. It checks fixed trusted directories instead.
 
 ## Install script

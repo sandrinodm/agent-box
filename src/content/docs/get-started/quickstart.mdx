@@ -11,7 +11,7 @@ This walkthrough takes a Git checkout from nothing to a reviewed, landed change 
 
 - `abx` and smolvm 1.38.2 installed.
 - A Git checkout with at least one commit.
-- An Anthropic API key. The key is stored on your host, and `abx auth verify` makes a real model call that may incur charges.
+- A Claude subscription with Claude Code installed on this machine (to run `claude setup-token`), or an Anthropic API key. The credential stays on your host, and `abx auth verify` makes a real model call that counts against your subscription or may incur API charges.
 
 ## Run it
 
@@ -47,7 +47,7 @@ This walkthrough takes a Git checkout from nothing to a reviewed, landed change 
     abx auth verify claude
     ```
 
-    This runs a bounded live probe against the template, and may incur charges. In `masked` mode, the saved credential is not released to a box until it has been verified. See [Verification](/authentication/verification/).
+    This runs a bounded live probe against the template; with a token it counts against your subscription's usage, and with an API key it may incur charges. In `masked` mode, the saved credential is not released to a box until it has been verified. See [Verification](/authentication/verification/).
   </Step>
   <Step title="Start a box">
     From the checkout:

@@ -13,7 +13,7 @@ This is the documentation site for [agent-box](https://github.com/sandrinodm/age
   - If you can't confirm a claim, leave it out or ask. Don't invent behavior.
 - **Links:** write internal links from the site root, without the base path and with a trailing slash: `[quickstart](/get-started/quickstart/)`, not `/agent-box/get-started/quickstart/` or a relative `../` path. Nimbus adds `/agent-box`. Link source files at `https://github.com/sandrinodm/agent-box/blob/main/<path>`.
 - **Images** live in `src/assets/` and are referenced relatively from the page (`../../assets/agent-box-architecture.webp`); `public/` is for files served as-is.
-- **Version pins:** examples pin the current release, abx `0.2.0`, and smolvm `1.38.2`. Update them together when a new release changes them.
+- **Version pins:** examples pin the current release, abx `0.3.0`, and smolvm `1.38.2`. Update them together when a new release changes them.
 - **Base path:** the site is a GitHub Pages project page, so every URL is under `/agent-box/`, and origin-root files (`/robots.txt`, `/.well-known/*`) aren't served from this site. That's why `agents.discovery` is `false`. Ignore the `wrangler.jsonc` and Cloudflare notes below.
 - **Before you hand off:** `npx @cloudflare/nimbus-docs check`, `npm run build`, then `check` again (link checking needs the build). Preview the build with `npm run preview` at <http://localhost:4321/agent-box/>.
 - **Branch:** commit only to `docs-site`, never to `main`; the branches share no history and never merge.

@@ -25,7 +25,7 @@ abx --no-git wizard
 | List boxes | `abx ls` |
 | Stop a box | `abx stop` |
 | Delete a box | `abx rm` |
-| Set up authentication | `abx auth set` |
+| Set up authentication | `abx auth set` or `abx auth login` |
 | Build an image | `abx image build` |
 | Workspace | `abx workspace` or `abx workspace ls` |
 
@@ -34,7 +34,7 @@ Review and land are hidden outside a Git checkout.
 ## Flow
 
 1. Pick an action. The wizard reads `abx status` once before it draws and marks items it can tell are not ready.
-2. Answer the follow-up menus: the agent, a box from a picker of the boxes in scope (running ones first; launch and shell add "New box..."), and for review and land the landing mode.
+2. Answer the follow-up menus: the agent, a box from a picker of the boxes in scope (running ones first; launch and shell add "New box..."), and for land the landing mode.
 3. Read the preview. Choose **Print command** to print it and exit, or **Run command** to execute it.
 
 Badges you may see:
@@ -42,14 +42,17 @@ Badges you may see:
 | Badge | Meaning |
 | --- | --- |
 | `required` | No image exists. "Build an image" comes first. |
+| `recommended` | An image exists, but no agent in it has a saved sign-in. "Set up authentication" moves to second place. |
 | `needs an image` | The action starts a box and leads to the image menu. |
 | `not in image` | The agent is not installed in the image. |
 | `no sign-in` | The agent has no sign-in saved. |
 | `no boxes` | The action needs a box and the workspace has none. |
+| `unverified` | Shown in the sign-in method menu for a supported route without a verification receipt. |
+| `experimental` | Shown in the sign-in method menu for a `global` access route. |
 
-When smolvm is unsupported or the image metadata is damaged, the wizard shows no badges and asks for a box name as text.
+When a required host dependency (such as smolvm, Git or `/dev/kvm`) is missing or unsupported, or the image metadata is damaged, the wizard shows no badges (and skips live VM states when smolvm is unsupported). Launch and Shell ask for a box name as text only when saved boxes cannot be read or the workspace has none; actions that require an existing box are marked `no boxes` when none exist.
 
-Land asks for the mode and can preview the matching `abx diff` first. See [Review and land](/git-workflow/review-and-land/). Set up authentication offers the modes and routes of the agent and previews `abx auth set`, which then prompts on the terminal (see [Authentication](/authentication/access-modes/)). The Delete preview does not add `--force`; see [Removing boxes](/git-workflow/removing-boxes/).
+Land asks for the mode and can preview the matching `abx diff` first. See [Review and land](/git-workflow/review-and-land/). Set up authentication offers the modes and routes of the agent and previews `abx auth login` for host-managed logins or `abx auth set` for other routes (`abx auth set` prompts on the terminal for keyring secrets and saves guest-login routes directly; see [Authentication](/authentication/access-modes/)). The Delete preview does not add `--force`; see [Removing boxes](/git-workflow/removing-boxes/).
 
 ## Keys
 

@@ -86,7 +86,7 @@ A guest login can be read by software in the box. See [Access modes](/authentica
 
 ## claude.ai connectors
 
-The connectors you set up on claude.ai, such as Gmail, Google Drive or Google Calendar, can load in Claude Code as tools. They act with your account's permissions on services outside the box, so abx keeps them off: it sets `ENABLE_CLAUDEAI_MCP_SERVERS=false` for every Claude launch.
+The connectors you set up on claude.ai, such as Gmail, Google Drive or Google Calendar, can load in Claude Code as tools. They act with your account's permissions on services outside the box, so abx keeps them off by default: unless connectors are enabled for an `anthropic/login` box, it sets `ENABLE_CLAUDEAI_MCP_SERVERS=false` for every Claude launch.
 
 Only `anthropic/login` can load connectors. Tokens from `claude setup-token` and API keys lack the `user:mcp_servers` scope, so Claude Code skips connectors with those modes whatever abx allows.
 

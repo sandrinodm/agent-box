@@ -75,7 +75,7 @@ abx image --json
 | `digest` | SHA-256 of the pack. |
 | `guestArch` | `amd64` or `arm64`. Must match the host. |
 | `metadataVersion` | The metadata format, always `2`. Images built before `0.1.0` used `1`; rebuild those. |
-| `artifactDigest` | Digest of the recipe, which covers the guest helpers. |
+| `artifactDigest` | Digest of the recipe: guest architecture, pinned base image, guest helpers and selected agent pins. |
 
 On a fresh home, `present` is `false`, `agents` is `[]` and the other fields are `null`. The same object appears as `image` in `abx status --json`. `abx status` also tells you what to run next. If the metadata is damaged or from before `0.1.0`, `image` is `null` there and the suggested next step is `abx image build --rebuild`.
 

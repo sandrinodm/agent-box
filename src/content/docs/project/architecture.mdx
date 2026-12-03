@@ -82,7 +82,7 @@ Each command is a `Command` value in its own file under `commands/`, with its na
 
 <Steps>
 
-1. **Plan.** `planBox` reads the template, the agents requested, the saved auth selections from `$ABX_HOME/config.toml`, and the `--access` and `--auth-profile` options. It selects credential bindings, collects the allowed hosts and builds the network policy. The result is a `Box` record. See [Network policy](/network/policy/).
+1. **Plan.** `planBox` reads the template, the agents requested, the saved auth selections and connector settings from `$ABX_HOME/config.toml`, and the `--access`, `--auth-profile`, `--connectors` and `--no-connectors` options. It selects credential bindings, collects the allowed hosts and builds the network policy. The result is a `Box` record. See [Network policy](/network/policy/).
 
 2. **Create.** The box directory and its `transcripts/` directory are created, then `box.json` is written with `ready: false`, then `smolvm.create` makes the machine from the template with the policy, bindings and labels. The machine mounts one read-write share, `transcripts/`. For a Git box the base bundle is imported and the branch `agent/<box>` is created. Last, the ready label is set and `box.json` is rewritten with `ready: true`. An interrupted creation is resumed on the next launch.
 

@@ -23,7 +23,7 @@ sidebar:
 
 Boxes belong to a workspace: a Git repository, or the exact current directory for scratch boxes. Outside a Git checkout, `abx` already uses scratch boxes. Inside a checkout, `--no-git` selects the scratch boxes of the current directory instead. Scratch boxes start with an empty `/work`, and nothing from the host directory is copied in or out. `diff` and `land` need a Git box and fail with `not-git` on scratch boxes.
 
-Inside a checkout, the scratch marker `.abx/workspace.json` is written to the working tree as an untracked file. `abx` does not edit `.gitignore`. Linking an existing scratch workspace to a folder with [`abx workspace link`](/reference/cli/#workspace-link) also needs `--no-git`.
+Inside a checkout, the scratch marker `.abx/workspace.json` is written to the working tree as an untracked file. `abx` does not edit `.gitignore`. Linking an existing scratch workspace to a folder with [`abx workspace link`](/reference/cli/#workspace-link) also needs `--no-git`. `--no-git` cannot be combined with `--all` (on `ls` or `stop`) or `--workspace` (on `stop` or `rm`).
 
 ```sh
 abx --no-git shell --agents claude -- sh -c 'echo hello > /work/note'

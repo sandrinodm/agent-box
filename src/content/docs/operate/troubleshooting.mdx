@@ -74,7 +74,7 @@ Boxes keep the template they were created from. A new image affects only boxes c
 
 ## Finding a box
 
-**`This repository has no managed boxes.`**, **`No managed box has that name in this repository.`** or **`Choose a box: a, b.`** Boxes belong to a workspace: a Git repository or, for scratch boxes, the exact directory they were created in. Pass the box name, run from the owning directory, use `-C DIR`, or find the box with `abx ls --all` and `abx workspace ls`.
+**`This repository has no managed boxes.`**, **`No managed box has that name in this repository.`** or **`Choose a box: a, b.`** Boxes belong to a workspace: a Git repository or, for scratch boxes, the exact directory they were created in. Pass the box name, run from the owning directory, use `-C DIR`, or find the box with `abx ls --all` and `abx workspace ls`. To stop or remove a box in an unlinked or missing-folder workspace without relinking first, pass `--workspace <id>` to `abx stop` or `abx rm`.
 
 A Git box needs a checkout with at least one commit. Without one, use `--no-git`.
 
@@ -124,6 +124,6 @@ A Git box needs a checkout with at least one commit. Without one, use `--no-git`
 
 **`Install codex 0.173.0 for host authentication.`** (or `pi`, `opencode`) The host's native CLI must live in a trusted install directory and print exactly the version the adapter pins. Install that version. On Linux, see [Linux hosts](/operate/linux-hosts/#trusted-executable-paths). See [Host-managed login](/authentication/host-managed-login/).
 
-**`An unlocked desktop Secret Service is unavailable.`** A headless Linux host has no unlocked Secret Service to store a prompted key. Pass a reference with `--from`, for example `pass://store/entry` or `sops:///path/to/secrets.enc.json#key`. See [Secret providers](/authentication/secret-providers/).
+**`An unlocked desktop Secret Service is unavailable.`** A headless Linux host has no unlocked Secret Service to store a prompted secret. Pass a reference with `--from`, for example `pass://store/entry` or `sops:///path/to/secrets.enc.json#key`. See [Secret providers](/authentication/secret-providers/).
 
 **`The systemd-creds provider requires a version supporting --user.`** Debian 12 (systemd 252) and other releases without `systemd-creds --user` cannot use `systemd-creds://`. Use `pass://`, `sops://` or `op://`.

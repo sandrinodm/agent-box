@@ -25,7 +25,7 @@ Terms are in alphabetical order.
 
 **Box name.** The identifier of a box within its workspace. It matches `[a-z0-9][a-z0-9-]{0,39}`. Without a name, a Git box is named after the current branch unless it is `main` or `master`, and other boxes are named `task-` followed by 8 hex digits. See [CLI reference](/reference/cli/#run).
 
-**Creation options.** The options `--net`, `--allow`, `--agents`, `--access` and `--auth-profile`. They take effect only when a box is created and must match the recorded value afterwards, or the launch fails with `fixed-option`. See [error codes](/reference/error-codes/).
+**Creation options.** The options `--net`, `--allow`, `--agents`, `--access`, `--auth-profile`, `--connectors` and `--no-connectors`. They take effect only when a box is created and must match the recorded value afterwards, or the launch fails with `fixed-option`. See [error codes](/reference/error-codes/).
 
 **Execution-sensitive paths.** Paths in a reviewed change that can run code on your machine, such as Git hooks, CI workflows and executable files. `abx land` refuses them unless you pass `--allow-executable`. See [executable paths](/git-workflow/executable-paths/).
 

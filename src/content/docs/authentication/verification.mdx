@@ -71,7 +71,7 @@ abx auth status claude
 abx auth status --json
 ```
 
-`abx auth` alone is `abx auth status`. Without an agent it lists every agent, then a GitHub line. For each agent it prints one row per provider, mode and access route, with a status and, when it matches your saved choice, a `(configured)` marker (`(configured, host profile NAME)` for a host-managed login):
+`abx auth` alone is `abx auth status`. Without an agent it lists every agent, then a GitHub line. For each agent it prints one row per provider, mode and access route, with a status and, when it matches your saved choice, a `(configured)` marker (`(configured, host profile NAME)` for a host-managed login), plus a `connectors` row (`on` or `off`) for agents that offer account connectors:
 
 | Status | Meaning |
 | --- | --- |
@@ -80,7 +80,7 @@ abx auth status --json
 | `experimental` | Shown for every `global` access route, whether or not it was used. |
 | `unsupported` | The route exists upstream, but a box cannot use it. |
 
-With `--json`, each agent has a `configured` object (`provider`, `mode`, `access`, `profile`) and a `modes` array with `provider`, `mode`, `kind`, `access`, `status`, `configured` and `description`. GitHub reports `credentialBinding: false`, because GitHub credential binding is disabled; mappings can be saved but are not used to bind credentials.
+With `--json`, each agent has `name`, a `configured` object (`provider`, `mode`, `access`, `profile`), a `modes` array (`provider`, `mode`, `kind`, `access`, `status`, `configured`, `description`), and `connectors` (`"on"`, `"off"` or `null` for agents without connectors). GitHub reports `credentialBinding: false`, because GitHub credential binding is disabled; mappings can be saved but are not used to bind credentials.
 
 To inspect a running box instead of the configuration, use `abx auth status --box NAME` in the box's workspace. It reports the renewal worker and the last credential check; see [host-managed login](/authentication/host-managed-login/).
 

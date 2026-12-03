@@ -34,8 +34,8 @@ When a box is created, the allowed hosts are the union of:
 
 An agent's endpoints depend on its saved or requested login:
 
-- With a host-managed login or an API key, the agent's credential endpoint (for example `api.anthropic.com`) plus any extra hosts the mode needs.
-- With a guest login, the hosts that login needs. For Claude, that is Anthropic plus `claude.ai`, `claude.com` and `platform.claude.com`.
+- With a host-managed login, a masked token or an API key, the agent's credential endpoint (for example `api.anthropic.com`) plus any extra hosts the mode needs.
+- With a guest login, the hosts that login needs. For Claude, that is Anthropic plus `claude.ai`, `claude.com` and `platform.claude.com`. When [account connectors](/agents/claude-code/#claudeai-connectors) are turned on (`abx auth connectors claude on` or `--connectors`), Claude with `anthropic/login` also allows `mcp-proxy.anthropic.com`.
 - With no saved login, the agent's default hosts. Claude, OpenCode and Pi default to `api.anthropic.com`, and Codex to `api.openai.com`. Cursor and Antigravity (`agy`) declare none.
 
 A selected login replaces the agent's default hosts; it does not add to them. For example, Pi with an OpenAI API key gets `api.openai.com` and not `api.anthropic.com`. Each [agent page](/agents/) lists its hosts.

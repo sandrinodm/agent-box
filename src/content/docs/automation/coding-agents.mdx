@@ -37,7 +37,7 @@ abx status --json
 
 Always pass the box name and `--no-create`. A typo then fails with `no-box` instead of building a new VM. Setting `ABX_JSON=1` makes `--no-create` the default, and `--create` overrides it for the launch that should create the box.
 
-Creation options (`--net`, `--allow`, `--agents`, `--access`, `--auth-profile`) are fixed when a box is created. For an existing box they are accepted when they repeat the recorded values and every `--allow` host is already allowed; otherwise the command fails with `fixed-option`. So one command can create the box the first time and reopen it later:
+Creation options (`--net`, `--allow`, `--agents`, `--access`, `--auth-profile`, `--connectors`, `--no-connectors`) are fixed when a box is created. For an existing box they are accepted when they repeat the recorded values and every `--allow` host is already allowed; otherwise the command fails with `fixed-option`. So one command can create the box the first time and reopen it later:
 
 ```sh
 abx claude fix-auth --create --net restricted --allow registry.npmjs.org --no-tty -- -p "fix the failing test"
