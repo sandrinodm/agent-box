@@ -34,7 +34,7 @@ VM commands need `/dev/kvm` to be a character device that your account can read 
 sudo usermod -aG kvm "$USER"
 ```
 
-Run `id -nG` in the shell where you use `abx` and check that it lists `kvm`. `getent group kvm` shows the configured membership. If `getent` lists your account and `id -nG` omits `kvm`, the change has yet to reach that shell. `abx status` keeps suggesting `usermod` in such a shell, because it can only see that shell's groups.
+Run `id -nG` in the shell where you use `abx` and check that it lists `kvm`. `getent group kvm` shows the configured membership. If `getent` lists your account and `id -nG` omits `kvm`, the change has yet to reach that shell. When `abx status` detects this, it names the oldest process it can identify under your account that still lacks `kvm` and replaces the `usermod` hint with restart instructions.
 
 A fresh login picks up the updated groups for the processes it starts. Child processes inherit their parent's supplementary groups, so a shell can keep the old groups after you log back in if it was started by an existing tmux or screen server, a remote editor server such as VS Code Remote, or the `systemd --user` manager. On many desktops, the user manager also starts terminal windows. It keeps running while you have another session open or have lingering enabled.
 
