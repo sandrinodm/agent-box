@@ -2,7 +2,7 @@ SCRIPTC = ./node_modules/.bin/scriptc
 PREFIX ?= /usr/local
 BINDIR ?= $(PREFIX)/bin
 SOURCES = $(shell find apps packages -name node_modules -prune -o -type f \( -name '*.ts' -o -name '*.sh' -o -name 'package.json' \) -print)
-EMBEDDED_SOURCES = scripts/build-embedded.mjs \
+EMBEDDED_SOURCES = scripts/build-embedded.mjs skills/abx/SKILL.md \
 	$(shell find packages/guest/src packages/guest/scripts packages/images/src/scripts packages/git/src/scripts -type f \( -name '*.ts' -o -name '*.sh' -o -name '*.json' \) ! -path '*/generated/*' ! -name '*.test.ts' -print) \
 	packages/agent-codex/src/codex-rpc-client.ts \
 	packages/agent-codex/src/codex-rpc.script.ts
@@ -11,7 +11,8 @@ GENERATED_SCRIPTS = \
 	packages/guest/src/generated/session.gen.ts \
 	packages/agent-codex/src/generated/codex-rpc.gen.ts \
 	packages/images/src/generated/scripts.gen.ts \
-	packages/git/src/generated/scripts.gen.ts
+	packages/git/src/generated/scripts.gen.ts \
+	apps/cli/src/generated/skill.gen.ts
 HOST_OS := $(shell uname -s | tr '[:upper:]' '[:lower:]')
 HOST_ARCH := $(shell uname -m)
 NATIVE_BUILD := build/$(HOST_OS)-$(HOST_ARCH)

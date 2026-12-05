@@ -10,6 +10,7 @@ import { netCommand } from './net.ts';
 import { removeCommand } from './rm.ts';
 import { runCommand } from './run.ts';
 import { shellCommand } from './shell.ts';
+import { skillCommand } from './skill.ts';
 import { statusCommand } from './status.ts';
 import { stopCommand } from './stop.ts';
 import { tuiCommand } from './tui.ts';
@@ -32,6 +33,7 @@ export const COMMANDS: ReadonlyArray<Command> = [
   statusCommand,
   imageCommand,
   authCommand,
+  skillCommand,
   tuiCommand,
   wizardCommand,
   helpCommand,

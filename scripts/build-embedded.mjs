@@ -50,8 +50,8 @@ function sha256(text) {
 }
 
 /**
- * Reads a shell script with CRLF normalized to LF, so a Windows checkout embeds the same bytes and
- * digest as everyone else.
+ * Reads a shell script or other embedded text file with CRLF normalized to LF, so a Windows
+ * checkout embeds the same bytes and digest as everyone else.
  */
 function readShellScript(relativePath) {
   return readFileSync(resolve(ROOT, relativePath), 'utf8').replaceAll('\r\n', '\n');
@@ -91,8 +91,8 @@ function syncFile(relativePath, content, checkOnly) {
 }
 
 /**
- * Bundles the guest CLI and Codex RPC program, reads the shell scripts, and syncs every generated
- * module. `--check` verifies the files without writing them.
+ * Bundles the guest CLI and Codex RPC program, reads the shell scripts and the abx skill, and syncs
+ * every generated module. `--check` verifies the files without writing them.
  */
 async function main() {
   const checkOnly = process.argv.includes('--check');
@@ -103,6 +103,7 @@ async function main() {
   const cleanBase = readShellScript('packages/images/src/scripts/clean-base.sh');
   const writeBundle = readShellScript('packages/git/src/scripts/write-bundle.sh');
   const landTransaction = readShellScript('packages/git/src/scripts/land-transaction.sh');
+  const abxSkill = readShellScript('skills/abx/SKILL.md');
   const outputs = [
     [
       'packages/guest/src/generated/bundle.gen.ts',
@@ -136,6 +137,7 @@ async function main() {
         ['LAND_TRANSACTION', landTransaction],
       ]),
     ],
+    ['apps/cli/src/generated/skill.gen.ts', renderConstants([['ABX_SKILL', abxSkill]])],
   ];
 
   let updated = 0;
