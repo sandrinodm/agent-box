@@ -46,7 +46,7 @@ Without `--json` and without `ABX_JSON`, a failure is an error block on a termin
 
 ### Partial failures
 
-Commands that act on several boxes (`stop --all`, and `rm` with several names) do not stop at the first failure. The result document is still printed on stdout, each failed box appears in `failed[]`, `abx` exits `1`, and it prints no error envelope. Each `failed` entry has this form:
+Commands that act on several boxes (`stop --all`, and `rm` with several names) do not stop at the first failure. `skill install` with several agents behaves the same way, with failed entries shaped as in [`skill install`](#skill-install). The result document is still printed on stdout, each failed box appears in `failed[]`, `abx` exits `1`, and it prints no error envelope. Each `failed` entry has this form:
 
 ```json
 {
@@ -401,9 +401,32 @@ Authentication support per agent and for GitHub. `configured` is the saved selec
 
 With `--box NAME`, the result contains `box`, `machine`, `worker`, `action` and `credentials`. Each credential carries `agent`, `state`, `checkedAt` and `expiresAt`, where the times are in Unix milliseconds. Run `abx auth status --box NAME --json` to see the exact document.
 
+### skill install
+
+Each skill file written, and each that could not be. `agent` is null for `--dir`. `result` is `unchanged` when the file already matched this version of abx. With a failure, the document is still printed and abx exits 1 without an error envelope; each failed entry carries its own error. Installing again is safe.
+
+```json
+{
+  "installed": [
+    {
+      "agent": "claude | codex | null",
+      "path": "string",
+      "result": "created | updated | unchanged"
+    }
+  ],
+  "failed": [
+    {
+      "agent": "claude | codex | null",
+      "path": "string",
+      "error": { "code": "string", "message": "string", "hint": "string | null", "retryable": "boolean" }
+    }
+  ]
+}
+```
+
 ### Not covered by a shape
 
-`run`, `shell`, `tui`, `wizard`, `auth set`, `auth login`, `auth connectors`, `auth verify`, `auth refresh`, `auth revoke` and `help` have no JSON result shape (their reference entry has `json: null`). Their failures still use the error envelope when JSON is requested.
+`run`, `shell`, `tui`, `wizard`, `auth set`, `auth login`, `auth connectors`, `auth verify`, `auth refresh`, `auth revoke`, `skill` and `help` have no JSON result shape (their reference entry has `json: null`). Their failures still use the error envelope when JSON is requested.
 
 ## The command reference
 

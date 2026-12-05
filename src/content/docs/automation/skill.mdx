@@ -1,0 +1,40 @@
+---
+title: The abx skill
+description: Install a SKILL.md that teaches Claude Code, Codex or another coding agent to start boxes, review their work and land it.
+sidebar:
+  order: 3
+---
+
+`abx` ships a skill: a `SKILL.md` file that teaches a coding agent on your machine to drive `abx` the way [Driving abx from a coding agent](/automation/coding-agents/) describes. With it installed, you can ask Claude Code or Codex to "run this in a box" and it checks readiness, launches the box headlessly, reviews the diff, lands the work and cleans up.
+
+## Install
+
+`abx skill` is not in the 0.3.0 release; it ships in the next one.
+
+```sh
+abx skill install                                # Claude Code
+abx skill install --agent codex                  # Codex
+abx skill install --agent claude --agent codex   # both
+```
+
+| Agent | Skill file |
+| --- | --- |
+| `claude` | `$CLAUDE_CONFIG_DIR/skills/abx/SKILL.md`, or `~/.claude/skills/abx/SKILL.md` |
+| `codex` | `$CODEX_HOME/skills/abx/SKILL.md`, or `~/.codex/skills/abx/SKILL.md` |
+
+For any other agent that reads skills, pass its skills directory with `--dir DIR`, which writes `DIR/abx/SKILL.md`, or print the skill with `abx skill` and save it yourself. To share it with everyone working in a repository, install it into the project's own skills directory, for example `abx skill install --dir .claude/skills` for Claude Code or `abx skill install --dir .agents/skills` for Codex, and commit the file.
+
+The skill is built into the `abx` binary, so it matches the commands of the version you run. After upgrading, repeat your install command with the same `--agent` or `--dir` options. It replaces a copy that differs, keeping its permissions, and reports `unchanged` otherwise. It refuses an `abx` folder or `SKILL.md` that is a symbolic link. With several agents, a failure for one does not stop the others; the command then exits 1 and lists the failure. The source is [`skills/abx/SKILL.md`](https://github.com/sandrinodm/agent-box/blob/main/skills/abx/SKILL.md).
+
+## What the agent does
+
+The skill tells the agent to set `ABX_JSON=1` on every call, read `abx help --json` once, then work in six steps: discover, check readiness with `abx status --json`, launch a named box (`--create` only for a new box, `--no-create` to reopen one) and have the guest agent commit its work, review with `abx diff`, land with `abx land`, and stop and remove the finished box.
+
+The agent may land work it has reviewed. Some steps involve you:
+
+- Commands that need a terminal, such as `abx auth login` or `abx auth set` without `--from`. The agent prints the command for you to run.
+- Landing changes to [executable paths](/git-workflow/executable-paths/). The agent shows you the paths and the `abx land <box> --allow-executable` command, and you run it. It does not run it itself, even when you asked it to land.
+- `abx auth verify`, which makes a real model request and can incur charges. The agent runs it only after you explicitly agree.
+- `abx rm --force`, which discards unlanded commits. The agent keeps a box with unlanded work, and passes `--force` only after you explicitly agree to lose it.
+
+See the [CLI reference](/reference/cli/#skill) for every option and [JSON output](/reference/json-output/#skill-install) for the `--json` result.
