@@ -121,6 +121,7 @@ describe('compiled command help', () => {
       'rm',
       'run',
       'shell',
+      'skill',
       'status',
       'stop',
       'tui',

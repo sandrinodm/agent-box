@@ -136,8 +136,9 @@ abx --version
 | `abx auth status`   | Inspect configured and verified credentials                         |
 | `abx workspace`     | Show, link, or reset the workspace that owns this folder's boxes    |
 | `abx image build`   | Build or rebuild the base VM template                               |
+| `abx skill install` | Install the skill that teaches a coding agent to drive `abx`        |
 
-Run `abx help <command>` for flags, or `abx help --json` for the machine-readable command schema. For headless runs and automation from another coding agent (`--no-create`, `--no-tty`, `--json`, exit code `125`), see [Automation](https://sandrinodm.github.io/agent-box/automation/coding-agents/).
+Run `abx help <command>` for flags, or `abx help --json` for the machine-readable command schema. For headless runs and automation from another coding agent (`--no-create`, `--no-tty`, `--json`, exit code `125`), see [Automation](https://sandrinodm.github.io/agent-box/automation/coding-agents/). To teach Claude Code or Codex those rules, run `abx skill install` (`--agent codex` for Codex).
 
 ## Documentation
 

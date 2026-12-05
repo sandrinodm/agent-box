@@ -6,6 +6,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Added
+
+- `abx skill` prints a `SKILL.md` that teaches a coding agent on the host, such as Claude Code or Codex, to drive `abx`: check readiness, launch boxes headlessly, review with `abx diff`, land, and clean up. `abx skill install` writes it to `~/.claude/skills/abx/SKILL.md` (or `$CLAUDE_CONFIG_DIR`); pass `--agent codex` for `~/.codex/skills` (or `$CODEX_HOME`), or `--dir DIR` for any other agent. Run it again with the same options after upgrading `abx`. With several agents, a failure for one is listed under `failed` and the others are still installed. The source is `skills/abx/SKILL.md` in the repository.
+
 ## [0.3.0] - 2026-12-02
 
 ### Added

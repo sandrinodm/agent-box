@@ -55,7 +55,7 @@ Short, declarative SQLite queries (such as `packages/smolvm/src/machine-network.
 ## Build & Development Workflow
 
 1. **Edit source files only** — never edit `**/generated/*.gen.ts` by hand.
-2. **Rebuild embedded bundles** after changing any file in `packages/guest/src/`, `packages/guest/scripts/`, `packages/images/src/scripts/`, `packages/git/src/scripts/`, or `packages/agent-codex/src/codex-rpc*.ts`:
+2. **Rebuild embedded bundles** after changing any file in `packages/guest/src/`, `packages/guest/scripts/`, `packages/images/src/scripts/`, `packages/git/src/scripts/`, `packages/agent-codex/src/codex-rpc*.ts`, or `skills/abx/SKILL.md` (embedded as the `abx skill` text):
    ```sh
    node scripts/build-embedded.mjs
    # or: pnpm run build:scripts / make scripts
