@@ -5,7 +5,7 @@ sidebar:
   order: 2
 ---
 
-Use this page when one coding agent (or any program) runs `abx` to start work in boxes. It says which commands to call and in what order. The flags and exit codes are covered in [Headless runs](/automation/headless/).
+Use this page when one coding agent (or any program) runs `abx` to start work in boxes. It says which commands to call and in what order. The flags and exit codes are covered in [Headless runs](/automation/headless/). To give Claude Code or Codex these rules as a skill, see [the abx skill](/automation/skill/).
 
 <Aside type="tip" title="Reading these docs as an agent">
 This site publishes `https://sandrinodm.github.io/agent-box/llms.txt`, an index of every page, and a Markdown version of each page. Fetch the index first and then only the pages you need.
@@ -27,7 +27,7 @@ Three fields tell a caller what a command does to the machine:
 abx status --json
 ```
 
-`abx status` starts no VM, never creates `$ABX_HOME` and never writes a workspace marker. Check `backend.supported`, `image.present` and, for the agent you want, `agents[].ready` (the agent is in the image and has a saved sign-in; a `masked` credential is released only after `abx auth verify`, and the configured mode in `agents[].auth.modes` then has `status: "verified"`). `next` lists the steps to run in order. Each has a complete `argv` with no placeholders, a `reason` and `needsTerminal`.
+`abx status` starts no VM, never creates `$ABX_HOME` and never writes a workspace marker. Check `backend.supported`, `image.present` and, for the agent you want, `agents[].ready` (the agent is in the image and has a saved sign-in; a `masked` credential is released only after `abx auth verify`, and the configured mode in `agents[].auth.modes` then has `status: "verified"`). `next` lists suggested steps in order; pick the ones your task needs. When an agent is already ready, the first entry is a bare interactive launch such as `abx claude`, which an automated caller skips. Each entry has a complete `argv` with no placeholders, a `reason` and `needsTerminal`, and `needsTerminal` is false for some host package installs such as `brew install`, so run only `abx` commands without asking.
 
 - An entry with `needsTerminal: true` needs a person, for example `abx auth set claude`, which prompts for the token. Pass it with `--from <secret reference>` to do it without a terminal; see [Secret providers](/authentication/secret-providers/).
 - An entry with an empty `argv` is a manual fix such as enabling KVM, and its `reason` gives the instructions.

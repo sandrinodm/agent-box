@@ -29,6 +29,7 @@ Bare `abx` opens the [TUI](/interfaces/tui/) in an interactive terminal. When st
 | [`status`](#status) | Check host support, dependencies and readiness to start boxes |
 | [`image`](#image) | Show or build the base image for new boxes |
 | [`auth`](#auth) | Inspect and configure agent credentials |
+| [`skill`](#skill) | Print or install the skill that teaches a coding agent to drive abx |
 | [`tui`](#tui) | Open the interactive TUI for the current repo and full abx environment |
 | [`wizard`](#wizard) | Choose a common task, preview its command, and optionally run it |
 | [`help`](#help) | Read help for a command or export the CLI reference |
@@ -39,7 +40,7 @@ The built-in agents are `claude`, `codex`, `opencode`, `pi`, `agy` and `cursor`.
 
 - [Global options](/reference/global-options/): `-C DIR` and `--no-git` can sit before the command name, after it, or between a command and its subcommand, as in `abx auth -C dir status`. `-h` and `--help` also work after a command (`abx <command> --help`). `-V`, `--version` and `--agent-mode` belong directly after `abx`.
 - Values can be written `--flag value` or `--flag=value`. A value that starts with `-` must use the `=` form. Short names work the same way (`-s value` or `-s=value`).
-- Options can be given once, except the ones marked repeatable (`--allow` and `--agents`). Repeating any other option is a usage error.
+- Options can be given once, except the ones marked repeatable (`--allow`, `--agents` and `--agent`). Repeating any other option is a usage error.
 - `--` ends host option parsing. On commands that accept guest arguments (`run` and `shell`), everything after it goes to the guest verbatim. Any other command rejects `--` with a usage error.
 - `--json` is available on the commands below that list it. With it, results go to stdout as pretty-printed JSON and a failure ends stderr with a JSON error envelope. See [JSON output](/reference/json-output/).
 - A box name must match `[a-z0-9][a-z0-9-]{0,39}`: it starts with a lowercase letter or digit, followed by up to 39 lowercase letters, digits or hyphens.
@@ -604,6 +605,46 @@ Remove the credential bindings of a box. Run it from the workspace that owns the
 ```sh
 abx auth revoke fix-auth
 abx auth revoke fix-auth claude
+```
+
+## skill
+
+```text
+abx skill
+abx skill install [--agent AGENT]... [--dir DIR] [--json]
+```
+
+Print or install the skill that teaches a coding agent to drive abx. The skill is a `SKILL.md` file for agents on the host, such as Claude Code or Codex. It tells them to check readiness with `abx status`, launch boxes headlessly, review with `abx diff`, land with `abx land`, and clean up. `abx skill` prints it on stdout, for agents `abx skill install` does not know. See [the abx skill](/automation/skill/).
+
+```sh
+abx skill
+abx skill install
+abx skill > SKILL.md
+```
+
+### skill install
+
+```text
+abx skill install [--agent AGENT]... [--dir DIR] [--json]
+```
+
+Install the abx skill for Claude Code, Codex, or any skills directory.
+
+| Option | Value | Default | Description |
+| --- | --- | --- | --- |
+| `--agent` | `claude` or `codex` | `claude` | Install into this agent's personal skills directory. Repeatable. |
+| `--dir` | `DIR` | | Install into `DIR/abx/SKILL.md` instead, for any agent that reads skills. |
+| `--json` | | | Print machine-readable JSON on stdout. |
+
+- `claude` installs to `$CLAUDE_CONFIG_DIR/skills/abx/SKILL.md`, or `~/.claude/skills/abx/SKILL.md` when it is unset. `codex` installs to `$CODEX_HOME/skills/abx/SKILL.md`, or `~/.codex/skills/abx/SKILL.md`.
+- The `abx` folder belongs to abx: installing replaces a copy that differs and keeps its permissions. It refuses an `abx` folder or `SKILL.md` that is a symbolic link. Run it again with the same options after upgrading abx so the skill matches the installed commands.
+- With several agents, a failure for one does not stop the others. `abx skill install` then exits 1; with `--json` the result lists it under `failed` instead of printing an error envelope.
+- `--agent` and `--dir` cannot be combined. JSON shape: [`skill install`](/reference/json-output/#skill-install).
+
+```sh
+abx skill install
+abx skill install --agent claude --agent codex
+abx skill install --dir .claude/skills
 ```
 
 ## tui
