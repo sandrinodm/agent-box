@@ -6,6 +6,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-12-07
+
+### Fixed
+
+- `abx image build` (and other commands that start a machine) failing on Linux with "Could not verify smolvm network policy evidence." when the shell's umask is `0002`, the Debian and Ubuntu default. `abx` now adds group and other write to its umask on Linux, so the machine directories smolvm creates pass the state checks. Stricter umasks are kept.
+
 ## [0.3.0] - 2026-12-02
 
 ### Added
