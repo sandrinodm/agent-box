@@ -1,4 +1,4 @@
-import { isAccountId, enableCompiledNss } from '@agent-box/host-platform';
+import { isAccountId, enableCompiledNss, restrictOtherWriters } from '@agent-box/host-platform';
 
 declare function lookupNativeAccount(uid: number): number;
 
@@ -18,6 +18,10 @@ if (process.platform === 'linux') {
 
     process.exit(1);
   }
+
+  // Linux state checks reject group-writable paths. smolvm inherits this umask, so its machine
+  // directories stay verifiable under a user-private group umask such as 0002.
+  restrictOtherWriters();
 }
 
 await import('./main.ts');
