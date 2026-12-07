@@ -1,6 +1,6 @@
 {
   "name": "@agent-box/cli",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "private": true,
   "description": "The abx CLI for running coding agents and shells in isolated smolvm microVMs.",
   "homepage": "https://github.com/sandrinodm/agent-box#readme",
