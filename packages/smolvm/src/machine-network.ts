@@ -126,8 +126,9 @@ export const readMachineNetwork = (source: NetworkSource): MachineNetworkEvidenc
     const configured = readConfiguration(source);
     const running = source.running ? readRunningNetwork(source) : undefined;
     return { configured, running };
-  } catch {
-    throw unavailable();
+  } catch (error) {
+    // Keep the specific failure for diagnostics; the message itself stays uniform.
+    throw unavailable(error);
   }
 };
 
@@ -542,4 +543,5 @@ const readFieldCount = (value: unknown): boolean => {
  * Builds the uniform fail-closed error thrown whenever network evidence is missing, malformed, or
  * untrustworthy.
  */
-const unavailable = (): Error => new Error('Could not verify smolvm network policy evidence.');
+const unavailable = (cause?: unknown): Error =>
+  new Error('Could not verify smolvm network policy evidence.', { cause });

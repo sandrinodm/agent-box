@@ -166,6 +166,6 @@ export { checkLinuxElf } from './linux-elf.ts';
 
 export { checkOpenStateFile, checkStateFile, checkStateFilesystem } from './state-filesystem.ts';
 export { linuxMountType } from './linux-mount.ts';
-export { hasOtherWriters } from './linux-permissions.ts';
+export { hasOtherWriters, restrictOtherWriters } from './linux-permissions.ts';
 export { currentAccount, isAccountId } from './account.ts';
 export { enableCompiledNss } from './nss.ts';
