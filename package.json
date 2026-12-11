@@ -42,10 +42,10 @@
   },
   "devDependencies": {
     "@types/node": "26.6.11",
-    "@yieldkit/oxlint-config": "0.5.0",
-    "scriptc": "0.4.17",
+    "@yieldkit/oxlint-config": "0.6.1",
+    "scriptc": "0.5.0",
     "typescript": "7.0.2",
-    "vite-plus": "1.8.0"
+    "vite-plus": "1.9.0"
   },
   "devEngines": {
     "packageManager": {
