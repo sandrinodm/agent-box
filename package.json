@@ -41,11 +41,11 @@
     "test:e2e:novm": "make && vp test run apps/cli/e2e --exclude '**/e2e/abx.test.ts' --exclude '**/e2e/kvm-smoke.test.ts'"
   },
   "devDependencies": {
-    "@types/node": "26.6.11",
-    "@yieldkit/oxlint-config": "0.5.0",
-    "scriptc": "0.4.17",
+    "@types/node": "26.6.12",
+    "@yieldkit/oxlint-config": "0.6.1",
+    "scriptc": "0.5.2",
     "typescript": "7.0.2",
-    "vite-plus": "1.8.0"
+    "vite-plus": "1.10.0"
   },
   "devEngines": {
     "packageManager": {
