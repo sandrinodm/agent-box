@@ -4,7 +4,7 @@
   "private": true,
   "description": "Lockfile root used by the Pi installer and updater.",
   "dependencies": {
-    "@earendil-works/pi-coding-agent": "1.7.0"
+    "@earendil-works/pi-coding-agent": "1.12.0"
   },
   "overrides": {
     "cross-spawn": "7.1.0",
