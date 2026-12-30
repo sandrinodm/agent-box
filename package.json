@@ -45,7 +45,7 @@
     "@yieldkit/oxlint-config": "0.5.0",
     "scriptc": "0.4.17",
     "typescript": "7.0.2",
-    "vite-plus": "1.8.0"
+    "vite-plus": "1.12.0"
   },
   "devEngines": {
     "packageManager": {
